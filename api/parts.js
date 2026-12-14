@@ -278,12 +278,10 @@ function siteFooter(lang) {
 function contactCard() {
   return `<aside class="contact-card" aria-label="联系我们">
   <div class="cc-title" data-i18n="ab.contactTitle">联系我们</div>
-  <div class="cc-label" data-i18n="ab.contactWa">WhatsApp 联系人</div>
-  <a class="cc-phone" href="https://wa.me/8600000000000" target="_blank" rel="noopener">+86 000 0000 0000</a>
-  <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp QR">
-    <img src="/whatsapp-qr.png" alt="WhatsApp +86 000 0000 0000" width="132" height="132" loading="lazy">
-  </a>
-  <div class="cc-hint" data-i18n="ab.contactScan">扫码添加好友</div>
+  <div class="cc-label">邮箱</div>
+  <a class="cc-phone" href="mailto:jack@bywop.cn">jack@bywop.cn</a>
+  <div class="cc-label">技术咨询</div>
+  <a class="cc-phone" href="tel:13906544073">139 0654 4073</a>
 </aside>`;
 }
 
@@ -711,7 +709,6 @@ async function aboutPage(req, res) {
       identifier: { '@type': 'PropertyValue', propertyID: '统一社会信用代码', value: CREDIT_CODE },
       taxID: CREDIT_CODE,
       vatID: CREDIT_CODE,
-      telephone: '+86 000 0000 0000',
       email: 'jack@bywop.cn',
       address: {
         '@type': 'PostalAddress',
@@ -723,7 +720,7 @@ async function aboutPage(req, res) {
       },
       contactPoint: [{
         '@type': 'ContactPoint',
-        telephone: '+86 000 0000 0000',
+        email: 'jack@bywop.cn',
         contactType: 'sales',
         availableLanguage: ['zh-CN', 'en'],
         areaServed: 'Worldwide',

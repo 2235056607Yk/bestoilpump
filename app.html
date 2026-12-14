@@ -40,12 +40,11 @@
           "streetAddress": "玉环市坎门街道科技工业园区",
           "postalCode": "317600"
         },
-        "telephone": "+86 000 0000 0000",
         "email": "jack@bywop.cn",
         "contactPoint": [{
           "@type": "ContactPoint",
           "contactType": "sales",
-          "telephone": "+86 000 0000 0000",
+          "email": "jack@bywop.cn",
           "availableLanguage": ["zh-CN", "en"],
           "areaServed": "Worldwide"
         }],
@@ -374,7 +373,7 @@
     <div class="wrap">
       <div class="brand"><span class="brand-name" data-i18n="brand.name">玉环缤元机械有限公司</span> <span class="brand-tag" data-i18n="brand.tag">机油泵 OE 数据站</span><img class="brand-logo" src="/logo-64.png" alt="BYWOP" width="28" height="28">
         <span class="brand-contact" id="brandContact">
-          <a class="bc-tel" href="tel:+8600000000000"><span data-i18n="nav.tel">联系电话：</span>+86 000 0000 0000</a>
+          <a class="bc-tel" href="mailto:jack@bywop.cn">邮箱：jack@bywop.cn</a>
           <span class="bc-addr"><span data-i18n="nav.addr">地址：</span><span data-i18n="ft.addr">玉环市坎门街道科技工业园区</span></span>
         </span>
       </div>
@@ -419,12 +418,8 @@
 
       <aside class="contact-card" id="contactCard">
         <div class="cc-title" data-ui="contactTitle">联系我们</div>
-        <div class="cc-label" data-ui="contactWaLabel">WhatsApp 联系人</div>
-        <a class="cc-phone" href="https://wa.me/8600000000000" target="_blank" rel="noopener">+86 000 0000 0000</a>
-        <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp QR">
-          <img src="/whatsapp-qr.png" alt="WhatsApp +86 000 0000 0000" width="132" height="132" loading="lazy">
-        </a>
-        <div class="cc-hint" data-ui="contactScan">扫码添加好友</div>
+        <a class="cc-phone" href="mailto:jack@bywop.cn">jack@bywop.cn</a>
+        <a class="cc-phone" href="tel:13906544073">技术咨询 139 0654 4073</a>
       </aside>
 
       <div class="hint" data-i18n="app.searchHint">Type keywords and press Enter to search internal data</div>
@@ -489,7 +484,7 @@
           <p data-ui="aboutText2">厂区占地 1800 平方米，员工 78 人以上，已通过 IATF 16949:2016 汽车行业质量管理体系认证。2024 年产品型号达 230 个，年销售额 5900 万元人民币，产品出口拉美、欧洲、俄罗斯及中亚、亚太、北美与非洲市场。</p>
           <div class="as-actions">
             <a class="btn primary" href="/about" data-ui="aboutBtn">走进缤元 →</a>
-            <a class="btn accent" href="https://wa.me/8600000000000" target="_blank" rel="noopener" data-ui="aboutWa">WhatsApp 询价</a>
+            <a class="btn accent" href="mailto:jack@bywop.cn">邮件询价</a>
           </div>
         </div>
       </div>
@@ -618,8 +613,8 @@
       <div class="cta-band">
         <h2 data-ui="ctaTitle">有型号要核对？直接联系我们</h2>
         <p data-ui="ctaSub">把 OE 码或车型发给我们，我们会尽快回复适配与报价信息。</p>
-        <a class="btn-cta wa" href="https://wa.me/8600000000000?text=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E5%92%A8%E8%AF%A2%E7%AD%89%E9%80%9F%E9%A9%B1%E5%8A%A8%E8%BD%B4%E5%9E%8B%E5%8F%B7%E4%B8%8E%E4%BB%B7%E6%A0%BC%E3%80%82" target="_blank" rel="noopener" data-ui="ctaWa">WhatsApp 询价</a>
-        <a class="btn-cta" href="tel:+8600000000000" data-ui="ctaTel">电话 +86 000 0000 0000</a>
+        <a class="btn-cta" href="mailto:jack@bywop.cn">邮件询价</a>
+        <a class="btn-cta" href="tel:13906544073">技术咨询 139 0654 4073</a>
       </div>
     </section>
 
@@ -884,7 +879,7 @@
       // 联系询价 + 按品牌浏览（空结果与有结果都显示）
       function actionButtons(cls) {
         return '<div class="' + cls + '">' +
-          '<a class="btn primary empty-cta" href="https://wa.me/8600000000000" target="_blank" rel="noopener">' +
+          '<a class="btn primary empty-cta" href="mailto:jack@bywop.cn">' +
             escapeHtml(t('app.noDataCta')) + '</a>' +
           '<a class="btn small" href="/parts/">' + escapeHtml(t('app.browseBrands')) + '</a>' +
         '</div>';
@@ -904,7 +899,7 @@
           var waText = (zljLang() === 'zh')
             ? ('您好，我想询价 OE 码 ' + (it.oe || '') + '（' + (it.name || '') + (it.position ? ' ' + it.position : '') + '）。')
             : ('Hello, I would like to ask the price for OE number ' + (it.oe || '') + ' (' + (it.name || '') + (it.position ? ' ' + it.position : '') + ').');
-          var waLink = 'https://wa.me/8600000000000?text=' + encodeURIComponent(waText);
+          var waLink = 'mailto:jack@bywop.cn?body=' + encodeURIComponent(waText);
           var crossCodes = it.cross || [];
           var crossHtml = '';
           if (crossCodes.length) {
@@ -1114,8 +1109,6 @@
       <div class="zlf-brand"><img src="/logo-64.png" alt="玉环缤元机械有限公司"><span class="zlf-name" data-i18n="brand.name">玉环缤元机械有限公司</span></div>
       <div class="zlf-slogan" data-i18n="ft.slogan">机油泵总成 / 泵体泵盖 / 齿轮组件 · OE 适配查询与配套供应</div>
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-i18n="ft.addr">玉环市坎门街道科技工业园区</span></div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+8600000000000">+86 000 0000 0000</a></div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="https://wa.me/8600000000000" target="_blank" rel="noopener">WhatsApp：+86 000 0000 0000</a></div>
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:jack@bywop.cn">jack@bywop.cn</a></div>
     </div>
 

@@ -115,19 +115,18 @@ th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}th{width:88px}.cont
 `;
 
 
-// 联系我们二维码卡片（与首页一致），服务端渲染，所有 OE 记录自动包含
+// 联系卡片（邮箱 + 技术咨询电话），服务端渲染，所有 OE 记录自动包含
 function contactCard(en) {
   const title = en ? 'Contact us' : '联系我们';
-  const label = en ? 'WhatsApp' : 'WhatsApp 联系人';
-  const hint = en ? 'Scan to add on WhatsApp' : '扫码添加好友';
+  const mailLabel = en ? 'Email' : '邮箱';
+  const techLabel = en ? 'Technical support' : '技术咨询';
+  const mail = 'jack@bywop.cn';
   return `<aside class="contact-card" aria-label="${title}">
   <div class="cc-title">${title}</div>
-  <div class="cc-label">${label}</div>
-  <a class="cc-phone" href="https://wa.me/8600000000000" target="_blank" rel="noopener">+86 000 0000 0000</a>
-  <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp QR">
-    <img src="/whatsapp-qr.png" alt="WhatsApp +86 000 0000 0000" width="132" height="132" loading="lazy">
-  </a>
-  <div class="cc-hint">${hint}</div>
+  <div class="cc-label">${mailLabel}</div>
+  <a class="cc-phone" href="mailto:${mail}">${mail}</a>
+  <div class="cc-label">${techLabel}</div>
+  <a class="cc-phone" href="tel:13906544073">139 0654 4073</a>
 </aside>`;
 }
 
@@ -174,12 +173,10 @@ function notFoundHtml(slug, lang) {
 
   <aside class="contact-card">
     <div class="cc-title">${esc(en ? 'Contact us' : '联系我们')}</div>
-    <div class="cc-label">${esc(en ? 'WhatsApp' : 'WhatsApp 联系人')}</div>
-    <a class="cc-phone" href="https://wa.me/8600000000000" target="_blank" rel="noopener">+86 000 0000 0000</a>
-    <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp QR">
-      <img src="/whatsapp-qr.png" alt="WhatsApp +86 000 0000 0000" width="132" height="132" loading="lazy">
-    </a>
-    <div class="cc-hint">${esc(en ? 'Scan to add on WhatsApp' : '扫码添加好友')}</div>
+    <div class="cc-label">${esc(en ? 'Email' : '邮箱')}</div>
+    <a class="cc-phone" href="mailto:jack@bywop.cn">jack@bywop.cn</a>
+    <div class="cc-label">${esc(en ? 'Technical support' : '技术咨询')}</div>
+    <a class="cc-phone" href="tel:13906544073">139 0654 4073</a>
   </aside>
 </main>
 ${siteFooter(en)}
@@ -261,7 +258,7 @@ function detailHtml(d, lang, crossCodesIn) {
   const waText = en
     ? `Hello, I would like to ask the price for OE number ${oe} (${name} ${pos}).`
     : `您好，我想询价 OE 码 ${oe}（${name}${pos ? ' ' + pos : ''}）。`;
-  const waHref = `https://wa.me/8600000000000?text=${encodeURIComponent(waText)}`;
+  const waHref = `mailto:jack@bywop.cn?body=${encodeURIComponent(waText)}`;
   const url = `${BASE}/${en ? 'en/' : ''}oe/${d.s}/`;
   const alt = `${BASE}/${en ? '' : 'en/'}oe/${d.s}/`;
   // 本站是配件资料展示与询盘联系站，不提供在线报价、交易或用户评价。

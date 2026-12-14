@@ -9,6 +9,8 @@ const TEL = '+86 000 0000 0000'
 const TEL_DIGITS = '8600000000000'
 const TECH_PHONE = '13906544073'
 const MAIL = 'jack@bywop.cn'
+// 电话仍是占位号时不显示电话与 WhatsApp 入口，避免对外挂一个空号
+const HAS_TEL = !/^\+86[\s0]+$/.test(TEL)
 
 const NAV = [
   { label: 'OE 查询', href: '/app.html' },
@@ -68,8 +70,8 @@ function footer() {
       <div class="zlf-brand"><img src="/logo-64.png" alt="玉环缤元机械有限公司"><span class="zlf-name" data-i18n="brand.name">玉环缤元机械有限公司</span></div>
       <div class="zlf-slogan" data-i18n="ft.slogan">机油泵总成 / 泵体泵盖 / 齿轮组件 · OE 适配查询与配套供应</div>
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-i18n="ft.addr">${ADDR}</span></div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}">${TEL}</a></div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="https://wa.me/${TEL_DIGITS}" target="_blank" rel="noopener">WhatsApp：${TEL}</a></div>
+      ${HAS_TEL ? `<div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}">${TEL}</a></div>` : ''}
+      ${HAS_TEL ? `<div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="https://wa.me/${TEL_DIGITS}" target="_blank" rel="noopener">WhatsApp：${TEL}</a></div>` : ''}
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}">${MAIL}</a></div>
     </div>
 
