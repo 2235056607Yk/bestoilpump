@@ -408,7 +408,7 @@ async function newsPage(req, res, q) {
       res.statusCode = 404
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       return res.end(head(`新闻不存在 - ${SITE}`, '该新闻不存在或已删除。', `${BASE}/news`, '', user) +
-        `<div class="wrap"><h1>新闻不存在</h1><p class="lead"><a href="/news">← 返回企业新闻</a></p>${contactCard()}</div>${FOOTER.footer()}
+        `<div class="wrap"><h1>新闻不存在</h1><p class="lead"><a href="/news">← 返回企业新闻</a></p></div>${FOOTER.footer()}
 </body></html>`)
     }
     const blocks = Array.isArray(row.blocks) && row.blocks.length
@@ -453,7 +453,7 @@ async function newsPage(req, res, q) {
 <p class="news-meta">${esc(String(row.created_at).slice(0, 10))}${row.author ? ' · ' + esc(row.author) : ''}</p>
 <div class="nblocks">${blockHtml}</div>
 <p style="margin-top:22px"><a class="btn" href="/news">← 返回企业新闻</a></p>
-${contactCard()}
+
 </div>${FOOTER.footer()}
 </body></html>`
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
@@ -474,7 +474,7 @@ ${x.image_type ? `<span class="ni-thumb"><img src="/news/img-${x.id}-0.jpg" alt=
 <p class="lead">公司动态、新品与产线信息。</p>
 <div class="news-list">${cards}</div>
 ${staff ? '<p class="lead" style="margin-top:16px">你已登录（B 级以上），可到 <a href="/admin#news">管理员操作台 → 新闻发布</a> 发布或删除新闻。</p>' : ''}
-${contactCard()}
+
 </div>${FOOTER.footer()}
 </body></html>`
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
@@ -615,7 +615,7 @@ async function servicePage(req, res, q) {
 <h2 class="sec" id="answered">用户提问与回复</h2>
 <div class="qa-list">${answeredHtml}</div>
 ${staff ? `<h2 class="sec">待回答（仅 B 级及以上可见）</h2><div class="qa-list">${pendingHtml}</div>` : ''}
-${contactCard()}
+
 </div>
 <script>
 (function(){
@@ -963,7 +963,7 @@ module.exports = async function handler(req, res) {
           '该品牌分类不存在或已合并，请从品牌总览重新选择。',
           `${BASE}/parts/`
         ) + `<div class="wrap"><h1>分类不存在</h1>
-<p class="lead">该品牌分类不存在或已合并。<a href="/parts">← 返回品牌列表</a></p>${contactCard()}${siteFooter()}</div>${FOOTER.footer()}
+<p class="lead">该品牌分类不存在或已合并。<a href="/parts">← 返回品牌列表</a></p></div>${FOOTER.footer()}
 </body></html>`)
       }
       key = found
@@ -977,7 +977,7 @@ module.exports = async function handler(req, res) {
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400')
       return res.status(404).send(head(
         `页面不存在 - ${SITE}`, '该分页不存在。', `${BASE}/parts/${esc(q.slug || '')}/`, '', viewer
-      ) + `<div class="wrap"><p class="lead">该分页不存在。<a href="/parts/${esc(q.slug || '')}/">← 返回品牌分类</a></p>${contactCard()}${siteFooter()}</div>${FOOTER.footer()}\n</body></html>`)
+      ) + `<div class="wrap"><p class="lead">该分页不存在。<a href="/parts/${esc(q.slug || '')}/">← 返回品牌分类</a></p></div>${FOOTER.footer()}\n</body></html>`)
     }
     const p = page
     const slice = items.slice((p - 1) * PER, p * PER)
@@ -1008,7 +1008,7 @@ module.exports = async function handler(req, res) {
 <p class="lead">共 <b>${items.length}</b> 个型号 · 第 ${p}/${pages} 页 · <a href="/parts">← 返回品牌列表</a></p>
 <div class="tbl"><table><thead><tr><th style="width:150px">型号</th><th style="width:330px">OE 码</th><th>适配车型</th></tr></thead>
 <tbody>${rows}</tbody></table></div>
-<div class="pager">${pager}</div>${contactCard()}${siteFooter()}</div>${FOOTER.footer()}
+<div class="pager">${pager}</div></div>${FOOTER.footer()}
 </body></html>`)
   }
 
@@ -1040,7 +1040,7 @@ module.exports = async function handler(req, res) {
   ) + `<div class="wrap">
 <h1>全部配件 · 按品牌分类</h1>
 <p class="lead">共 <b>${fmtNum(totalCodes)}</b> 个 OE 编码（含交叉码），分布在 <b>${fmtNum(grouped.size)}</b> 个品牌。点击品牌查看该品牌下全部 OE。</p>
-<div class="groups">${cards}</div>${contactCard()}${siteFooter()}</div>${FOOTER.footer()}
+<div class="groups">${cards}</div></div>${FOOTER.footer()}
 </body></html>`)
 }
 

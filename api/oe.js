@@ -100,16 +100,6 @@ th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}th{width:88px}.cont
 .site-footer{border-top:1px solid #2a2a30;margin-top:36px;padding:20px 0 30px;text-align:center;color:#9d9da6;font-size:12.5px;line-height:1.9}
 .site-footer strong{color:#d5d5dd;font-size:13.5px;display:block;margin-bottom:4px}
 .site-footer a{color:#ff7183;text-decoration:none}
-/* 宽屏：联系二维码固定在右侧栏，与数据卡片顶部对齐 */
-@media (min-width:1100px){
-  body{max-width:1240px;padding-right:300px;position:relative}
-  .contact-card{position:absolute;top:214px;right:0;margin:0;width:230px;max-width:230px}
-  .site-footer{margin-right:-300px}
-}
-/* 超宽屏：把二维码进一步推向右侧留白区（不产生横向滚动） */
-@media (min-width:1560px){
-  .contact-card{right:-150px}
-}
 @media (max-width:700px){
   .oe-tools{gap:8px}
   .tool-btn{height:44px;flex:1 0 46%;justify-content:center}
@@ -117,9 +107,7 @@ th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}th{width:88px}.cont
   .list{border-color:#2a2a30}
 }
 /* 页尾铺满视口宽度（与首页页尾一致） */
-footer.zlf{margin-left:-16px;margin-right:-16px}
-@media (min-width:1100px){footer.zlf{margin-right:-300px}}
-@media (max-width:700px){footer.zlf{margin-left:-12px;margin-right:-12px}}
+footer.zlf{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
 `;
 
 
@@ -184,19 +172,6 @@ function notFoundHtml(slug, lang) {
     <div class="nf-brands-t">${esc(en ? 'Browse by brand' : '按品牌浏览')}</div>
     <div class="nf-brand-list">${brandLinks}</div>
   </div>
-
-  <aside class="contact-card">
-    <div class="cc-title">${esc(en ? 'Contact us' : '联系我们')}</div>
-    <div class="cc-label">${esc(en ? 'Export Manager' : '外贸经理')}</div>
-    <a class="cc-phone" href="tel:+8613656694057">+86 136 5669 4057</a>
-    <div class="cc-label">${esc(en ? 'Sales Manager' : '业务经理')}</div>
-    <a class="cc-phone" href="tel:+8613656576669">+86 136 5657 6669</a>
-    <a class="cc-phone" href="mailto:camilla@bywop.cn">${esc(en ? 'Email: ' : '邮箱：')}camilla@bywop.cn</a>
-    <div class="cc-qrs">
-      <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp"><img src="/whatsapp-qr.png" alt="WhatsApp QR" width="84" height="84" loading="lazy"></a>
-      <a class="cc-qr" href="/wechat-qr.png" target="_blank" rel="noopener" title="WeChat"><img src="/wechat-qr.png" alt="WeChat QR" width="84" height="84" loading="lazy"></a>
-    </div>
-  </aside>
 </main>
 ${siteFooter(en)}
 <script>
@@ -381,7 +356,6 @@ ${FOOTER.CSS}</style></head><body>
 ${img ? `<div class="oe-media"><img class="oe-img" src="${esc(img)}" alt="${esc(model)} ${esc(name)}" loading="lazy"></div>` : ''}
 <table>${rows}</table><div class="note">${note}</div></div>
 ${crossCodes.length ? `<h2>${esc(en ? 'Cross-reference OE numbers' : '交叉码 / 可替换 OE')}</h2><div class="card">${crossBox}</div>` : ''}
-${contactCard(en)}
 ${siteFooter(en)}
 <div class="copy-toast" id="cpToast">${esc(en ? 'OE number copied' : '已复制 OE 码')}</div>
 <script>
