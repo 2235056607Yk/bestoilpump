@@ -96,7 +96,7 @@ function footer() {
   </div>
 
   <div class="zlf-bottom">
-    <span><span data-i18n="ft.rights">版权所有 © ${new Date().getFullYear()} ${LEGAL}</span>${USCC ? ` · <span data-i18n="ft.credit">统一社会信用代码：</span>${USCC}` : ''}</span>
+    <span><span data-i18n="ft.rights">版权所有 © 2013–2033 ${LEGAL}</span>${USCC ? ` · <span data-i18n="ft.credit">统一社会信用代码：</span>${USCC}` : ''}</span>
   </div>
 </footer>`
 }
