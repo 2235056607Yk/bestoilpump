@@ -8,7 +8,7 @@ const USCC = '91331021062007128R'
 const TEL = '+86 000 0000 0000'
 const TEL_DIGITS = '8600000000000'
 const TECH_PHONE = '13906544073'
-const MAIL = 'jack@bywop.cn'
+const MAIL = 'sales@bestoilpump.com'
 // 电话仍是占位号时不显示电话与 WhatsApp 入口，避免对外挂一个空号
 const HAS_TEL = !/^\+86[\s0]+$/.test(TEL)
 

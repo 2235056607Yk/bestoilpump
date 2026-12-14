@@ -120,7 +120,7 @@ function contactCard(en) {
   const title = en ? 'Contact us' : '联系我们';
   const mailLabel = en ? 'Email' : '邮箱';
   const techLabel = en ? 'Technical support' : '技术咨询';
-  const mail = 'jack@bywop.cn';
+  const mail = 'sales@bestoilpump.com';
   return `<aside class="contact-card" aria-label="${title}">
   <div class="cc-title">${title}</div>
   <div class="cc-label">${mailLabel}</div>
@@ -174,7 +174,7 @@ function notFoundHtml(slug, lang) {
   <aside class="contact-card">
     <div class="cc-title">${esc(en ? 'Contact us' : '联系我们')}</div>
     <div class="cc-label">${esc(en ? 'Email' : '邮箱')}</div>
-    <a class="cc-phone" href="mailto:jack@bywop.cn">jack@bywop.cn</a>
+    <a class="cc-phone" href="mailto:sales@bestoilpump.com">sales@bestoilpump.com</a>
     <div class="cc-label">${esc(en ? 'Technical support' : '技术咨询')}</div>
     <a class="cc-phone" href="tel:13906544073">139 0654 4073</a>
   </aside>
@@ -258,7 +258,7 @@ function detailHtml(d, lang, crossCodesIn) {
   const waText = en
     ? `Hello, I would like to ask the price for OE number ${oe} (${name} ${pos}).`
     : `您好，我想询价 OE 码 ${oe}（${name}${pos ? ' ' + pos : ''}）。`;
-  const waHref = `mailto:jack@bywop.cn?body=${encodeURIComponent(waText)}`;
+  const waHref = `mailto:sales@bestoilpump.com?body=${encodeURIComponent(waText)}`;
   const url = `${BASE}/${en ? 'en/' : ''}oe/${d.s}/`;
   const alt = `${BASE}/${en ? '' : 'en/'}oe/${d.s}/`;
   // 本站是配件资料展示与询盘联系站，不提供在线报价、交易或用户评价。

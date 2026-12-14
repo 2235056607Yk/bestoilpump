@@ -279,7 +279,7 @@ function contactCard() {
   return `<aside class="contact-card" aria-label="联系我们">
   <div class="cc-title" data-i18n="ab.contactTitle">联系我们</div>
   <div class="cc-label">邮箱</div>
-  <a class="cc-phone" href="mailto:jack@bywop.cn">jack@bywop.cn</a>
+  <a class="cc-phone" href="mailto:sales@bestoilpump.com">sales@bestoilpump.com</a>
   <div class="cc-label">技术咨询</div>
   <a class="cc-phone" href="tel:13906544073">139 0654 4073</a>
 </aside>`;
@@ -709,7 +709,7 @@ async function aboutPage(req, res) {
       identifier: { '@type': 'PropertyValue', propertyID: '统一社会信用代码', value: CREDIT_CODE },
       taxID: CREDIT_CODE,
       vatID: CREDIT_CODE,
-      email: 'jack@bywop.cn',
+      email: 'sales@bestoilpump.com',
       address: {
         '@type': 'PostalAddress',
         addressCountry: 'CN',
@@ -720,7 +720,7 @@ async function aboutPage(req, res) {
       },
       contactPoint: [{
         '@type': 'ContactPoint',
-        email: 'jack@bywop.cn',
+        email: 'sales@bestoilpump.com',
         contactType: 'sales',
         availableLanguage: ['zh-CN', 'en'],
         areaServed: 'Worldwide',
