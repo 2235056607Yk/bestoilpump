@@ -669,8 +669,6 @@ const ABOUT_GALLERY = [
   { n: 'cell', s: [500, 800, 1200], w: 800, h: 709, cap: '加工单元' },
   { n: 'plant', s: [500, 800, 1200], w: 800, h: 709, cap: '机加工工位' },
   { n: 'cmm', s: [420, 600, 900], w: 600, h: 539, cap: '三坐标测量' },
-  { n: 'stock', s: [500, 800, 1200], w: 800, h: 701, cap: '硬度检测' },
-  { n: 'warehouse', s: [500, 800, 1200], w: 800, h: 733, cap: '影像测量' },
   { n: 'rack', s: [420, 600, 900], w: 600, h: 286, cap: '样品展厅' },
   { n: 'inventory', s: [500, 800, 1200, 1600], w: 800, h: 709, cap: '洁净装配工位' },
 ]
@@ -755,8 +753,8 @@ async function aboutPage(req, res) {
   ])
 
   const gal = ABOUT_GALLERY.map((g) => {
-    const keyMap = { line: 'fLine', cell: 'fCell', plant: 'fPlant', cmm: 'fCmm', stock: 'fStock',
-      warehouse: 'fWarehouse', rack: 'fRack', inventory: 'fInv' }
+    const keyMap = { line: 'fLine', cell: 'fCell', plant: 'fPlant', cmm: 'fCmm',
+      rack: 'fRack', inventory: 'fInv' }
     const key = keyMap[g.n] || 'fPlant'
     return `<figure>
   <picture>
