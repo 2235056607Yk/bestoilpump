@@ -129,7 +129,7 @@ function contactCard(en) {
   <a class="cc-phone" href="tel:+8613656694057">+86 136 5669 4057</a>
   <div class="cc-label">${lblSales}</div>
   <a class="cc-phone" href="tel:+8613656576669">+86 136 5657 6669</a>
-  <a class="cc-phone" href="mailto:${mail}">${mail}</a>
+  <a class="cc-phone" href="mailto:${mail}">${en ? 'Email: ' : '邮箱：'}${mail}</a>
   <div class="cc-qrs">
     <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp"><img src="/whatsapp-qr.png" alt="WhatsApp QR" width="84" height="84" loading="lazy"></a>
     <a class="cc-qr" href="/wechat-qr.png" target="_blank" rel="noopener" title="WeChat"><img src="/wechat-qr.png" alt="WeChat QR" width="84" height="84" loading="lazy"></a>
@@ -185,7 +185,7 @@ function notFoundHtml(slug, lang) {
     <a class="cc-phone" href="tel:+8613656694057">+86 136 5669 4057</a>
     <div class="cc-label">${esc(en ? 'Sales Manager' : '业务经理')}</div>
     <a class="cc-phone" href="tel:+8613656576669">+86 136 5657 6669</a>
-    <a class="cc-phone" href="mailto:camilla@bywop.cn">camilla@bywop.cn</a>
+    <a class="cc-phone" href="mailto:camilla@bywop.cn">${esc(en ? 'Email: ' : '邮箱：')}camilla@bywop.cn</a>
     <div class="cc-qrs">
       <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp"><img src="/whatsapp-qr.png" alt="WhatsApp QR" width="84" height="84" loading="lazy"></a>
       <a class="cc-qr" href="/wechat-qr.png" target="_blank" rel="noopener" title="WeChat"><img src="/wechat-qr.png" alt="WeChat QR" width="84" height="84" loading="lazy"></a>

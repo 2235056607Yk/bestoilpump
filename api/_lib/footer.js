@@ -71,7 +71,7 @@ function footer() {
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-i18n="ft.addr">${ADDR}</span></div>
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}"><span data-i18n="ft.mgrExport">外贸经理：</span>${TEL}</a></div>
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL2_DIGITS}"><span data-i18n="ft.mgrSales">业务经理：</span>${TEL2}</a></div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}">${MAIL}</a></div>
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}"><span data-i18n="ft.email">邮箱：</span>${MAIL}</a></div>
     </div>
 
     <div class="zlf-qr">
