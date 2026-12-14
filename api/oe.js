@@ -37,8 +37,8 @@ header a:hover{color:#fff}
 .navauth .nbtn{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:8px;border:1px solid #33333a;background:#1e1e22;color:#f2f2f3;font-size:13px;cursor:pointer;text-decoration:none;font-family:inherit}
 .navauth .nbtn:hover{background:#2a2a30;color:#fff}
 h1{font-size:23px;margin:16px 0 12px;line-height:1.45;color:#f2f2f3}
-.oe-media{background:#fff;border-radius:12px;padding:14px;margin:0 0 14px;text-align:center}
-.oe-media img{display:block;max-width:100%;max-height:420px;width:auto;height:auto;margin:0 auto;border-radius:8px}
+.oe-media{background:#fff;border-radius:12px;padding:16px;margin:0 0 14px;height:clamp(280px, 36vw, 460px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.oe-media img{display:block;width:100%;height:100%;object-fit:contain;margin:0 auto;border-radius:8px}
 .crumb{font-size:13px;color:#9d9da6}.crumb a{color:#ff7183;text-decoration:none}
 .card{background:#141416;border:1px solid #2a2a30;border-radius:12px;padding:16px 18px;margin:16px 0}
 table{border-collapse:collapse;width:100%;font-size:15px}
