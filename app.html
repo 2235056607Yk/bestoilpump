@@ -285,6 +285,13 @@
   .empty .empty-title{color:#f2f2f3 !important}
   .empty a{color:#ff7183 !important;font-weight:600}
   .result-item{background:#101012 !important;border:1px solid #2a2a30 !important;border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .result-head{display:flex;gap:12px;align-items:flex-start}
+  .result-head .result-thumb{flex:0 0 96px;width:96px;height:96px;border:1px solid #2a2a30;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;text-decoration:none}
+  .result-head .result-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .result-body{flex:1;min-width:0}
+  .result-title{line-height:1.5}
+  .result-oes{color:#e6e6ea !important;font-size:13px;margin:4px 0 2px;word-break:break-word}
+  @media (max-width:520px){.result-head .result-thumb{flex-basis:72px;width:72px;height:72px}}
   .result-oe{font-size:16px;font-weight:700;color:#ff7183 !important;text-decoration:none}
   .exact-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:6px;background:#12351f;border:1px solid #2c6b3f;color:#9be8b3;font-size:11.5px;font-weight:600;vertical-align:middle}
   .result-eq{color:#9d9da6 !important;font-size:12.5px;margin:3px 0 0}
@@ -660,12 +667,14 @@
               var fitPre = zljFitPrefix();
               var _sep = zljFitSep();
               var fits = (it.models || []).slice(0, 4).map(function (m) { return escHtml(fitPre + _sep + m); }).join('<br>');
+              var oes = (it.oes && it.oes.length) ? it.oes : (it.oe ? [it.oe] : []);
               var detailUrl = '/oe/' + encodeURIComponent(it.slug) + '/';
-              return '<tr><td><a href="' + detailUrl + '">' + escHtml(it.oe) + '</a></td>' +
-                '<td>' + escHtml(it.name) + '</td><td>' + escHtml(it.position) + '</td><td class="fit">' + fits + '</td>' +
+              return '<tr><td><a href="' + detailUrl + '">' + escHtml(it.model || it.oe) + '</a></td>' +
+                '<td>' + escHtml(oes.slice(0, 6).join(' / ')) + (oes.length > 6 ? ' +' + (oes.length - 6) : '') + '</td>' +
+                '<td class="fit">' + fits + '</td>' +
                 '<td class="action-col"><a class="oe-view-btn" href="' + detailUrl + '">' + escHtml(U.t('view')) + '</a></td></tr>';
             }).join('');
-            $('brandItems').innerHTML = '<table class="brand-table"><thead><tr><th style="width:210px">' + U.t('colOe') + '</th><th style="width:100px">' + U.t('colName') + '</th><th style="width:110px">' + U.t('colPos') + '</th><th>' + U.t('colFit') + '</th><th class="action-col">' + U.t('colAction') + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
+            $('brandItems').innerHTML = '<table class="brand-table"><thead><tr><th style="width:150px">' + U.t('colModel') + '</th><th style="width:240px">' + U.t('colOe') + '</th><th>' + U.t('colFit') + '</th><th class="action-col">' + U.t('colAction') + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
           })
           .catch(function () { $('brandTitle').textContent = brand + ' · ' + (window.ZJL_UI ? ZJL_UI.t('loadFail') : 'Error'); });
       }
@@ -882,20 +891,26 @@
         var count = items.length;
         $('resultCount').textContent = String(count);
         if (!count) { renderResult(); return; }
+        var lang = zljLang();
         var html = items.map(function (it) {
           var fits = (it.models || []).slice(0, 8).map(function (m) {
             return '<li>' + escapeHtml(zljFitPrefix() + zljFitSep() + m) + '</li>';
           }).join('');
           var U = window.ZJL_UI || { t: function (k) { return k } };
           var detailUrl = '/oe/' + encodeURIComponent(it.slug) + '/';
-          var waText = (zljLang() === 'zh')
-            ? ('您好，我想询价 OE 码 ' + (it.oe || '') + '（' + (it.name || '') + (it.position ? ' ' + it.position : '') + '）。')
-            : ('Hello, I would like to ask the price for OE number ' + (it.oe || '') + ' (' + (it.name || '') + (it.position ? ' ' + it.position : '') + ').');
+          var img = it.img || '/images/oe/placeholder.svg';
+          var oes = (it.oes && it.oes.length) ? it.oes : (it.oe ? [it.oe] : []);
+          var oeText = oes.join(' / ');
+          var model = it.model || it.oe || '';
+          var oeLabel = U.t('colOe') + ((lang === 'zh' || lang === 'ja' || lang === 'ko') ? '：' : ': ');
+          var waText = (lang === 'zh')
+            ? ('您好，我想询价 型号 ' + model + '，OE 码 ' + (it.oe || '') + '（' + (it.name || '') + (it.position ? ' ' + it.position : '') + '）。')
+            : ('Hello, I would like to ask the price for model ' + model + ', OE number ' + (it.oe || '') + ' (' + (it.name || '') + (it.position ? ' ' + it.position : '') + ').');
           var waLink = 'https://wa.me/8613656694057?text=' + encodeURIComponent(waText);
           var crossCodes = it.cross || [];
           var crossHtml = '';
           if (crossCodes.length) {
-            var crossLabel = (zljLang() === 'zh') ? '交叉码' : 'Cross-reference';
+            var crossLabel = (lang === 'zh') ? '交叉码' : 'Cross-reference';
             crossHtml = '<div class="result-cross">' +
               '<button type="button" class="cross-toggle" data-cross-toggle="1" aria-expanded="false">' +
                 escapeHtml(crossLabel) + ' <span class="cross-n">' + crossCodes.length + '</span> ▾' +
@@ -906,16 +921,19 @@
             '</div>';
           }
           return '<div class="result-item">' +
-            '<div><a class="result-oe" href="' + detailUrl + '">' + escapeHtml(it.matched || it.oe) + '</a>' +
-              (it.exact ? '<span class="exact-tag">' + escapeHtml((zljLang() === 'zh') ? '号码完全一致' : 'Exact match') + '</span>' : '') +
+            '<div class="result-head">' +
+              '<a class="result-thumb" href="' + detailUrl + '" tabindex="-1" aria-hidden="true"><img src="' + escapeHtml(img) + '" alt="' + escapeHtml(model) + '" loading="lazy"></a>' +
+              '<div class="result-body">' +
+                '<div class="result-title"><a class="result-oe" href="' + detailUrl + '">' +
+                  escapeHtml(U.t('modelLabel')) + escapeHtml(model) + '</a>' +
+                  (it.exact ? '<span class="exact-tag">' + escapeHtml((lang === 'zh') ? '精确匹配' : 'Exact match') + '</span>' : '') +
+                '</div>' +
+                '<div class="result-oes">' + escapeHtml(oeLabel) + escapeHtml(oeText) + '</div>' +
+                '<div class="result-name">' + escapeHtml(U.t('nameLabel')) + escapeHtml(it.name || '') + '</div>' +
+                (it.position ? '<div class="result-pos">' + escapeHtml(U.t('posLabel')) + escapeHtml(it.position) + '</div>' : '') +
+                '<ul class="result-fits">' + fits + '</ul>' +
+              '</div>' +
             '</div>' +
-            (it.matched
-              ? '<div class="result-eq">' + escapeHtml((zljLang() === 'zh') ? '对应主 OE：' : 'Main OE: ') +
-                  '<a href="' + detailUrl + '">' + escapeHtml(it.oe) + '</a></div>'
-              : '') +
-            '<div class="result-name">' + escapeHtml(U.t('nameLabel')) + escapeHtml(it.name || '') + '</div>' +
-            '<div class="result-pos">' + escapeHtml(U.t('posLabel')) + escapeHtml(it.position || '') + '</div>' +
-            '<ul class="result-fits">' + fits + '</ul>' +
             crossHtml +
             '<div class="result-inquire"><a class="inquire-btn" href="' + waLink + '" target="_blank" rel="noopener">' +
               escapeHtml(t('app.noDataCta')) + '</a></div>' +

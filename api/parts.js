@@ -63,7 +63,7 @@ function groupAll(data) {
     const set = seenBrand.get(k)
     const code = String(d.oe || '').replace(/[\s\-–—_]/g, '').toUpperCase()
     // 编码 + 主件 + 位置 + 车型 完全相同的才算重复；同一码对应不同主件/车型要分别列出
-    const sig = code + '|' + String(d.main || '') + '|' + String(d.p || '') + '|' + (Array.isArray(d.m) ? d.m.join('~') : String(d.m || ''))
+    const sig = String(d.s || '') + '|' + code + '|' + String(d.main || '') + '|' + String(d.p || '') + '|' + (Array.isArray(d.m) ? d.m.join('~') : String(d.m || ''))
     if (set.has(sig)) continue
     set.add(sig)
     if (!map.has(k)) map.set(k, [])
@@ -888,6 +888,15 @@ module.exports = async function handler(req, res) {
   // 总条目数 = 各品牌条目之和（保证与品牌列表数字一致）
   let totalCodes = 0
   for (const items of grouped.values()) totalCodes += items.length
+  // 独立 OE 编码数（去掉空格/横线/斜线后去重），首页"在库 OE 编码"统计用
+  const oeSet = new Set()
+  for (const d of data) {
+    const codes = (Array.isArray(d.oes) && d.oes.length) ? d.oes : (d.oe ? [d.oe] : [])
+    for (const c of codes) {
+      const k = String(c || '').replace(/[\s\-–—_/]+/g, '').toUpperCase()
+      if (k) oeSet.add(k)
+    }
+  }
   // 页面头部要显示登录态，先解析当前用户
   const viewer = await currentUser(req).catch(() => null)
 
@@ -905,6 +914,9 @@ module.exports = async function handler(req, res) {
         count: items.length,
         items: items.map((d) => ({
           oe: d.oe, slug: d.s,
+          model: d.model || '',
+          oes: (Array.isArray(d.oes) && d.oes.length) ? d.oes : (d.oe ? [d.oe] : []),
+          img: d.img || '',
           cross: !!d.cross,
           main: d.main || '',
           name: (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].n) || translatePart(d.n, lang),
@@ -918,6 +930,9 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).send(JSON.stringify({
       total: totalCodes,
+      models: data.length,
+      codes: oeSet.size,
+      brandCount: grouped.size,
       brands: Array.from(grouped.entries()).map(([key, items]) => ({
         brand: key, label: translateModel(key, lang), slug: slugOf(key), count: items.length,
       })),
@@ -966,10 +981,13 @@ module.exports = async function handler(req, res) {
     }
     const p = page
     const slice = items.slice((p - 1) * PER, p * PER)
-    const rows = slice.map((d) => `<tr>
-<td><a href="/oe/${esc(d.s)}/">${esc(d.oe)}</a>${d.cross ? ` <span class="xtag" title="主 OE：${esc(d.main || '')}">交叉</span>` : ''}${d.cross && d.main ? `<div class="mmain">主件 ${esc(d.main)}</div>` : ''}</td>
-<td>${esc(d.n)}</td><td>${esc(d.p)}</td>
-<td class="fit">${(d.m || []).map((m) => esc('适配' + m)).join('；')}</td></tr>`).join('')
+    const rows = slice.map((d) => {
+      const oes = (Array.isArray(d.oes) && d.oes.length) ? d.oes : (d.oe ? [d.oe] : []);
+      return `<tr>
+<td><a href="/oe/${esc(d.s)}/">${esc(d.model || d.oe || d.s)}</a>${d.cross ? ` <span class="xtag" title="主 OE：${esc(d.main || '')}">交叉</span>` : ''}${d.cross && d.main ? `<div class="mmain">主件 ${esc(d.main)}</div>` : ''}</td>
+<td>${esc(oes.join(' / '))}</td>
+<td class="fit">${(d.m || []).map((m) => esc('适配' + m)).join('；')}</td></tr>`;
+    }).join('')
     let pager = ''
     for (let i = 1; i <= pages; i++) {
       const href = `/parts/${esc(q.slug || '')}/` + (i === 1 ? '' : `page${i}/`)
@@ -980,15 +998,15 @@ module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate')
     res.setHeader('Vary', 'Cookie')
     return res.status(200).send(head(
-      `${key} 适配配件 ${items.length} 款 - OE 码查询 - ${SITE}`,
-      `${key} 相关 OE 编码共 ${items.length} 个，含配件名称、安装位置与适配车型。`,
+      `${key} 适配配件 ${items.length} 款 - 型号与 OE 码查询 - ${SITE}`,
+      `${key} 相关型号共 ${items.length} 个，含 OE 编码、产品图片与适配车型。`,
       `${BASE}/parts/${esc(q.slug || '')}/`,
       '',
       viewer
     ) + `<div class="wrap">
 <h1>${esc(key)}</h1>
-<p class="lead">共 <b>${items.length}</b> 个 OE 编码 · 第 ${p}/${pages} 页 · <a href="/parts">← 返回品牌列表</a></p>
-<div class="tbl"><table><thead><tr><th style="width:220px">OE 码</th><th style="width:110px">配件名称</th><th style="width:120px">安装位置</th><th>适配车型</th></tr></thead>
+<p class="lead">共 <b>${items.length}</b> 个型号 · 第 ${p}/${pages} 页 · <a href="/parts">← 返回品牌列表</a></p>
+<div class="tbl"><table><thead><tr><th style="width:150px">型号</th><th style="width:330px">OE 码</th><th>适配车型</th></tr></thead>
 <tbody>${rows}</tbody></table></div>
 <div class="pager">${pager}</div>${contactCard()}${siteFooter()}</div>${FOOTER.footer()}
 </body></html>`)

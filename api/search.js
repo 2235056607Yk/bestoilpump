@@ -93,15 +93,36 @@ function similarity(q, target) {
   return Math.max(tokenScore, levScore, dice)
 }
 
+function codesOf(d) {
+  if (Array.isArray(d.oes) && d.oes.length) return d.oes
+  return d.oe ? [d.oe] : []
+}
+
 function buildModelIndex(data, lang) {
   const cached = modelIndexCache.get(lang)
   if (cached && Date.now() - cached.at < MODEL_INDEX_TTL && cached.size === data.length) return cached.rows
+  const MX_LANGS = ['zh', 'en', 'ru', 'ja', 'ko']
   const rows = data.map((d) => {
     const models = (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].m && d.tr[lang].m.length)
       ? d.tr[lang].m
       : (d.m || []).map((m) => translateModel(m, lang))
-    const norm = models.map(normText)
-    return { d, models, norm }
+    const set = new Set()
+    for (const m of models) {
+      const t = normText(m)
+      if (t) set.add(t)
+    }
+    // 各语言的车型写法（品牌名按语言本地化），让任意语言的车型查询都能命中
+    for (const m of (d.m || [])) {
+      for (const l of MX_LANGS) {
+        const t = normText(translateModel(m, l))
+        if (t) set.add(t)
+      }
+    }
+    if (d.model) {
+      const t = normText(d.model)
+      if (t) set.add(t)
+    }
+    return { d, models, norm: Array.from(set) }
   })
   modelIndexCache.set(lang, { at: Date.now(), rows, size: data.length })
   return rows
@@ -135,11 +156,32 @@ module.exports = async function handler(req, res) {
   const crossHitTitle = new Map()
 
   if (q) {
-    // 1) OE 精确（号码完全一致）最优先，其次前缀
+    const rows = buildModelIndex(data, lang)
+    const rowBySlug = new Map(rows.map((r) => [r.d.s, r]))
+    // 1) 精准匹配：任一 OE 码、型号完全一致，或某条适配车型完全一致
     for (const d of data) {
-      const oe = normOe(d.oe)
-      if (nq && oe === nq) { push(d, 0, 1); exactSlugs.add(d.s) }
-      else if (oe.startsWith(nq) && nq.length >= 3) push(d, 1, 0.99)
+      const codes = codesOf(d)
+      let exact = false
+      if (nq) {
+        for (const c of codes) {
+          if (normOe(c) === nq) { exact = true; break }
+        }
+        if (!exact && d.model && normOe(d.model) === nq) exact = true
+      }
+      if (!exact && tq) {
+        const row = rowBySlug.get(d.s)
+        if (row && row.norm.includes(tq)) exact = true
+      }
+      if (exact) { push(d, 0, 1); exactSlugs.add(d.s); continue }
+      // 型号 / OE 前缀
+      let pref = false
+      if (nq && nq.length >= 3) {
+        for (const c of codes) {
+          if (normOe(c).startsWith(nq)) { pref = true; break }
+        }
+        if (!pref && d.model && normOe(d.model).startsWith(nq)) pref = true
+      }
+      if (pref) push(d, 1, 0.99)
     }
 
     // 1.5) 交叉码命中：查的是替换码时，把对应的主 OE 也带出来
@@ -147,7 +189,9 @@ module.exports = async function handler(req, res) {
       const matches = await cross.matchesOf(q)
       if (matches.length) {
         const byNorm = new Map()
-        for (const d of data) byNorm.set(normOe(d.oe), d)
+        for (const d of data) {
+          for (const c of codesOf(d)) byNorm.set(normOe(c), d)
+        }
         for (const m of matches) {
           const d = byNorm.get(normOe(m.oe))
           if (!d) continue
@@ -158,8 +202,7 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    // 2) 车型模糊搜索（按当前语言）
-    const rows = buildModelIndex(data, lang)
+    // 2) 车型模糊搜索（含各语言品牌别名）
     for (const row of rows) {
       let best = 0
       for (const nm of row.norm) {
@@ -217,8 +260,12 @@ module.exports = async function handler(req, res) {
     exact: top.length && exactSlugs.has(top[0].d.s) ? top[0].d.oe : '',
     results: top.map(({ d, score }) => {
       const g = crossMap.get(cross.norm(d.oe))
+      const codes = codesOf(d)
       return {
-      oe: d.oe,
+      oe: d.oe || codes[0] || '',
+      oes: codes,
+      model: d.model || '',
+      img: d.img || '',
       slug: d.s,
       exact: exactSlugs.has(d.s),
       matched: exactSlugs.has(d.s) ? '' : (crossHitTitle.get(d.s) || ''),

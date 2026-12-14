@@ -22,7 +22,7 @@ function loadSnapshot() {
     }
   } catch (e) {}
   try {
-    return require('../../data/oe.demo.json')
+    return require('../../data/oe.json')
   } catch (e) {
     return []
   }

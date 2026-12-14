@@ -37,7 +37,7 @@ const CSS = `
 .zlf .zlf-qr figcaption{margin-top:7px;font-size:12px;color:#9d9da6}
 .zlf .zlf-links{flex:1 1 300px;display:flex;gap:34px;justify-content:flex-end;flex-wrap:wrap}
 .zlf .zlf-col h4{margin:0 0 4px;font-size:14px;color:#f2f2f3;font-weight:600}
-.zlf .zlf-col .bar{width:26px;height:2px;background:#e11d48;border-radius:2px;margin-bottom:10px}
+.zlf .zlf-col .bar{width:26px;height:2px;background:#c8102e;border-radius:2px;margin-bottom:10px}
 .zlf .zlf-col a{display:block;color:#b9b9c2;text-decoration:none;padding:4px 0;font-size:13px}
 .zlf .zlf-col a:hover{color:#ff7183}
 .zlf .zlf-bottom{max-width:1180px;margin:26px auto 0;padding:14px 20px;border-top:1px solid #26262b;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#8b8b94;font-size:12.5px}
@@ -68,10 +68,10 @@ function footer() {
     <div class="zlf-left">
       <div class="zlf-brand"><img src="/brand-wordmark-light.png" alt="玉环缤元机械有限公司 BYWOP"><span class="zlf-name" data-i18n="brand.name">玉环缤元机械有限公司</span></div>
       <div class="zlf-slogan" data-i18n="ft.slogan">机油泵总成 / 泵体泵盖 / 齿轮组件 · OE 适配查询与配套供应</div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-i18n="ft.addr">${ADDR}</span></div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}"><span data-i18n="ft.mgrExport">外贸经理：</span>${TEL}</a></div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL2_DIGITS}"><span data-i18n="ft.mgrSales">业务经理：</span>${TEL2}</a></div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}"><span data-i18n="ft.email">邮箱：</span>${MAIL}</a></div>
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-i18n="ft.addr">${ADDR}</span></div>
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}"><span data-i18n="ft.mgrExport">外贸经理：</span>${TEL}</a></div>
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL2_DIGITS}"><span data-i18n="ft.mgrSales">业务经理：</span>${TEL2}</a></div>
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}">邮箱：${MAIL}</a></div>
     </div>
 
     <div class="zlf-qr">
@@ -96,7 +96,8 @@ function footer() {
   </div>
 
   <div class="zlf-bottom">
-    <span><span data-i18n="ft.rights">版权所有 © 2013–2033 ${LEGAL}</span>${USCC ? ` · <span data-i18n="ft.credit">统一社会信用代码：</span>${USCC}` : ''}</span>
+    <span data-i18n="ft.rights">版权所有 © 2013–2033 ${LEGAL}</span>
+    <span><span data-i18n="ft.credit">统一社会信用代码：</span>${USCC}</span>
   </div>
 </footer>`
 }

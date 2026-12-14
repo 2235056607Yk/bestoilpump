@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="BYWOP oil pump">
+  <rect width="400" height="300" fill="#ffffff"/>
+  <g fill="none" stroke="#c9c9d1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="170" cy="150" r="62"/>
+    <circle cx="170" cy="150" r="26"/>
+    <path d="M170 88v-22M170 234v-22M108 150H86M254 150h-22"/>
+    <path d="M230 118c22 6 38 24 44 44"/>
+  </g>
+  <text x="200" y="262" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#8b8b94" letter-spacing="3">BYWOP</text>
+</svg>
