@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# 后台与接口不抓（节省抓取预算）。login/register 保持可抓取，
+# 让 Google 读取页面上的 noindex，避免“已索引但被 robots.txt 阻止”的报告。
+Disallow: /admin
+Disallow: /api/
+Disallow: /*?q=
+
+Sitemap: https://www.bestoilpump.com/sitemap.xml

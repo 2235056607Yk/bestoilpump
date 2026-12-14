@@ -1,0 +1,133 @@
+'use strict'
+
+// 用户存储：优先使用 Vercel KV / Upstash Redis（REST），未配置时回退到只读 users.json
+// 需要的环境变量：KV_REST_API_URL、KV_REST_API_TOKEN
+
+const crypto = require('crypto')
+const db = require('./db')
+const repo = require('./repo')
+
+const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || ''
+const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ''
+
+const ITER = 120000
+const KEYLEN = 32
+const DIGEST = 'sha256'
+
+function kvEnabled() {
+  return db.enabled() || Boolean(KV_URL && KV_TOKEN)
+}
+
+function useNeon() {
+  return db.enabled()
+}
+
+async function kvCmd(cmd) {
+  if (useNeon()) throw new Error('Neon 模式下应使用 db.js')
+  const r = await fetch(KV_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + KV_TOKEN,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(cmd),
+  })
+  if (!r.ok) {
+    throw new Error('KV ' + r.status + ' ' + (await r.text()).slice(0, 200))
+  }
+  const j = await r.json()
+  return j.result
+}
+
+function userKey(username) {
+  return 'zjl:user:' + String(username).trim()
+}
+
+async function kvGetUser(username) {
+  if (db.enabled()) {
+    try {
+      const u = await repo.getUser(username)
+      if (u) return u
+    } catch (e) {}
+  }
+  if (!kvEnabled()) return null
+  if (useNeon()) {
+    try {
+      const raw = await db.kvGet(userKey(username))
+      if (raw) {
+        try { return typeof raw === 'string' ? JSON.parse(raw) : raw } catch (e) {}
+      }
+    } catch (e) {}
+    // Neon 未命中 -> 回退读 KV（迁移过渡期）
+    if (KV_URL && KV_TOKEN) {
+      try {
+        const raw = await kvCmd(['GET', userKey(username)])
+        if (!raw) return null
+        try { return typeof raw === 'string' ? JSON.parse(raw) : raw } catch (e) { return null }
+      } catch (e) { return null }
+    }
+    return null
+  }
+  const raw = await kvCmd(['GET', userKey(username)])
+  if (!raw) return null
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw
+  } catch (e) {
+    return null
+  }
+}
+
+async function kvSaveUser(user) {
+  if (!kvEnabled()) throw new Error('KV 未配置')
+  if (useNeon()) {
+    try {
+      await repo.saveUser(user)
+    } catch (e) {
+      await db.ensureTable()
+      await db.kvSet(userKey(user.username), JSON.stringify(user))
+    }
+    return
+  }
+  await kvCmd(['SET', userKey(user.username), JSON.stringify(user)])
+}
+
+async function kvUserCount() {
+  if (!kvEnabled()) return 0
+  try {
+    if (useNeon()) return (await db.kvKeys('zjl:user:')).length
+    const keys = await kvCmd(['KEYS', 'zjl:user:*'])
+    return Array.isArray(keys) ? keys.length : 0
+  } catch (e) {
+    return 0
+  }
+}
+
+function makePassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex')
+  const hash = crypto.pbkdf2Sync(String(password), Buffer.from(salt, 'hex'), ITER, KEYLEN, DIGEST).toString('hex')
+  return { salt, hash, iterations: ITER, keylen: KEYLEN, digest: DIGEST }
+}
+
+function verify(user, password) {
+  if (!user || !user.salt || !user.hash) return false
+  const derived = crypto.pbkdf2Sync(
+    String(password),
+    Buffer.from(user.salt, 'hex'),
+    user.iterations || ITER,
+    user.keylen || KEYLEN,
+    user.digest || DIGEST
+  )
+  const expected = Buffer.from(user.hash, 'hex')
+  if (derived.length !== expected.length) return false
+  return crypto.timingSafeEqual(derived, expected)
+}
+
+module.exports = {
+  useNeon,
+  kvEnabled,
+  kvGetUser,
+  kvSaveUser,
+  kvUserCount,
+  makePassword,
+  verify,
+}

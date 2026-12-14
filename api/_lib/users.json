@@ -1,0 +1,17 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "2235056607",
+      "role": "console",
+      "active": true,
+      "salt": "beaac308bbe3d9807721f9b6c0774441",
+      "hash": "062a36beb27eec41d49dc5bc215b1c92bf2c022acd69f13ef5b64b9456a0d95a",
+      "iterations": 120000,
+      "keylen": 32,
+      "digest": "sha256",
+      "createdAt": "2026-12-14T03:36:35.203Z",
+      "createdBy": "scaffold"
+    }
+  ]
+}

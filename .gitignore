@@ -1,0 +1,6 @@
+.env
+node_modules
+.vercel
+backups
+*.log
+crawl_check_*.jsonl

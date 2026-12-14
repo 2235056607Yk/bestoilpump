@@ -1,0 +1,257 @@
+{
+  "version": 2,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "bestoilpump.com"
+        }
+      ],
+      "destination": "https://www.bestoilpump.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "bestoilpump.vercel.app"
+        }
+      ],
+      "destination": "https://www.bestoilpump.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/en/about",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/en/about/",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/search",
+      "destination": "/app.html",
+      "permanent": true
+    },
+    {
+      "source": "/search/",
+      "destination": "/app.html",
+      "permanent": true
+    },
+    {
+      "source": "/en/search",
+      "destination": "/app.html",
+      "permanent": true
+    },
+    {
+      "source": "/en/search/",
+      "destination": "/app.html",
+      "permanent": true
+    },
+    {
+      "source": "/home.html",
+      "destination": "/app.html",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/app.html",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/baidu_verify_(.*)",
+      "destination": "/api/parts?page=baidu&code=$1"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/parts?page=about"
+    },
+    {
+      "source": "/about/",
+      "destination": "/api/parts?page=about"
+    },
+    {
+      "source": "/news",
+      "destination": "/api/parts?page=news"
+    },
+    {
+      "source": "/news/",
+      "destination": "/api/parts?page=news"
+    },
+    {
+      "source": "/news/img-:id-:n.jpg",
+      "destination": "/api/parts?page=news&img=:id-:n"
+    },
+    {
+      "source": "/news/img-:id.jpg",
+      "destination": "/api/parts?page=news&img=:id"
+    },
+    {
+      "source": "/news/:id",
+      "destination": "/api/parts?page=news&id=:id"
+    },
+    {
+      "source": "/news/:id/",
+      "destination": "/api/parts?page=news&id=:id"
+    },
+    {
+      "source": "/service",
+      "destination": "/api/parts?page=service"
+    },
+    {
+      "source": "/service/",
+      "destination": "/api/parts?page=service"
+    },
+    {
+      "source": "/sitemap-oe-:n.xml",
+      "destination": "/api/sitemap?part=oe&n=:n"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap?part=index"
+    },
+    {
+      "source": "/sitemap-pages.xml",
+      "destination": "/api/sitemap?part=pages"
+    },
+    {
+      "source": "/sitemap-brands.xml",
+      "destination": "/api/sitemap?part=brands"
+    },
+    {
+      "source": "/",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/login/",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/parts",
+      "destination": "/api/parts?list=1"
+    },
+    {
+      "source": "/parts/",
+      "destination": "/api/parts?list=1"
+    },
+    {
+      "source": "/oe",
+      "destination": "/api/oe?list=1&lang=zh"
+    },
+    {
+      "source": "/oe/",
+      "destination": "/api/oe?list=1&lang=zh"
+    },
+    {
+      "source": "/oe/page:page",
+      "destination": "/api/oe?list=1&lang=zh&page=:page"
+    },
+    {
+      "source": "/oe/page:page/",
+      "destination": "/api/oe?list=1&lang=zh&page=:page"
+    },
+    {
+      "source": "/en/oe",
+      "destination": "/api/oe?list=1&lang=en"
+    },
+    {
+      "source": "/en/oe/",
+      "destination": "/api/oe?list=1&lang=en"
+    },
+    {
+      "source": "/en/oe/page:page",
+      "destination": "/api/oe?list=1&lang=en&page=:page"
+    },
+    {
+      "source": "/en/oe/page:page/",
+      "destination": "/api/oe?list=1&lang=en&page=:page"
+    },
+    {
+      "source": "/parts/:group/page:page",
+      "destination": "/api/parts?slug=:group&page=:page"
+    },
+    {
+      "source": "/parts/:group/page:page/",
+      "destination": "/api/parts?slug=:group&page=:page"
+    },
+    {
+      "source": "/parts/:group",
+      "destination": "/api/parts?slug=:group&group=:group"
+    },
+    {
+      "source": "/parts/:group/",
+      "destination": "/api/parts?slug=:group&group=:group"
+    },
+    {
+      "source": "/oe/:slug",
+      "destination": "/api/oe?slug=:slug&lang=zh"
+    },
+    {
+      "source": "/oe/:slug/",
+      "destination": "/api/oe?slug=:slug&lang=zh"
+    },
+    {
+      "source": "/en/oe/:slug",
+      "destination": "/api/oe?slug=:slug&lang=en"
+    },
+    {
+      "source": "/en/oe/:slug/",
+      "destination": "/api/oe?slug=:slug&lang=en"
+    },
+    {
+      "source": "/register",
+      "destination": "/api/register"
+    },
+    {
+      "source": "/register/",
+      "destination": "/api/register"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/admin/oe-upload.js": {
+      "maxDuration": 60
+    },
+    "api/admin/oe-retranslate.js": {
+      "maxDuration": 60
+    },
+    "api/admin/oe.js": {
+      "maxDuration": 30
+    },
+    "api/search.js": {
+      "maxDuration": 30
+    },
+    "api/parts.js": {
+      "maxDuration": 30
+    }
+  }
+}

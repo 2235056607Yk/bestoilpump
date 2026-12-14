@@ -1,0 +1,237 @@
+'use strict'
+
+// OE 站内搜索（JSON）：/api/search?q=xxx&lang=zh
+// 支持：OE 码精确/前缀、配件名称、安装位置、车型模糊搜索（按当前语言）
+
+const { getData } = require('./_lib/oedata')
+const cross = require('./_lib/cross')
+const { norm: normLang, translatePart, translatePos, translateModel } = require('./_lib/i18n')
+
+const LIMIT = 50
+const MODEL_INDEX_TTL = 120 * 1000
+const modelIndexCache = new Map() // lang -> { at, rows: [{d, hay}] }
+
+function normOe(s) {
+  return String(s || '').toLowerCase().replace(/[\s\-/]+/g, '')
+}
+
+function normText(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[（(]/g, ' ')
+    .replace(/[）)]/g, ' ')
+    .replace(/[，,、;；:：.!?]/g, ' ')
+    .replace(/[\-_/]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function lev(a, b) {
+  if (a === b) return 0
+  const m = a.length, n = b.length
+  if (!m) return n
+  if (!n) return m
+  let prev = new Array(n + 1)
+  let cur = new Array(n + 1)
+  for (let j = 0; j <= n; j++) prev[j] = j
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i
+    const ca = a.charCodeAt(i - 1)
+    for (let j = 1; j <= n; j++) {
+      const cost = ca === b.charCodeAt(j - 1) ? 0 : 1
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+    }
+    const tmp = prev; prev = cur; cur = tmp
+  }
+  return prev[n]
+}
+
+
+// 二元组 Dice 系数：对中文车型名很有效（比亚迪海鸥 vs 比亚迪 海豚/海鸥）
+function bigrams(s) {
+  const out = []
+  const t = String(s || '').replace(/\s+/g, '')
+  for (let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2))
+  if (t.length === 1) out.push(t)
+  return out
+}
+
+function diceScore(a, b) {
+  const A = bigrams(a)
+  const B = bigrams(b)
+  if (!A.length || !B.length) return 0
+  const map = new Map()
+  for (const x of A) map.set(x, (map.get(x) || 0) + 1)
+  let hit = 0
+  for (const y of B) {
+    const c = map.get(y) || 0
+    if (c > 0) { hit++; map.set(y, c - 1) }
+  }
+  return (2 * hit) / (A.length + B.length)
+}
+
+// 模糊相似度 0~1
+function similarity(q, target) {
+  if (!q || !target) return 0
+  if (target === q) return 1
+  if (target.startsWith(q)) return 0.96
+  if (target.includes(q)) return 0.9
+  // 词元命中
+  const qt = q.split(' ').filter(Boolean)
+  const tt = new Set(target.split(' ').filter(Boolean))
+  let hit = 0
+  for (const t of qt) if (tt.has(t)) hit++
+  const tokenScore = qt.length ? (hit / qt.length) * 0.85 : 0
+  // 中文二元组相似度（解决“比亚迪海鸥”命中“比亚迪 海豚/海鸥”）
+  const dice = diceScore(q, target) * 0.95
+  // 长度差过大时跳过编辑距离
+  let levScore = 0
+  if (Math.abs(q.length - target.length) <= Math.max(4, q.length * 0.6)) {
+    const dist = lev(q, target)
+    levScore = (1 - dist / Math.max(q.length, target.length)) * 0.88
+  }
+  return Math.max(tokenScore, levScore, dice)
+}
+
+function buildModelIndex(data, lang) {
+  const cached = modelIndexCache.get(lang)
+  if (cached && Date.now() - cached.at < MODEL_INDEX_TTL && cached.size === data.length) return cached.rows
+  const rows = data.map((d) => {
+    const models = (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].m && d.tr[lang].m.length)
+      ? d.tr[lang].m
+      : (d.m || []).map((m) => translateModel(m, lang))
+    const norm = models.map(normText)
+    return { d, models, norm }
+  })
+  modelIndexCache.set(lang, { at: Date.now(), rows, size: data.length })
+  return rows
+}
+
+function looksLikeOe(q) {
+  return /^[a-z0-9][a-z0-9\-\/\.]{3,}$/i.test(q) && /\d/.test(q)
+}
+
+module.exports = async function handler(req, res) {
+  const rawQ = (req.query && req.query.q) ? String(req.query.q) : ''
+  const lang = normLang(req.query && req.query.lang)
+  const q = rawQ.trim()
+  const data = await getData()
+
+  // 同一条记录只保留一次（取最优 rank / score），避免精确命中又出现在其他分类里
+  let results = []
+  const best = new Map()
+  const push = (d, rank, score) => {
+    const cur = best.get(d.s)
+    if (!cur) { best.set(d.s, { d, rank, score }); return }
+    if (rank < cur.rank || (rank === cur.rank && score > cur.score)) {
+      cur.rank = rank
+      cur.score = score
+    }
+  }
+
+  const nq = normOe(q)
+  const tq = normText(q)
+  const exactSlugs = new Set()
+  const crossHitTitle = new Map()
+
+  if (q) {
+    // 1) OE 精确（号码完全一致）最优先，其次前缀
+    for (const d of data) {
+      const oe = normOe(d.oe)
+      if (nq && oe === nq) { push(d, 0, 1); exactSlugs.add(d.s) }
+      else if (oe.startsWith(nq) && nq.length >= 3) push(d, 1, 0.99)
+    }
+
+    // 1.5) 交叉码命中：查的是替换码时，把对应的主 OE 也带出来
+    if (nq.length >= 4) {
+      const matches = await cross.matchesOf(q)
+      if (matches.length) {
+        const byNorm = new Map()
+        for (const d of data) byNorm.set(normOe(d.oe), d)
+        for (const m of matches) {
+          const d = byNorm.get(normOe(m.oe))
+          if (!d) continue
+          push(d, 0, 0.98)
+          // 客户搜的那个交叉码作为展示标题
+          if (!crossHitTitle.has(d.s)) crossHitTitle.set(d.s, m.cross)
+        }
+      }
+    }
+
+    // 2) 车型模糊搜索（按当前语言）
+    const rows = buildModelIndex(data, lang)
+    for (const row of rows) {
+      let best = 0
+      for (const nm of row.norm) {
+        if (!nm) continue
+        const s = similarity(tq, nm)
+        if (s > best) best = s
+        if (best >= 0.999) break
+      }
+      if (best >= 0.45) {
+        // 车型命中排在 OE 命中之后
+        push(row.d, 2, best)
+      }
+    }
+
+    // 3) 配件名称 / 安装位置 兜底
+    for (const d of data) {
+      const nName = normText(translatePart(d.n, lang))
+      const nPos = normText(translatePos(d.p, lang))
+      const s1 = nName ? similarity(tq, nName) : 0
+      const s2 = nPos ? similarity(tq, nPos) : 0
+      const s = Math.max(s1 * 0.9, s2 * 0.75)
+      if (s >= 0.62) push(d, 3, s)
+    }
+  }
+
+  // 若查询更像 OE 码，OE 命中优先；否则严格按相似度从高到低排序
+  const oeLike = looksLikeOe(q)
+  results = [...best.values()]
+  results.sort((a, b) => {
+    // 号码完全一致的记录永远排第一
+    const ae = exactSlugs.has(a.d.s) ? 0 : 1
+    const be = exactSlugs.has(b.d.s) ? 0 : 1
+    if (ae !== be) return ae - be
+    if (oeLike) {
+      // OE 码查询：精确 > 交叉码 > 前缀 > 车型 > 名称
+      if (a.rank !== b.rank) return a.rank - b.rank
+      if (b.score !== a.score) return b.score - a.score
+    } else {
+      // 车型 / 名称查询：相似度高的排前面，相似度相同再比命中类型
+      if (b.score !== a.score) return b.score - a.score
+      if (a.rank !== b.rank) return a.rank - b.rank
+    }
+    return String(a.d.oe).length - String(b.d.oe).length
+  })
+
+  const top = results.slice(0, LIMIT)
+  const crossMap = await cross.map()
+
+  res.setHeader('Content-Type', 'application/json; charset=utf-8')
+  res.setHeader('Cache-Control', 'no-store')
+  res.status(200).send(JSON.stringify({
+    q,
+    lang,
+    count: top.length,
+    exact: top.length && exactSlugs.has(top[0].d.s) ? top[0].d.oe : '',
+    results: top.map(({ d, score }) => {
+      const g = crossMap.get(cross.norm(d.oe))
+      return {
+      oe: d.oe,
+      slug: d.s,
+      exact: exactSlugs.has(d.s),
+      matched: exactSlugs.has(d.s) ? '' : (crossHitTitle.get(d.s) || ''),
+      name: (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].n) || translatePart(d.n, lang),
+      position: (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].p) || translatePos(d.p, lang),
+      models: ((lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].m && d.tr[lang].m.length)
+        ? d.tr[lang].m
+        : (d.m || []).map((m) => translateModel(m, lang))),
+      cross: g ? g.codes : [],
+      score: Math.round(score * 100) / 100,
+      url: '/oe/' + d.s + '/',
+      url_en: '/en/oe/' + d.s + '/',
+      }
+    }),
+  }))
+}

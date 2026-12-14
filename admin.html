@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" /><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" /><link rel="icon" type="image/png" sizes="144x144" href="/favicon-144.png" /><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" /><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="shortcut icon" href="/favicon.ico">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>管理员操作台 - 玉环缤元机械有限公司</title>
+<meta name="robots" content="noindex,nofollow" />
+<style>
+:root{--bg:#0d1220;--panel:#151d33;--line:#24304f;--txt:#e6edfb;--dim:#8fa3c8;--blue:#3d7bfd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"Microsoft YaHei",Arial,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:linear-gradient(180deg,#18213a,#141b30);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:9}
+header h1{font-size:16px;margin:0}
+.badge{font-size:12px;padding:2px 9px;border-radius:20px;background:#22314f;color:#a9c1ea;border:1px solid #2e3f63}
+.spacer{flex:1}
+.btn{display:inline-block;padding:7px 13px;border-radius:8px;background:#22304e;color:#cfe0ff;text-decoration:none;font-size:13px;border:1px solid #2d3d61;cursor:pointer}
+.btn:hover{background:#2a3c62}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{background:#5a2230;border-color:#7a2b3d;color:#ffd5dd}
+.wrap{padding:18px 20px 60px;max-width:1300px;margin:0 auto}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:9px;border:1px solid #2d3d61;background:#131b2e;color:#cfe0ff;cursor:pointer;font-size:14px}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+input,select{padding:9px 11px;border-radius:9px;border:1px solid #2b3a5e;background:#0e1526;color:var(--txt);font-size:14px}
+input[type=search]{min-width:280px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#131b2e;color:#a9bcdd}
+td.fit{color:#bfe0c8}
+.muted{color:var(--dim);font-size:13px}
+.qgroup{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#0f1730;overflow:hidden}
+.qgroup>summary{cursor:pointer;padding:10px 14px;display:flex;align-items:center;gap:10px;list-style:none;user-select:none}
+.qgroup>summary::-webkit-details-marker{display:none}
+.qgroup>summary:hover{background:#132039}
+.qgroup[open]>summary{border-bottom:1px solid var(--line)}
+.qgroup .qdate{font-weight:700;color:#e6edfb;font-size:13.5px;min-width:104px}
+.qgroup .qsum{color:var(--dim);font-size:12.5px}
+.qgroup .qstate{margin-left:auto;font-size:12.5px;color:#8fc0ff}
+.qgroup .qcaret{transition:transform .15s;color:#8fa3c8;font-size:12px}
+.qgroup[open] .qcaret{transform:rotate(180deg)}
+.qgroup .qbody{padding:10px 14px 4px}
+.qgroup .qbody table{margin-bottom:10px}
+.qbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.flash{padding:9px 12px;border-radius:9px;background:#14301f;border:1px solid #235c39;color:#b7f0c9;font-size:13px;margin-bottom:12px;display:none}
+.err{padding:9px 12px;border-radius:9px;background:#3a1f26;border:1px solid #7a2b3d;color:#ffc9d3;font-size:13px;margin-bottom:12px;display:none}
+.pager{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;font-size:13px}
+.pager button{padding:6px 10px;border-radius:7px;border:1px solid #2d3d61;background:#131b2e;color:#cfe0ff;cursor:pointer}
+.pager button.cur{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+.drop-box{border:2px dashed #2d3d61;border-radius:12px;padding:14px 16px;min-width:300px;flex:1;cursor:pointer;transition:border-color .15s,background .15s;text-align:center}
+.drop-box:hover,.drop-box.over{border-color:#3d7bfd;background:#132039}
+.drop-box .t{font-size:14px;color:#cfe0ff;font-weight:600}
+.drop-box .h{font-size:12px;color:#7d90b2;margin-top:4px}
+.drop-box .res{font-size:12px;margin-top:6px;color:#b7f0c9;white-space:pre-line}
+.drop-box .res.err{color:#ffb3c0}
+.trans{margin-top:8px}
+.trans .bar{height:6px;background:#1b2740;border-radius:6px;overflow:hidden}
+.trans .bar span{display:block;height:100%;width:0;background:#3d7bfd;transition:width .3s}
+.trans .tl{font-size:12px;color:#a9bcdd;margin:6px 0}
+.trans button{height:28px;font-size:12px}
+
+.remark-in{width:130px;padding:4px 6px;border-radius:6px;border:1px solid #2d3d61;background:#0f1730;color:#cfe0ff;font-size:12px}
+.remark-save{height:24px;padding:0 8px;font-size:12px;margin-left:4px}
+.ops{white-space:nowrap}
+.ops .btn{margin-right:4px}
+
+@media(max-width:700px){
+  .wrap{padding:14px 12px 60px}
+  .panel{padding:12px;border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .tab{flex:0 0 auto;padding:7px 12px;font-size:13px}
+  header{padding:10px 12px;gap:8px}
+  header h1{font-size:14px}
+  input,select{font-size:16px;max-width:100%}
+  input[type=search]{min-width:0;width:100%}
+  .drop-box{min-width:0}
+  .grid{grid-template-columns:1fr}
+  table{min-width:600px}
+  th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}
+  .remark-in{width:96px}
+  .ops{white-space:normal}
+  .contact-card{max-width:200px}
+}
+  .nb-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}
+  .nb-editor{background:#0e1526;border:1px dashed #2b3a5e;border-radius:10px;padding:12px;min-height:120px}
+  .nb-editor:empty::after{content:'点上方「+ 文字」「+ 图片」开始排版';color:#5c6b85;font-size:13px}
+  .nb-block::after{content:'';display:block;clear:both}
+  .nb-block{position:relative;border:1px solid #24304f;border-radius:9px;padding:10px 10px 8px;margin-bottom:10px;background:#131b2e}
+  .nb-block.active{border-color:#3d7bfd}
+  .nb-block textarea{width:100%;min-height:64px;padding:8px 10px;border-radius:8px;border:1px solid #2b3a5e;background:#0e1526;color:#e6edfb;font-size:14px;font-family:inherit;line-height:1.8}
+  .nb-block img{max-width:100%;display:block;border-radius:8px}
+  .nb-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:#8fa3c8}
+  .nb-ctl select{height:26px;padding:0 6px;font-size:12px}
+  .nb-ctl button{height:26px;padding:0 8px;border-radius:6px;border:1px solid #2d3d61;background:#131b2e;color:#cfe0ff;cursor:pointer;font-size:12px}
+  .nb-ctl .del{background:#5a2230;border-color:#7a2b3d;color:#ffd5dd}
+  .nb-tag{position:absolute;top:-9px;left:8px;background:#3d7bfd;color:#fff;font-size:11px;padding:1px 7px;border-radius:6px}
+  @media(max-width:700px){.nb-ctl{gap:4px}}
+</style>
+<script src="/ui-i18n.js"></script>
+</head>
+<body>
+<header>
+  <h1>管理员操作台</h1>
+  <span class="badge" id="who">加载中…</span>
+  <div class="spacer"></div>
+  <a class="btn" href="/app.html">返回首页</a>
+  <a class="btn danger" id="logout">退出</a>
+</header>
+
+<div class="wrap">
+  <div class="flash" id="flash"></div>
+  <div class="err" id="err"></div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="data">数据管理</button>
+    <button class="tab" data-tab="users">用户与等级</button>
+    <button class="tab" data-tab="help">权限说明</button>
+    <button class="tab" data-tab="index" id="tabIndexBtn">Google索引提交</button>
+    <button class="tab" data-tab="bing" id="tabBingBtn">Bing索引提交</button>
+    <button class="tab" data-tab="google-crawled" id="tabGoogleCrawledBtn">Google已抓取 / 已收录</button>
+    <button class="tab" data-tab="google-inspection" id="tabGoogleInspectionBtn">Google检测诊断</button>
+    <button class="tab" data-tab="bing-indexed" id="tabBingIndexedBtn">Bing已成功录入</button>
+    <button class="tab" data-tab="news" id="tabNewsBtn" hidden>新闻发布</button>
+  </div>
+
+  <!-- 数据管理 -->
+  <section id="tab-data">
+    <div class="panel">
+      <form id="addForm" class="grid" style="align-items:end">
+        <div><label>OE 码 *</label><input id="a-oe" required placeholder="如 AB0105R"></div>
+        <div><label>配件名称</label><input id="a-name" placeholder="机油泵总成"></div>
+        <div><label>安装位置</label><input id="a-pos" placeholder="左前 / 右侧 / 前轴左右通用"></div>
+        <div><label>适配车型（自动补“适配”）</label><input id="a-fit" placeholder="福特 Focus 2000款"></div>
+        <div style="grid-column:1/-1;margin-top:10px"><button class="btn primary" type="submit">新增型号</button></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        <form id="searchForm" style="display:flex;gap:8px">
+          <input type="search" id="q" placeholder="OE 码 / 配件名称 / 车型">
+          <button class="btn primary" type="submit">搜索</button>
+        </form>
+        <div class="drop-box" id="dropBox" title="xlsx">
+        <div class="t" data-ui="dropTitle">拖入 xlsx 文件 · AI 自动更新</div>
+        <div class="h" data-ui="dropHint">支持 .xlsx；自动查重，只新增库里没有的型号</div>
+        <div class="res" id="dropRes"></div>
+        <div class="trans" id="transBox" hidden>
+          <div class="bar"><span id="transBar"></span></div>
+          <div class="tl" id="transText"></div>
+          <button class="btn small" type="button" id="transBtn" data-ui="transBtn">翻译未完成的型号</button>
+        </div>
+        <input type="file" id="dropFile" accept=".xlsx" hidden>
+        </div>
+      
+        <span class="muted" id="stat"></span>
+      </div><table>
+        <thead><tr><th style="width:190px">OE 码</th><th style="width:100px">配件名称</th><th style="width:120px">安装位置</th><th>适配车型</th><th style="width:90px">操作</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="pager" id="pager"></div>
+    </div>
+  </section>
+
+  <!-- 用户与等级 -->
+  <section id="tab-users" hidden>
+
+    <div class="panel" id="createPanel" hidden>
+      <h2 style="font-size:15px;margin:0 0 10px">创建账号<span class="muted" style="font-size:12px;font-weight:400">（只能创建不超过自己等级的账号）</span></h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <div><label>账号</label><input id="c-acc" placeholder="3–32 位字母/数字/下划线" autocomplete="off"></div>
+        <div><label>初始密码</label><input id="c-pwd" type="text" placeholder="至少 8 位" autocomplete="off"></div>
+        <div><label>等级</label><select id="c-level"></select></div>
+        <div><button class="btn primary" type="button" id="c-btn">创建账号</button></div>
+      </div>
+      <p class="muted" id="c-note" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 10px">用户列表</h2>
+      <table>
+        <thead><tr><th style="width:170px">账号</th><th style="width:210px">备注</th><th style="width:120px">当前等级</th><th style="width:170px">修改等级</th><th style="width:110px">状态</th><th>来源 / 注册时间</th><th style="width:150px">操作</th></tr></thead>
+        <tbody id="urows"></tbody>
+      </table>
+      <p class="muted" id="unote" style="margin-top:10px"></p>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 10px">等级定义</h2>
+      <table><thead><tr><th style="width:120px">等级</th><th style="width:120px">权限</th><th>说明</th></tr></thead><tbody id="lrows"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 权限说明 -->
+  <section id="tab-help" hidden>
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 10px">等级与权限</h2>
+      <table>
+        <thead><tr><th style="width:120px">等级</th><th>权限</th></tr></thead>
+        <tbody>
+          <tr><td>A1 总控</td><td>全部权限：数据增删改、用户与等级、系统设置</td></tr>
+          <tr><td>A2 总裁</td><td>与 A1 相同（可按需收紧）</td></tr>
+          <tr><td>B1 执行专员</td><td>进入后台、<b>添加型号</b>、<b>删除型号</b></td></tr>
+          <tr><td>C1 贵宾</td><td>只能前台搜索，无后台</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:12px">说明：内置账号（2235056607 等）的等级写在部署文件里，需发布时更新；自助注册账号可在“用户与等级”里在线调整。</p>
+    </div>
+  </section>
+  <section id="tab-index" hidden>
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 6px">Google 索引提交队列</h2>
+      <p class="muted" style="margin:0 0 12px">这里只记录“已向 Google 发送通知”，<b>不代表 Google 已抓取或已收录</b>。Google Indexing API 主要支持职位与直播页，普通配件页的实际收录请看「Google检测诊断」标签。</p>
+      <p class="muted" id="idxStat"></p>
+      <div id="idxList"></div>
+    </div>
+  </section>
+  <section id="tab-bing" hidden>
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 6px">Bing 索引提交队列</h2>
+      <p class="muted" style="margin:0 0 12px">每天 12:00 通过 IndexNow 自动提交 100 条；历史失败链接会优先重试。</p>
+      <p class="muted" id="bingStat"></p>
+      <div id="bingList"></div>
+    </div>
+  </section>
+  <section id="tab-google-crawled" hidden>
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 6px">Google 已抓取 / 已收录</h2>
+      <p class="muted" style="margin:0 0 12px">仅显示 URL Inspection 已返回抓取时间的页面；其中 PASS / Submitted and indexed 才代表已编入索引。</p>
+      <div id="googleCrawledList"></div>
+    </div>
+  </section>
+  <section id="tab-google-inspection" hidden>
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 6px">Google URL 检测诊断</h2>
+      <p class="muted" style="margin:0 0 12px">展示 URL Inspection 的真实状态；“通知 API 成功”不等于收录。红色状态表示未知、抓取异常或检测请求出错。</p>
+      <p class="muted" id="googleInspectionStat"></p>
+      <div id="googleInspectionList"></div>
+    </div>
+  </section>
+
+  <section id="tab-news" hidden>
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 6px">发布企业新闻</h2>
+      <p class="muted" style="margin:0 0 12px">标题 + 正文 + 配图（选填）。发布后立即出现在 /news 列表与首页新闻卡。</p>
+      <form id="newsForm">
+        <div><label>标题 *</label><input id="n-title" maxlength="200" placeholder="例如：新增 60 台自动化产线，月产能提升 30%"></div>
+
+        <div class="nb-toolbar">
+          <span class="muted">内容排版（所见即所得）：想「图片+文字同一行」请用「+ 图文同行」：</span>
+          <button type="button" class="btn small" data-add="imagetext">+ 图文同行</button>
+          <button type="button" class="btn small" data-add="text">+ 文字</button>
+          <button type="button" class="btn small" data-add="image">+ 图片</button>
+          <span class="muted" id="n-msg"></span>
+        </div>
+
+        <div class="nb-editor" id="nbEditor"></div>
+        <p class="muted" style="margin:8px 0 0">↑ 这里的样子就是用户在新闻页看到的样子（文字/图片位置、宽度都会按这里显示）。</p>
+
+        <div style="margin-top:12px"><button class="btn primary" type="submit" id="n-submit">发布新闻</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 10px">已发布新闻</h2>
+      <div id="newsAdminList"><p class="muted">加载中…</p></div>
+    </div>
+  </section>
+  <section id="tab-bing-indexed" hidden>
+    <div class="panel">
+      <h2 style="font-size:15px;margin:0 0 6px">Bing 已成功录入</h2>
+      <p class="muted" style="margin:0 0 12px">数据来自你的 Bing Webmaster 账号 API（GetUrlInfo 的 LastCrawledDate），只显示 Bing 已真实抓取的页面。</p>
+      <div id="bingIndexedList"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  var q = '', page = 1, kvReady = false, canEdit = false, isConsole = false, levels = [];
+  var $ = function (id) { return document.getElementById(id); };
+  function flash(t) { var e = $('flash'); e.textContent = t; e.style.display = 'block'; setTimeout(function(){ e.style.display='none'; }, 4000); }
+  function err(t) { var e = $('err'); e.textContent = t; e.style.display = 'block'; setTimeout(function(){ e.style.display='none'; }, 6000); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+
+  $('logout').addEventListener('click', function () {
+    fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).then(function(){ location.href = '/login'; });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      ['data','users','help','index','bing','google-crawled','google-inspection','bing-indexed','news'].forEach(function (k) { $('tab-' + k).hidden = (k !== b.getAttribute('data-tab')); });
+      if (b.getAttribute('data-tab') === 'users') loadUsers();
+      if (b.getAttribute('data-tab') === 'index') loadIndexQueue();
+      if (b.getAttribute('data-tab') === 'bing') loadBingQueue();
+      if (b.getAttribute('data-tab') === 'google-crawled') loadGoogleCrawled();
+      if (b.getAttribute('data-tab') === 'google-inspection') loadGoogleInspection();
+      if (b.getAttribute('data-tab') === 'bing-indexed') loadBingIndexed();
+      if (b.getAttribute('data-tab') === 'news') loadNewsAdmin();
+    });
+  });
+
+  function loadData() {
+    fetch('/api/admin/oe?q=' + encodeURIComponent(q) + '&page=' + page, { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok) {
+          if (/登录/.test(x.d.error || '')) { location.href = '/login'; return; }
+          err(x.d.error || '加载失败'); return;
+        }
+        kvReady = x.d.kv; canEdit = x.d.canEdit;
+        $('stat').textContent = '共 ' + x.d.total + ' 条 · 第 ' + x.d.page + '/' + x.d.pages + ' 页' + (kvReady ? '' : ' · 写操作待开通 KV');
+        $('rows').innerHTML = x.d.items.map(function (it) {
+          return '<tr><td>' + esc(it.oe) + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.position) + '</td>' +
+            '<td class="fit">' + (it.models || []).map(function (m) { return esc('适配' + m); }).join('<br>') + '</td>' +
+            '<td>' + (canEdit ? '<button class="btn danger" data-slug="' + esc(it.slug) + '">删除</button>' : '—') + '</td></tr>';
+        }).join('') || '<tr><td colspan="5" class="muted">没有记录</td></tr>';
+        Array.prototype.forEach.call(document.querySelectorAll('#rows button[data-slug]'), function (b) {
+          b.addEventListener('click', function () { del(b.getAttribute('data-slug')); });
+        });
+        var p = [];
+        for (var i = 1; i <= x.d.pages; i++) {
+          if (x.d.pages > 12 && Math.abs(i - x.d.page) > 5 && i !== 1 && i !== x.d.pages) continue;
+          p.push('<button data-p="' + i + '" class="' + (i === x.d.page ? 'cur' : '') + '">' + i + '</button>');
+        }
+        $('pager').innerHTML = p.join('');
+        Array.prototype.forEach.call(document.querySelectorAll('#pager button'), function (b) {
+          b.addEventListener('click', function () { page = parseInt(b.getAttribute('data-p'), 10); loadData(); });
+        });
+      })
+      .catch(function () { err('网络错误'); });
+  }
+
+  function del(slug) {
+    if (!confirm('确认删除 ' + slug + ' ？')) return;
+    fetch('/api/admin/oe?slug=' + encodeURIComponent(slug), { method: 'DELETE', credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) { if (x.ok) { flash('已删除 ' + slug); loadData(); } else err(x.d.error || '删除失败'); });
+  }
+
+  $('addForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var body = { oe_code: $('a-oe').value.trim(), part_name: $('a-name').value.trim(), position: $('a-pos').value.trim(), fitment: $('a-fit').value.trim() };
+    fetch('/api/admin/oe', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (x.ok) { flash('已新增 ' + body.oe_code); $('a-oe').value = $('a-name').value = $('a-pos').value = $('a-fit').value = ''; loadData(); }
+        else err(x.d.error || '新增失败');
+      });
+  });
+
+  $('searchForm').addEventListener('submit', function (e) { e.preventDefault(); q = $('q').value.trim(); page = 1; loadData(); });
+
+
+  function setupCreate(levels, canCreate) {
+    var panel = document.getElementById('createPanel');
+    if (!panel) return;
+    panel.hidden = !canCreate;
+    if (!canCreate) return;
+    var sel = document.getElementById('c-level');
+    if (sel && !sel.options.length) {
+      sel.innerHTML = (levels || []).map(function (l) {
+        return '<option value="' + l.code + '">' + l.label + '</option>';
+      }).join('');
+    }
+    var btn = document.getElementById('c-btn');
+    if (btn && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function () {
+        var acc = document.getElementById('c-acc').value.trim();
+        var pwd = document.getElementById('c-pwd').value;
+        var lv = document.getElementById('c-level').value;
+        var note = document.getElementById('c-note');
+        btn.disabled = true;
+        fetch('/api/admin/users', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'create', username: acc, password: pwd, level: lv })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) {
+            btn.disabled = false;
+            if (x.ok) {
+              note.textContent = '已创建：' + x.d.username + '（' + x.d.roleLabel + '）';
+              document.getElementById('c-acc').value = '';
+              document.getElementById('c-pwd').value = '';
+              loadUsers();
+            } else {
+              note.textContent = x.d.error || '创建失败';
+            }
+          })
+          .catch(function () { btn.disabled = false; note.textContent = '网络错误'; });
+      });
+    }
+  }
+
+
+  // ---------- 按日期折叠的分组渲染 ----------
+  function groupWrap(date, summary, innerHtml, open) {
+    return '<details class="qgroup"' + (open ? ' open' : '') + '>' +
+      '<summary><span class="qdate">' + esc(date) + '</span>' +
+      '<span class="qsum">' + esc(summary) + '</span>' +
+      '<span class="qstate">展开 / 收起</span>' +
+      '<span class="qcaret">▾</span></summary>' +
+      '<div class="qbody">' + innerHtml + '</div></details>';
+  }
+
+  function foldBar(count, unitLabel) {
+    return '<div class="qbar"><span class="muted">共 ' + count + ' ' + unitLabel + '（默认收起，点击日期展开）</span>' +
+      '<button class="btn small" type="button" data-fold="all">全部展开</button>' +
+      '<button class="btn small" type="button" data-fold="none">全部收起</button></div>';
+  }
+
+  function bindFoldBar(box) {
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-fold]'), function (b) {
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('data-fold') === 'all';
+        Array.prototype.forEach.call(box.querySelectorAll('details.qgroup'), function (d) { d.open = open; });
+      });
+    });
+  }
+
+  // 取日期（YYYY-MM-DD），失败则归到「未标注日期」
+  function dateKey(v) {
+    var s = String(v || '').replace('T', ' ');
+    var m = s.match(/\d{4}-\d{2}-\d{2}/);
+    return m ? m[0] : '未标注日期';
+  }
+
+  function renderQueueTable(box, stat, x, engine) {
+    if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(x.d.error || '加载失败') + '</p>'; return; }
+    var st = x.d.stats || {};
+    if (stat) stat.textContent = '累计排队 ' + (st.total || 0) + ' 条，已通知/完成 ' + (st.done || 0) + ' 条';
+    var batches = x.d.batches || [];
+    if (!batches.length) { box.innerHTML = '<p class="muted">今天 12:00 后会自动生成提交批次。</p>'; return; }
+
+    // 同一天可能有多批，合并到同一个日期分组
+    var byDate = new Map();
+    batches.forEach(function (b) {
+      var k = dateKey(b.date);
+      if (!byDate.has(k)) byDate.set(k, []);
+      byDate.get(k).push(b);
+    });
+
+    var groups = Array.from(byDate.entries()).map(function (entry, idx) {
+      var date = entry[0], list = entry[1];
+      var total = 0, done = 0;
+      var inner = list.map(function (b) {
+        total += b.total || 0; done += b.done || 0;
+        var rows = (b.items || []).map(function (it) {
+          return '<tr><td style="width:150px"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.oe) + '</a></td>' +
+            '<td>' + esc(it.name || '') + ' ' + esc(it.position || '') + '</td>' +
+            '<td style="width:150px" class="muted">' + (it.done ? (engine === 'bing' ? '已通知' : (it.auto ? '已通知(自动)' : '已通知')) : '待提交') + '</td></tr>';
+        }).join('');
+        return '<table><thead><tr><th>OE 码</th><th>名称 / 位置</th><th>状态</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      }).join('');
+      return groupWrap(date, '已完成 ' + done + '/' + total + ' 条', inner, idx === 0);
+    }).join('');
+
+    box.innerHTML = foldBar(byDate.size, '天') + groups;
+    bindFoldBar(box);
+  }
+
+  function loadBingQueue() {
+    var box = document.getElementById('bingList'); var stat = document.getElementById('bingStat');
+    if (!box) return; box.innerHTML = '<p class="muted">加载中…</p>';
+    fetch('/api/admin/oe?queue=1&kind=bing', { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) { renderQueueTable(box, stat, x, 'bing'); })
+      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+  }
+
+  function renderSuccessList(boxId, kind, title) {
+    var box = document.getElementById(boxId); if (!box) return;
+    box.innerHTML = '<p class="muted">加载中…</p>';
+    fetch('/api/admin/oe?queue=1&kind=' + encodeURIComponent(kind), { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(x.d.error || '加载失败') + '</p>'; return; }
+        var rows = x.d.rows || [];
+        if (!rows.length) { box.innerHTML = '<p class="muted">暂时没有通过检测的记录。自动任务会持续检查已提交 URL。</p>'; return; }
+        var byDate = new Map();
+        rows.forEach(function (it) {
+          var tm = it.crawl_time || it.last_crawled || it.notified_at || it.checked_at || '';
+          var k = dateKey(tm);
+          if (!byDate.has(k)) byDate.set(k, []);
+          byDate.get(k).push(it);
+        });
+        box.innerHTML = '<p class="muted">共 ' + rows.length + ' 条</p>' +
+          foldBar(byDate.size, '天') +
+          Array.from(byDate.entries()).map(function (entry, idx) {
+            var date = entry[0], list = entry[1];
+            var inner = '<table><thead><tr><th>OE 码</th><th>名称 / 位置</th><th>时间</th></tr></thead><tbody>' + list.map(function (it) {
+              var tm = it.crawl_time || it.last_crawled || it.notified_at || it.checked_at || '';
+              return '<tr><td><a href="https://www.bestoilpump.com/oe/' + esc(it.slug) + '/" target="_blank">' + esc(it.oe) + '</a></td><td>' + esc(it.name || '') + ' ' + esc(it.position || '') + '</td><td class="muted">' + esc(String(tm).replace('T',' ').slice(0,19)) + '</td></tr>';
+            }).join('') + '</tbody></table>';
+            return groupWrap(date, list.length + ' 条记录', inner, idx === 0);
+          }).join('');
+        bindFoldBar(box);
+      })
+      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+  }
+
+  function loadGoogleCrawled() { renderSuccessList('googleCrawledList', 'google-crawled', 'Google'); }
+  function loadGoogleInspection() {
+    var box = $('googleInspectionList'), stat = $('googleInspectionStat');
+    if (!box) return;
+    box.innerHTML = '<p class="muted">加载中…</p>';
+    fetch('/api/admin/oe?queue=1&kind=google-inspection', { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(x.d.error || '加载失败') + '</p>'; return; }
+        var s = x.d.stats || {}, rows = x.d.rows || [];
+        stat.textContent = '已检测 ' + (s.checked || 0) + ' 条｜已抓取 ' + (s.crawled || 0) + ' 条｜已收录（PASS）' + (s.indexed || 0) + ' 条｜Google 未发现 ' + (s.unknown || 0) + ' 条｜检测错误 ' + (s.errors || 0) + ' 条' + (s.latest_check ? '｜最近检查 ' + String(s.latest_check).replace('T', ' ').slice(0,19) : '');
+        if (!rows.length) { box.innerHTML = '<p class="muted">尚无检测记录。下一次自动检查会写入每个 URL 的真实状态。</p>'; return; }
+        function badge(text, bad) { return '<span style="display:inline-block;padding:2px 7px;border-radius:5px;font-size:12px;color:' + (bad ? '#ffb4b4' : '#bde7c4') + ';background:' + (bad ? '#522332' : '#1d4935') + '">' + esc(text || '—') + '</span>'; }
+        box.innerHTML = '<table><thead><tr><th>OE 码</th><th>Google 状态</th><th>抓取 / 检测时间</th></tr></thead><tbody>' + rows.map(function (it) {
+          var unknown = it.coverage_state === 'URL is unknown to Google';
+          var bad = !!it.error || unknown || (it.verdict && it.verdict !== 'PASS');
+          var state = it.error ? ('检测错误：' + it.error) : (it.coverage_state || '状态未返回');
+          var detail = (it.verdict ? ' verdict=' + it.verdict : '') + (it.fetch_state ? '｜抓取=' + it.fetch_state : '') + (it.robots_state ? '｜robots=' + it.robots_state : '');
+          var tm = it.crawl_time || it.inspected_at || '';
+          return '<tr><td><a href="https://www.bestoilpump.com/oe/' + esc(it.slug) + '/" target="_blank">' + esc(it.oe) + '</a></td><td>' + badge(state, bad) + '<div class="muted" style="margin-top:4px">' + esc(detail) + '</div></td><td class="muted">' + esc(String(tm).replace('T',' ').slice(0,19)) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      })
+      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+  }
+  function loadBingIndexed() { renderSuccessList('bingIndexedList', 'bing-indexed', 'Bing'); }
+
+  function loadIndexQueue() {
+    var box = document.getElementById('idxList');
+    var stat = document.getElementById('idxStat');
+    if (!box) return;
+    box.innerHTML = '<p class="muted">加载中…</p>';
+    fetch('/api/admin/oe?queue=1', { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok) {
+          if (/A 级/.test(x.d.error || '')) {
+            box.innerHTML = '<p class="muted">仅 A 级权限可查看索引队列。</p>';
+            var btn = document.getElementById('tabIndexBtn');
+            if (btn) btn.hidden = true;
+            return;
+          }
+          box.innerHTML = '<p class="muted">' + esc(x.d.error || '加载失败') + '</p>';
+          return;
+        }
+        var st = x.d.stats || {};
+        stat.textContent = '累计排队 ' + (st.total || 0) + ' 条，已完成 ' + (st.done || 0) + ' 条';
+        var batches = x.d.batches || [];
+        if (!batches.length) {
+          box.innerHTML = '<p class="muted">今天 12:00 后会自动生成第一批 10 条。</p>';
+          return;
+        }
+        var byDate = new Map();
+        batches.forEach(function (b) {
+          var k = dateKey(b.date);
+          if (!byDate.has(k)) byDate.set(k, []);
+          byDate.get(k).push(b);
+        });
+        box.innerHTML = foldBar(byDate.size, '天') + Array.from(byDate.entries()).map(function (entry, idx) {
+          var date = entry[0], list = entry[1];
+          var total = 0, doneN = 0;
+          var inner = list.map(function (b) {
+            total += b.total || 0; doneN += b.done || 0;
+            var rows = b.items.map(function (it) {
+              return '<tr>' +
+                '<td style="width:46px"><input type="checkbox" data-slug="' + esc(it.slug) + '"' + (it.done ? ' checked' : '') + '></td>' +
+                '<td style="width:150px"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.oe) + '</a></td>' +
+                '<td>' + esc(it.name || '') + ' ' + esc(it.position || '') + '</td>' +
+                '<td style="width:150px"><a href="' + esc(it.gsc) + '" target="_blank" rel="noopener">打开GSC</a>' +
+                ' <button class="btn small" data-copy="' + esc(it.url) + '">复制URL</button></td>' +
+                '<td style="width:90px" class="muted">' + (it.done ? (it.auto ? '已自动提交' : '已完成') : '待提交') + '</td>' +
+                '</tr>';
+            }).join('');
+            return '<table><thead><tr><th>完成</th><th>OE 码</th><th>名称 / 位置</th><th>GSC</th><th>状态</th></tr></thead><tbody>' + rows + '</tbody></table>';
+          }).join('');
+          return groupWrap(date, '已完成 ' + doneN + '/' + total + ' 条', inner, idx === 0);
+        }).join('');
+        bindFoldBar(box);
+
+        Array.prototype.forEach.call(box.querySelectorAll('button[data-copy]'), function (b) {
+          b.addEventListener('click', function () {
+            var url = b.getAttribute('data-copy');
+            var done = function () { b.textContent = '已复制'; setTimeout(function () { b.textContent = '复制URL'; }, 1500); };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt('复制这个网址', url); });
+            } else {
+              window.prompt('复制这个网址', url);
+            }
+          });
+        });
+        Array.prototype.forEach.call(box.querySelectorAll('input[type=checkbox]'), function (cb) {
+          cb.addEventListener('change', function () {
+            var slug = cb.getAttribute('data-slug');
+            cb.disabled = true;
+            fetch('/api/admin/oe?queue=1', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ slug: slug, done: cb.checked })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (y) {
+                cb.disabled = false;
+                if (!y.ok) { cb.checked = !cb.checked; err(y.d.error || '保存失败'); return; }
+                flash((cb.checked ? '已标记完成：' : '已取消完成：') + slug);
+                loadIndexQueue();
+              })
+              .catch(function () { cb.disabled = false; err('网络错误'); });
+          });
+        });
+      })
+      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+  }
+
+
+  function compressImage(file, maxW, quality) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var scale = Math.min(1, maxW / img.width);
+        var w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL('image/jpeg', quality || 0.82));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+      img.src = url;
+    });
+  }
+
+  function loadNewsAdmin() {
+    var box = document.getElementById('newsAdminList');
+    if (!box) return;
+    box.innerHTML = '<p class="muted">加载中…</p>';
+    fetch('/api/parts?page=news&json=1', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) { box.innerHTML = '<p class="muted">加载失败</p>'; return; }
+        if (!d.staff) { box.innerHTML = '<p class="muted">仅 B 级及以上可发布新闻</p>'; return; }
+        var items = d.items || [];
+        if (!items.length) { box.innerHTML = '<p class="muted">还没有发布任何新闻。</p>'; return; }
+        box.innerHTML = '<table><thead><tr><th>标题</th><th style="width:110px">日期</th><th style="width:150px">操作</th></tr></thead><tbody>' +
+          items.map(function (x) {
+            return '<tr><td>' + esc(x.title) + '</td><td class="muted">' + esc(String(x.created).slice(0, 10)) + '</td>' +
+              '<td><a class="btn small" href="' + esc(x.url) + '" target="_blank" rel="noopener">查看</a> ' +
+              '<button class="btn danger" data-del-news="' + x.id + '">删除</button></td></tr>';
+          }).join('') + '</tbody></table>';
+        Array.prototype.forEach.call(box.querySelectorAll('[data-del-news]'), function (b) {
+          b.addEventListener('click', function () {
+            if (!confirm('确定删除这条新闻？')) return;
+            fetch('/api/parts?page=news&delete=1', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: Number(b.getAttribute('data-del-news')) })
+            }).then(function (r) { return r.json(); })
+              .then(function (y) { if (y.ok) { flash('已删除'); loadNewsAdmin(); } else { err(y.error || '删除失败'); } })
+              .catch(function () { err('网络错误'); });
+          });
+        });
+      })
+      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+  }
+
+  (function newsBlockEditor() {
+    var editor = document.getElementById('nbEditor');
+    var form = document.getElementById('newsForm');
+    if (!editor || !form) return;
+    var blocks = [];   // {type:'text'|'image', text?, image?, imageType?, caption?, align, width}
+
+    function el(tag, cls, html) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (html !== undefined) e.innerHTML = html;
+      return e;
+    }
+
+    function render() {
+      editor.innerHTML = '';
+      if (!blocks.length) return;
+      blocks.forEach(function (b, i) {
+        var wrap = el('div', 'nb-block');
+        wrap.appendChild(el('span', 'nb-tag', b.type === 'text' ? '文字' : '图片'));
+
+        if (b.type === 'imagetext') {
+          var side = b.side === 'right' ? 'right' : 'left';
+          var wv = Math.max(15, Math.min(70, Number(b.width) || 35));
+          var fig = el('figure');
+          fig.style.cssText = 'margin:0;float:' + side + ';width:' + wv + '%;max-width:' + wv + '%;' +
+            (side === 'left' ? 'margin:0 14px 10px 0;' : 'margin:0 0 10px 14px;');
+          var im = el('img');
+          im.src = b.image || '';
+          im.style.cssText = 'width:100%;display:block;border-radius:8px';
+          fig.appendChild(im);
+          var capI = el('input');
+          capI.placeholder = '图片说明（选填）';
+          capI.value = b.caption || '';
+          capI.style.cssText = 'width:100%;margin-top:6px;padding:5px 7px;border-radius:6px;border:1px solid #2b3a5e;background:#0e1526;color:#cfe0ff;font-size:11.5px';
+          capI.addEventListener('input', function () { b.caption = capI.value; });
+          fig.appendChild(capI);
+          wrap.appendChild(fig);
+
+          var preview = el('div');
+          preview.style.cssText = 'color:#c9d7ee;font-size:14px;line-height:1.8;min-height:40px;white-space:pre-wrap';
+          preview.textContent = b.text || '（在这里输入文字，会显示在图片旁边）';
+          preview.style.opacity = b.text ? '1' : '0.5';
+          wrap.appendChild(preview);
+
+          var clear = el('div');
+          clear.style.cssText = 'clear:both';
+          wrap.appendChild(clear);
+
+          var ta = el('textarea');
+          ta.value = b.text || '';
+          ta.maxLength = 5000;
+          ta.placeholder = '在这里输入要显示在图片旁边的文字';
+          ta.style.marginTop = '8px';
+          ta.addEventListener('input', function () {
+            b.text = ta.value;
+            preview.textContent = b.text || '（在这里输入文字，会显示在图片旁边）';
+            preview.style.opacity = b.text ? '1' : '0.5';
+          });
+          wrap.appendChild(ta);
+        } else if (b.type === 'text') {
+          var ta = el('textarea');
+          ta.value = b.text || '';
+          ta.maxLength = 5000;
+          ta.style.textAlign = b.align || 'left';
+          ta.addEventListener('input', function () { b.text = ta.value; });
+          wrap.appendChild(ta);
+        } else {
+          var fl = (b.float === 'left' || b.float === 'right') ? b.float : 'none';
+          var img = el('img');
+          img.src = b.image || '';
+          img.style.width = (b.width || 100) + '%';
+          img.style.maxWidth = (b.width || 100) + '%';
+          img.style.display = 'block';
+          img.style.borderRadius = '8px';
+          if (fl === 'left') { img.style.float = 'left'; img.style.margin = '0 14px 10px 0'; }
+          else if (fl === 'right') { img.style.float = 'right'; img.style.margin = '0 0 10px 14px'; }
+          else {
+            img.style.float = 'none';
+            img.style.margin = b.align === 'center' ? '0 auto' : (b.align === 'right' ? '0 0 0 auto' : '0');
+          }
+          wrap.appendChild(img);
+
+          var cap = el('input');
+          cap.placeholder = '图片说明（选填）';
+          cap.value = b.caption || '';
+          cap.style.cssText = 'width:100%;margin-top:8px;padding:6px 8px;border-radius:6px;border:1px solid #2b3a5e;background:#0e1526;color:#e6edfb;font-size:12.5px;clear:both';
+          cap.addEventListener('input', function () { b.caption = cap.value; });
+          wrap.appendChild(cap);
+        }
+
+        var ctl = el('div', 'nb-ctl');
+        if (b.type !== 'imagetext') {
+          var selA = el('select');
+          [['left', '左对齐'], ['center', '居中'], ['right', '右对齐']].forEach(function (o) {
+            var op = el('option'); op.value = o[0]; op.textContent = o[1];
+            if ((b.align || 'left') === o[0]) op.selected = true;
+            selA.appendChild(op);
+          });
+          selA.addEventListener('change', function () { b.align = selA.value; render(); });
+          ctl.appendChild(el('span', '', '对齐'));
+          ctl.appendChild(selA);
+        }
+
+        if (b.type === 'imagetext') {
+          var range2 = el('input');
+          range2.type = 'range';
+          range2.min = '15'; range2.max = '70'; range2.step = '5';
+          range2.value = String(b.width || 35);
+          range2.style.cssText = 'width:120px;vertical-align:middle';
+          var num2 = el('span', '', (b.width || 35) + '%');
+          num2.style.cssText = 'min-width:38px;display:inline-block;text-align:right';
+          range2.addEventListener('input', function () { b.width = Number(range2.value); num2.textContent = b.width + '%'; render(); });
+          ctl.appendChild(el('span', '', '图片大小'));
+          ctl.appendChild(range2);
+          ctl.appendChild(num2);
+
+          var selS = el('select');
+          [['left', '图在左，文字在右'], ['right', '图在右，文字在左']].forEach(function (o) {
+            var op = el('option'); op.value = o[0]; op.textContent = o[1];
+            if ((b.side || 'left') === o[0]) op.selected = true;
+            selS.appendChild(op);
+          });
+          selS.addEventListener('change', function () { b.side = selS.value; render(); });
+          ctl.appendChild(selS);
+        } else if (b.type === 'image') {
+          // 宽度滑杆：任意比例放大缩小
+          var range = el('input');
+          range.type = 'range';
+          range.min = '10'; range.max = '100'; range.step = '5';
+          range.value = String(b.width || 100);
+          range.style.cssText = 'width:120px;vertical-align:middle';
+          var num = el('span', '', (b.width || 100) + '%');
+          num.style.cssText = 'min-width:38px;display:inline-block;text-align:right';
+          range.addEventListener('input', function () {
+            b.width = Number(range.value);
+            num.textContent = b.width + '%';
+            var im = wrap.querySelector('img');
+            if (im) { im.style.width = b.width + '%'; im.style.maxWidth = b.width + '%'; }
+          });
+          ctl.appendChild(el('span', '', '大小'));
+          ctl.appendChild(range);
+          ctl.appendChild(num);
+
+          // 浮动：与文字同行
+          var selF = el('select');
+          [['none', '独占一行'], ['left', '左浮动（文字绕右）'], ['right', '右浮动（文字绕左）']].forEach(function (o) {
+            var op = el('option'); op.value = o[0]; op.textContent = o[1];
+            if (((b.float || 'none') === o[0])) op.selected = true;
+            selF.appendChild(op);
+          });
+          selF.addEventListener('change', function () { b.float = selF.value; render(); });
+          ctl.appendChild(el('span', '', '排版'));
+          ctl.appendChild(selF);
+        } else {
+          var selW = el('select');
+          [25, 50, 75, 100].forEach(function (w) {
+            var op = el('option'); op.value = String(w); op.textContent = w + '%';
+            if (Number(b.width || 100) === w) op.selected = true;
+            selW.appendChild(op);
+          });
+          selW.addEventListener('change', function () { b.width = Number(selW.value); render(); });
+          ctl.appendChild(el('span', '', '宽度'));
+          ctl.appendChild(selW);
+        }
+
+        var up = el('button', '', '↑');
+        up.type = 'button';
+        up.addEventListener('click', function () { if (i > 0) { var t = blocks[i - 1]; blocks[i - 1] = blocks[i]; blocks[i] = t; render(); } });
+        var down = el('button', '', '↓');
+        down.type = 'button';
+        down.addEventListener('click', function () { if (i < blocks.length - 1) { var t = blocks[i + 1]; blocks[i + 1] = blocks[i]; blocks[i] = t; render(); } });
+        var del = el('button', 'del', '删除');
+        del.type = 'button';
+        del.addEventListener('click', function () { blocks.splice(i, 1); render(); });
+        ctl.appendChild(up); ctl.appendChild(down); ctl.appendChild(del);
+        wrap.appendChild(ctl);
+        editor.appendChild(wrap);
+      });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var kind = btn.getAttribute('data-add');
+        if (kind === 'text') {
+          blocks.push({ type: 'text', text: '', align: 'left', width: 100 });
+          render();
+        } else if (kind === 'imagetext') {
+          var input2 = document.createElement('input');
+          input2.type = 'file';
+          input2.accept = 'image/*';
+          input2.addEventListener('change', function () {
+            var f2 = input2.files && input2.files[0];
+            if (!f2) return;
+            compressImage(f2, 1200, 0.82).then(function (dataUrl) {
+              var m2 = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+              blocks.push({ type: 'imagetext', image: dataUrl, imageType: m2 ? m2[1] : 'image/jpeg', side: 'left', width: 35, caption: '', text: '' });
+              render();
+            }).catch(function (e) { alert(e.message || '图片读取失败'); });
+          });
+          input2.click();
+        } else {
+          var input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'image/*';
+          input.addEventListener('change', function () {
+            var f = input.files && input.files[0];
+            if (!f) return;
+            compressImage(f, 1200, 0.82).then(function (dataUrl) {
+              var m = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+              blocks.push({ type: 'image', image: dataUrl, imageType: m ? m[1] : 'image/jpeg', align: 'center', width: 100, float: 'none', caption: '' });
+              render();
+            }).catch(function (e) { alert(e.message || '图片读取失败'); });
+          });
+          input.click();
+        }
+      });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var title = document.getElementById('n-title').value.trim();
+      var msg = document.getElementById('n-msg');
+      var btn = document.getElementById('n-submit');
+      var usable = blocks.filter(function (b) { if (b.type === 'image') return !!b.image; if (b.type === 'imagetext') return !!b.image && String(b.text || '').trim(); return (b.text || '').trim(); });
+      if (!title) { msg.textContent = '请填写标题'; return; }
+      if (!usable.length) { msg.textContent = '请至少添加一个文字或图片块'; return; }
+      btn.disabled = true;
+      msg.textContent = '发布中…';
+      fetch('/api/parts?page=news', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title, blocks: usable })
+      }).then(function (r) { return r.json(); })
+        .then(function (y) {
+          btn.disabled = false;
+          if (y.ok) {
+            msg.textContent = '发布成功';
+            document.getElementById('n-title').value = '';
+            blocks = [];
+            render();
+            loadNewsAdmin();
+          } else { msg.textContent = y.error || '发布失败'; }
+        })
+        .catch(function (e2) { btn.disabled = false; msg.textContent = e2.message || '网络错误'; });
+    });
+
+    // 首次显示该页签时清空提示
+    render();
+  })();
+
+  function loadUsers() {
+    fetch('/api/admin/users', { credentials: 'same-origin' })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok) { if (/登录/.test(x.d.error || '')) { location.href = '/login'; return; } err(x.d.error || '加载失败'); return; }
+        levels = x.d.levels || []; isConsole = x.d.canEdit; canRemark = !!x.d.canRemark; canSeeRemark = !!x.d.canSeeRemark;
+        setupCreate(x.d.creatableLevels || [], !!x.d.canCreate);
+        $('who') .textContent = x.d.me.username + ' · ' + x.d.me.roleLabel;
+        var btnNews = document.getElementById('tabNewsBtn');
+        if (btnNews) {
+          var r = String(x.d.me.role || '');
+          var staff = ['console', 'owner', 'b1', 'executor'].indexOf(r) >= 0;
+          btnNews.hidden = !staff;
+        }
+        $('urows').innerHTML = (x.d.users || []).map(function (u) {
+          var opts = levels.map(function (l) {
+            return '<option value="' + l.code + '"' + (l.role === u.role ? ' selected' : '') + '>' + l.label + '</option>';
+          }).join('');
+          var ctrl = isConsole
+            ? '<select data-u="' + esc(u.username) + '">' + opts + '</select>'
+            : '<span class="muted">' + esc(u.roleLabel) + '</span>';
+          var remarkCell;
+          if (!canSeeRemark) {
+            remarkCell = '<span class="muted">—</span>';
+          } else if (canRemark) {
+            remarkCell = '<input class="remark-in" data-r="' + esc(u.username) + '" maxlength="100" value="' + esc(u.remark || '') + '" placeholder="点此填写备注">' +
+              '<button class="btn small remark-save" data-r="' + esc(u.username) + '">保存</button>';
+          } else {
+            remarkCell = esc(u.remark || '') || '<span class="muted">—</span>';
+          }
+          var ops = '—';
+          if (canRemark) {
+            if (u.source === 'kv') {
+              ops = '<button class="btn small" data-act="toggle" data-u="' + esc(u.username) + '" data-active="' + (u.active ? '1' : '0') + '">' + (u.active ? '停用' : '启用') + '</button>' +
+                '<button class="btn danger" data-act="del" data-u="' + esc(u.username) + '">删除</button>';
+            } else {
+              ops = '<span class="muted">内置不可停用</span>';
+            }
+          }
+          return '<tr><td>' + esc(u.username) + '</td><td>' + remarkCell + '</td><td>' + esc(u.roleLabel) + '</td><td>' + ctrl + '</td>' +
+            '<td>' + (u.active ? '启用' : '停用') + '</td><td class="muted">' + (u.source === 'kv' ? '自助注册' : '内置') + (u.createdAt ? ' · ' + esc(u.createdAt.slice(0, 10)) : '') + '</td>' +
+            '<td class="ops">' + ops + '</td></tr>';
+        }).join('');
+
+        Array.prototype.forEach.call(document.querySelectorAll('#urows button[data-act]'), function (b) {
+          b.addEventListener('click', function () {
+            var name = b.getAttribute('data-u');
+            var act = b.getAttribute('data-act');
+            if (act === 'del') {
+              if (!confirm('确认删除账号 ' + name + ' ？删除后不可恢复')) return;
+              b.disabled = true;
+              fetch('/api/admin/users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', username: name }) })
+                .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+                .then(function (y) { b.disabled = false; if (y.ok) { flash('已删除：' + name); loadUsers(); } else err(y.d.error || '删除失败'); })
+                .catch(function () { b.disabled = false; err('网络错误'); });
+            } else {
+              var nextActive = b.getAttribute('data-active') === '1' ? false : true;
+              b.disabled = true;
+              fetch('/api/admin/users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'setActive', username: name, active: nextActive }) })
+                .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+                .then(function (y) { b.disabled = false; if (y.ok) { flash((nextActive ? '已启用：' : '已停用：') + name); loadUsers(); } else err(y.d.error || '操作失败'); })
+                .catch(function () { b.disabled = false; err('网络错误'); });
+            }
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('#urows .remark-save'), function (b) {
+          b.addEventListener('click', function () {
+            var name = b.getAttribute('data-r');
+            var inp = document.querySelector('#urows .remark-in[data-r="' + name + '"]');
+            var val = inp ? inp.value : '';
+            b.disabled = true;
+            fetch('/api/admin/users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'remark', username: name, remark: val }) })
+              .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (y) { b.disabled = false; if (y.ok) flash('备注已保存：' + name); else err(y.d.error || '保存失败'); })
+              .catch(function () { b.disabled = false; err('网络错误'); });
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('#urows select'), function (s) {
+          s.addEventListener('change', function () {
+            fetch('/api/admin/users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: s.getAttribute('data-u'), level: s.value }) })
+              .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (y) { if (y.ok) { flash('已修改 ' + y.d.username + ' 为 ' + y.d.roleLabel); loadUsers(); } else err(y.d.error || '修改失败'); });
+          });
+        });
+        $('lrows').innerHTML = levels.map(function (l) { return '<tr><td>' + esc(l.label) + '</td><td>' + esc(l.code) + '</td><td>' + esc(l.desc) + '</td></tr>'; }).join('');
+        $('unote').textContent = x.d.kv ? '' : '提示：尚未开通 Vercel KV，自助注册与在线改等级不可用。';
+      })
+      .catch(function () { err('网络错误'); });
+  }
+
+  // 首屏：确认登录与权限
+  fetch('/api/me', { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.user) { location.href = '/login'; return; }
+      $('who').textContent = d.user.username + ' · ' + d.user.roleLabel;
+      if (!d.user.admin) { err('该账号没有后台权限（需要 A1/A2/B1）'); }
+      loadData();
+    })
+    .catch(function () { location.href = '/login'; });
+})();
+</script>
+
+  <script>
+  (function () {
+    function t(key, vars) {
+      if (window.ZJL_UI) return ZJL_UI.t(key, vars);
+      return key;
+    }
+    function applyI18n() {
+      if (!window.ZJL_UI) return;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-ui]'), function (el) {
+        el.textContent = ZJL_UI.t(el.getAttribute('data-ui'));
+      });
+    }
+    applyI18n();
+    window.addEventListener('load', applyI18n);
+
+    var box = document.getElementById('dropBox');
+    if (!box) return;
+    var fileInput = document.getElementById('dropFile');
+    var resEl = document.getElementById('dropRes');
+
+    function say(text, isErr) {
+      resEl.textContent = text;
+      resEl.className = 'res' + (isErr ? ' err' : '');
+    }
+
+    function send(file) {
+      if (!file) return;
+      if (!/\.xlsx$/i.test(file.name)) {
+        say(t('uploadFail') + ' .xlsx only', true);
+        return;
+      }
+      say(t('uploading'));
+      var reader = new FileReader();
+      reader.onload = function () {
+        var b64 = String(reader.result || '').split(',')[1] || '';
+        fetch('/api/admin/oe-upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ filename: file.name, dataBase64: b64 })
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) {
+            if (!x.ok) { say(t('uploadFail') + (x.d && x.d.error ? x.d.error : ''), true); return; }
+            var _msg = t('uploadDone', { n: x.d.added, m: x.d.skipped });
+            if (x.d && typeof x.d.brandMatched === 'number') _msg += '\n自动归入品牌 ' + x.d.brandMatched + ' 条';
+            if (x.d && x.d.brandCreated && x.d.brandCreated.length) _msg += '；新建品牌：' + x.d.brandCreated.join('、');
+            say(_msg);
+            if (window.loadList) { try { loadList(); } catch (e) {} }
+            if (x.d && x.d.pending > 0) startQueue();
+          })
+          .catch(function (e) { say(t('uploadFail') + e.message, true); });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    box.addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files[0]) send(fileInput.files[0]);
+      fileInput.value = '';
+    });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      box.addEventListener(ev, function (e) { e.preventDefault(); box.classList.add('over'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      box.addEventListener(ev, function (e) { e.preventDefault(); box.classList.remove('over'); });
+    });
+    box.addEventListener('drop', function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      send(f);
+    });
+
+    // ===== 自动排队翻译 =====
+    var transBox = document.getElementById('transBox');
+    var transBar = document.getElementById('transBar');
+    var transText = document.getElementById('transText');
+    var transBtn = document.getElementById('transBtn');
+    var queueRunning = false;
+
+    function setProgress(done, total) {
+      var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      if (transBar) transBar.style.width = pct + '%';
+      if (transText) transText.textContent = t('transProgress', { done: done, total: total });
+    }
+
+    async function startQueue() {
+      if (queueRunning) return;
+      queueRunning = true;
+      if (transBox) transBox.hidden = false;
+      if (transBtn) transBtn.disabled = true;
+      var total = 0, done = 0, guard = 0;
+      try {
+        while (guard++ < 200) {
+          var r = await fetch('/api/admin/oe-retranslate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ limit: 1 })
+          });
+          var d = await r.json();
+          if (!r.ok) { if (transText) transText.textContent = t('uploadFail') + (d.error || ''); break; }
+          if (total === 0) total = d.total || 0;
+          done += d.updated || 0;
+          setProgress(Math.min(done, total), total);
+          if (window.loadList) { try { loadList(); } catch (e) {} }
+          if ((d.remaining || 0) <= 0) { if (transText) transText.textContent = t('transDone', { n: done }); break; }
+          await new Promise(function (res) { setTimeout(res, 800); });
+        }
+      } catch (e) {
+        if (transText) transText.textContent = t('uploadFail') + e.message;
+      } finally {
+        queueRunning = false;
+        if (transBtn) transBtn.disabled = false;
+      }
+    }
+
+    if (transBtn) transBtn.addEventListener('click', function () { startQueue(); });
+
+    document.addEventListener('zjl:lang', applyI18n);
+  })();
+  
+  function initRoleTabs() {
+    fetch('/api/me', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var u = d && d.user;
+        if (!u) return;
+        var staffRoles = ['console', 'owner', 'b1', 'executor'];
+        var btn = document.getElementById('tabNewsBtn');
+        if (btn) btn.hidden = staffRoles.indexOf(String(u.role)) < 0;
+        var who = document.getElementById('who');
+        if (who && u.username) who.textContent = u.username + ' · ' + (u.roleLabel || u.role);
+      })
+      .catch(function () {});
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRoleTabs);
+  } else {
+    initRoleTabs();
+  }
+</script>
+</body>
+</html>
+
