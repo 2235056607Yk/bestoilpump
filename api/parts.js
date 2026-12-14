@@ -232,9 +232,9 @@ h2.sec{font-size:19px;margin:32px 0 12px;padding-left:11px;border-left:3px solid
 .cta-band h3{margin:0 0 6px;font-size:18px;color:#f2f2f3}
 .cta-band p{margin:0 0 16px;color:#9d9da6;font-size:13.5px}
 .cta-band .btn-cta{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 26px;border-radius:10px;background:#e11d48;color:#fff;font-weight:700;font-size:15px;margin:5px 6px;text-decoration:none}
-.cta-band .btn-cta:hover{background:#4a86ff;color:#fff}
-.cta-band .btn-cta.wa{background:#25d366}
-.cta-band .btn-cta.wa:hover{background:#2ce072}
+.cta-band .btn-cta:hover{background:#a10d25;color:#fff}
+.cta-band .btn-cta.wa{background:#c8102e}
+.cta-band .btn-cta.wa:hover{background:#a10d25}
 .bd-table{width:100%;border-collapse:collapse;background:#141416;border:1px solid #2a2a30;border-radius:12px;overflow:hidden;font-size:14px;margin:10px 0 4px}
 .bd-table th,.bd-table td{padding:11px 14px;border-bottom:1px solid #2a2a30;text-align:left;vertical-align:top;line-height:1.75}
 .bd-table th{width:158px;color:#b9b9c2;font-weight:600;background:#101012;white-space:nowrap}
