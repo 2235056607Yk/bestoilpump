@@ -1,13 +1,13 @@
 :root {
-  --bg: #f5f6f8;
-  --card: #ffffff;
-  --ink: #1c2330;
-  --muted: #6b7280;
-  --line: #e5e7eb;
+  --bg: #0b0b0c;
+  --card: #151517;
+  --ink: #f2f2f3;
+  --muted: #9d9da6;
+  --line: #2a2a30;
   --brand: #c8102e;
   --brand-dark: #9d0c24;
-  --brand-soft: #fdecef;
-  --ok: #0f9d58;
+  --brand-soft: #2a0d13;
+  --ok: #16a34a;
   --radius: 12px;
 }
 
@@ -33,7 +33,7 @@ a { color: var(--brand); text-decoration: none; }
 
 /* ---------- header ---------- */
 header.site {
-  background: #fff;
+  background: var(--card);
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -83,7 +83,7 @@ header.site .wrap {
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-family: inherit;
   font-size: 12.5px;
@@ -141,7 +141,7 @@ header.site .wrap {
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 10px;
   box-shadow: 0 12px 32px rgba(28, 35, 48, .14);
@@ -205,7 +205,7 @@ header.site .wrap {
   font-weight: 700;
   letter-spacing: .5px;
   color: var(--brand);
-  background: linear-gradient(to bottom, var(--brand-soft) 0 50%, #fff 50% 100%);
+  background: linear-gradient(to bottom, var(--brand-soft) 0 50%, var(--card) 50% 100%);
   border: 1px solid #f6c9d2;
   border-radius: 6px;
   padding: 2px 9px;
@@ -215,7 +215,7 @@ header.site .wrap {
 .user-chip {
   font-size: 13px;
   color: var(--muted);
-  background: #f7f8fa;
+  background: #101012;
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 4px 12px;
@@ -265,7 +265,7 @@ input, select, textarea {
   border: 1px solid var(--line);
   border-radius: 8px;
   width: 100%;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   transition: border-color .15s, box-shadow .15s;
 }
@@ -300,7 +300,7 @@ label {
 .btn {
   display: inline-block;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   padding: 8px 14px;
   border-radius: 8px;
@@ -360,7 +360,7 @@ label {
   display: flex;
   max-width: 640px;
   margin: 0 auto;
-  background: #fff;
+  background: var(--card);
   border: 2px solid var(--brand);
   border-radius: var(--radius);
   overflow: hidden;
@@ -410,7 +410,7 @@ label {
 .tag {
   font-size: 12px;
   color: var(--muted);
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 4px 12px;
@@ -456,7 +456,7 @@ label {
   text-align: center;
   border: 1px dashed var(--line);
   border-radius: 10px;
-  background: #fbfcfd;
+  background: var(--card);
 }
 
 .empty .empty-title { color: var(--ink); font-weight: 600; display: block; margin-bottom: 6px; }
@@ -558,7 +558,7 @@ footer .sep { margin: 0 6px; opacity: .5; }
   padding: 56px 28px 24px;
   border-radius: 18px;
   overflow: hidden;
-  background-color: #0b1220;
+  background-color: #0b0b0c;
   background-image:
     linear-gradient(180deg, rgba(7,11,20,.88) 0%, rgba(7,11,20,.70) 44%, rgba(7,11,20,.93) 100%),
     url('/images/hero-bg-1600.jpg');
@@ -602,3 +602,31 @@ footer .sep { margin: 0 6px; opacity: .5; }
   .searchbar { flex-direction: column; }
   .searchbar button { padding: 13px 18px; }
 }
+
+/* ---------- 红黑白主色调：深色主题补充（登录/注册/后台等纯 style.css 页面） ---------- */
+header.site { background: #0f0f11; }
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .brand-logo { height: 30px; width: auto; max-width: 170px; object-fit: contain; display: block; }
+.brand .brand-tag { color: #ff7183; }
+
+.hero .hero-logo { width: min(364px, 76vw); height: auto; border-radius: 0; box-shadow: none; }
+
+.searchbar input { color: var(--ink); }
+.searchbar input::placeholder { color: #7c7c86; }
+
+.tag { background: #1c1c20; border-color: #34343a; color: #e6e6ea; }
+.tag:hover { border-color: var(--brand); color: #fff; }
+
+.btn { background: #1c1c20; border-color: #34343a; color: #f2f2f3; }
+.btn:hover { border-color: var(--brand); }
+
+input, textarea, select { background: #131316; color: var(--ink); border: 1px solid var(--line); }
+input::placeholder, textarea::placeholder { color: #77777f; }
+
+.login-box, .card { background: var(--card); border: 1px solid var(--line); }
+
+table th { background: #101012; }
+table th, table td { border-color: var(--line); }
+
+footer .sep { opacity: .35; }

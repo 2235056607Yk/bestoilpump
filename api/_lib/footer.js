@@ -20,30 +20,30 @@ const NAV = [
 ]
 
 const CSS = `
-.zlf{background:#080d18;border-top:1px solid #1b2438;color:#a9b8d0;font-size:13px;line-height:1.8;margin-top:34px}
+.zlf{background:#08080a;border-top:1px solid #26262b;color:#a9b8d0;font-size:13px;line-height:1.8;margin-top:34px}
 .zlf *{box-sizing:border-box}
 .zlf .zlf-wrap{max-width:1180px;margin:0 auto;padding:34px 20px 0;display:flex;gap:34px;flex-wrap:wrap}
 .zlf .zlf-left{flex:1 1 320px;min-width:260px}
 .zlf .zlf-brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.zlf .zlf-brand img{width:40px;height:40px;border-radius:9px;display:block}
-.zlf .zlf-name{color:#e6edfb;font-size:17px;font-weight:700;letter-spacing:.5px}
-.zlf .zlf-slogan{color:#8fa3c8;font-size:12.5px;margin-bottom:16px}
+.zlf .zlf-brand img{height:26px;width:auto;max-width:180px;display:block}
+.zlf .zlf-name{color:#f2f2f3;font-size:17px;font-weight:700;letter-spacing:.5px}
+.zlf .zlf-slogan{color:#9d9da6;font-size:12.5px;margin-bottom:16px}
 .zlf .zlf-item{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px;color:#b9c7dc}
-.zlf .zlf-item a{color:#cfe0ff;text-decoration:none}
-.zlf .zlf-item a:hover{color:#8fc0ff;text-decoration:underline}
+.zlf .zlf-item a{color:#f2f2f3;text-decoration:none}
+.zlf .zlf-item a:hover{color:#ff7183;text-decoration:underline}
 .zlf .zlf-ico{flex:0 0 16px;width:16px;height:16px;margin-top:4px;opacity:.9}
 .zlf .zlf-qr{display:flex;gap:20px;align-items:flex-start;flex:0 0 auto}
 .zlf .zlf-qr figure{margin:0;text-align:center}
 .zlf .zlf-qr img{display:block;width:118px;height:118px;object-fit:contain;background:#fff;padding:5px;border-radius:8px;cursor:pointer}
-.zlf .zlf-qr figcaption{margin-top:7px;font-size:12px;color:#8fa3c8}
+.zlf .zlf-qr figcaption{margin-top:7px;font-size:12px;color:#9d9da6}
 .zlf .zlf-links{flex:1 1 300px;display:flex;gap:34px;justify-content:flex-end;flex-wrap:wrap}
-.zlf .zlf-col h4{margin:0 0 4px;font-size:14px;color:#e6edfb;font-weight:600}
-.zlf .zlf-col .bar{width:26px;height:2px;background:#3d7bfd;border-radius:2px;margin-bottom:10px}
+.zlf .zlf-col h4{margin:0 0 4px;font-size:14px;color:#f2f2f3;font-weight:600}
+.zlf .zlf-col .bar{width:26px;height:2px;background:#e11d48;border-radius:2px;margin-bottom:10px}
 .zlf .zlf-col a{display:block;color:#a9b8d0;text-decoration:none;padding:4px 0;font-size:13px}
-.zlf .zlf-col a:hover{color:#8fc0ff}
-.zlf .zlf-bottom{max-width:1180px;margin:26px auto 0;padding:14px 20px;border-top:1px solid #1b2438;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#7d8da8;font-size:12.5px}
+.zlf .zlf-col a:hover{color:#ff7183}
+.zlf .zlf-bottom{max-width:1180px;margin:26px auto 0;padding:14px 20px;border-top:1px solid #26262b;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#7d8da8;font-size:12.5px}
 .zlf .zlf-bottom a{color:#9fb3d1;text-decoration:none}
-.zlf .zlf-bottom a:hover{color:#8fc0ff}
+.zlf .zlf-bottom a:hover{color:#ff7183}
 @media (max-width:820px){
   .zlf .zlf-wrap{padding:26px 16px 0;gap:22px}
   .zlf .zlf-links{justify-content:flex-start;gap:24px}
@@ -67,12 +67,12 @@ function footer() {
   return `<footer class="zlf">
   <div class="zlf-wrap">
     <div class="zlf-left">
-      <div class="zlf-brand"><img src="/logo-64.png" alt="玉环缤元机械有限公司"><span class="zlf-name" data-i18n="brand.name">玉环缤元机械有限公司</span></div>
+      <div class="zlf-brand"><img src="/brand-wordmark-light.png" alt="玉环缤元机械有限公司 BYWOP"><span class="zlf-name" data-i18n="brand.name">玉环缤元机械有限公司</span></div>
       <div class="zlf-slogan" data-i18n="ft.slogan">机油泵总成 / 泵体泵盖 / 齿轮组件 · OE 适配查询与配套供应</div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-i18n="ft.addr">${ADDR}</span></div>
-      ${HAS_TEL ? `<div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}">${TEL}</a></div>` : ''}
-      ${HAS_TEL ? `<div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="https://wa.me/${TEL_DIGITS}" target="_blank" rel="noopener">WhatsApp：${TEL}</a></div>` : ''}
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#3d7bfd" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}">${MAIL}</a></div>
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-i18n="ft.addr">${ADDR}</span></div>
+      ${HAS_TEL ? `<div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}">${TEL}</a></div>` : ''}
+      ${HAS_TEL ? `<div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="https://wa.me/${TEL_DIGITS}" target="_blank" rel="noopener">WhatsApp：${TEL}</a></div>` : ''}
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}">${MAIL}</a></div>
     </div>
 
     <div class="zlf-links">
