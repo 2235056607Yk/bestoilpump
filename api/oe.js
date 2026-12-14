@@ -42,7 +42,7 @@ h1{font-size:23px;margin:16px 0 12px;line-height:1.45;color:#f2f2f3}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border-bottom:1px solid #2a2a30;padding:9px 8px;text-align:left;vertical-align:top;color:#f2f2f3}
 th{width:120px;color:#b9b9c2;font-weight:600;background:#101012}
-ul.fit{margin:6px 0 0;padding-left:20px}ul.fit li{margin:3px 0;color:#dbe6f7}
+ul.fit{margin:6px 0 0;padding-left:20px}ul.fit li{margin:3px 0;color:#e6e6ea}
 .note{font-size:13px;color:#9d9da6;margin-top:10px}
 h2{font-size:17px;margin:22px 0 8px;color:#d5d5dd}
 a.oelink{color:#ff7183;text-decoration:none;margin-right:6px}
@@ -55,7 +55,7 @@ a.oelink{color:#ff7183;text-decoration:none;margin-right:6px}
 .cross-extra[hidden]{display:none !important}
 .cross-code{font-size:13px;padding:4px 9px;border-radius:7px;background:#101012;border:1px solid #2a2a30;color:#f2f2f3;text-decoration:none;white-space:nowrap}
 a.cross-code:hover{border-color:#e11d48;color:#fff;background:#1a1a1e}
-input[type=search]{padding:9px 12px;border:1px solid #cfd8e6;border-radius:8px;min-width:240px}
+input[type=search]{padding:9px 12px;border:1px solid #d5d5dd;border-radius:8px;min-width:240px}
 button{padding:9px 16px;border:0;border-radius:8px;background:#e11d48;color:#fff;cursor:pointer}
 .list{width:100%;border-collapse:collapse;background:#141416;border:1px solid #2a2a30;font-size:14px}
 .list th,.list td{padding:8px 10px;border-bottom:1px solid #2a2a30;text-align:left;color:#f2f2f3}
@@ -82,8 +82,8 @@ button{padding:9px 16px;border:0;border-radius:8px;background:#e11d48;color:#fff
 .tbl td{display:block;border:0;padding:2px 8px;font-size:13px}
 .tbl td:nth-child(1){font-size:14px;font-weight:600;padding-bottom:4px}
 .tbl td:nth-child(2),.tbl td:nth-child(3){display:inline-block;width:auto;color:#b9b9c2}
-.tbl td:nth-child(2)::after{content:" · ";color:#5c6b85}
-.tbl td:nth-child(4){color:#b9c9e2;font-size:12.5px;line-height:1.55;padding-top:5px;max-height:none;overflow:visible}
+.tbl td:nth-child(2)::after{content:" · ";color:#8b8b94}
+.tbl td:nth-child(4){color:#b9b9c2;font-size:12.5px;line-height:1.55;padding-top:5px;max-height:none;overflow:visible}
 th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}th{width:88px}.contact-card{max-width:200px;margin:22px auto 4px}}
 .contact-card{background:#141416;border:1px solid #2a2a30;border-radius:14px;padding:14px 14px 12px;text-align:center;max-width:230px;margin:26px auto 4px}
 .contact-card .cc-title{font-size:14px;font-weight:700;color:#f2f2f3;margin-bottom:2px}
@@ -93,6 +93,8 @@ th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}th{width:88px}.cont
 .contact-card .cc-qr{display:inline-block;border-radius:10px;overflow:hidden;background:#fff;padding:4px;line-height:0}
 .contact-card .cc-qr img{width:132px;height:132px;display:block;border-radius:6px}
 .contact-card .cc-hint{font-size:11px;color:#8b8b94;margin-top:8px}
+.contact-card .cc-qrs{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.contact-card .cc-qrs .cc-qr img{width:84px;height:84px}
 .site-footer{border-top:1px solid #2a2a30;margin-top:36px;padding:20px 0 30px;text-align:center;color:#9d9da6;font-size:12.5px;line-height:1.9}
 .site-footer strong{color:#d5d5dd;font-size:13.5px;display:block;margin-bottom:4px}
 .site-footer a{color:#ff7183;text-decoration:none}
@@ -115,18 +117,24 @@ th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}th{width:88px}.cont
 `;
 
 
-// 联系卡片（邮箱 + 技术咨询电话），服务端渲染，所有 OE 记录自动包含
+// 联系卡片（外贸经理 / 业务经理 / 邮箱 / WhatsApp + 微信二维码），服务端渲染，所有 OE 记录自动包含
 function contactCard(en) {
   const title = en ? 'Contact us' : '联系我们';
-  const mailLabel = en ? 'Email' : '邮箱';
-  const techLabel = en ? 'Technical support' : '技术咨询';
-  const mail = 'sales@bestoilpump.com';
+  const lblExport = en ? 'Export Manager' : '外贸经理';
+  const lblSales = en ? 'Sales Manager' : '业务经理';
+  const mail = 'camilla@bywop.cn';
   return `<aside class="contact-card" aria-label="${title}">
   <div class="cc-title">${title}</div>
-  <div class="cc-label">${mailLabel}</div>
+  <div class="cc-label">${lblExport}</div>
+  <a class="cc-phone" href="tel:+8613656694057">+86 136 5669 4057</a>
+  <div class="cc-label">${lblSales}</div>
+  <a class="cc-phone" href="tel:+8613656576669">+86 136 5657 6669</a>
   <a class="cc-phone" href="mailto:${mail}">${mail}</a>
-  <div class="cc-label">${techLabel}</div>
-  <a class="cc-phone" href="tel:13906544073">139 0654 4073</a>
+  <div class="cc-qrs">
+    <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp"><img src="/whatsapp-qr.png" alt="WhatsApp QR" width="84" height="84" loading="lazy"></a>
+    <a class="cc-qr" href="/wechat-qr.png" target="_blank" rel="noopener" title="WeChat"><img src="/wechat-qr.png" alt="WeChat QR" width="84" height="84" loading="lazy"></a>
+  </div>
+  <div class="cc-hint">WhatsApp / WeChat</div>
 </aside>`;
 }
 
@@ -173,10 +181,15 @@ function notFoundHtml(slug, lang) {
 
   <aside class="contact-card">
     <div class="cc-title">${esc(en ? 'Contact us' : '联系我们')}</div>
-    <div class="cc-label">${esc(en ? 'Email' : '邮箱')}</div>
-    <a class="cc-phone" href="mailto:sales@bestoilpump.com">sales@bestoilpump.com</a>
-    <div class="cc-label">${esc(en ? 'Technical support' : '技术咨询')}</div>
-    <a class="cc-phone" href="tel:13906544073">139 0654 4073</a>
+    <div class="cc-label">${esc(en ? 'Export Manager' : '外贸经理')}</div>
+    <a class="cc-phone" href="tel:+8613656694057">+86 136 5669 4057</a>
+    <div class="cc-label">${esc(en ? 'Sales Manager' : '业务经理')}</div>
+    <a class="cc-phone" href="tel:+8613656576669">+86 136 5657 6669</a>
+    <a class="cc-phone" href="mailto:camilla@bywop.cn">camilla@bywop.cn</a>
+    <div class="cc-qrs">
+      <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp"><img src="/whatsapp-qr.png" alt="WhatsApp QR" width="84" height="84" loading="lazy"></a>
+      <a class="cc-qr" href="/wechat-qr.png" target="_blank" rel="noopener" title="WeChat"><img src="/wechat-qr.png" alt="WeChat QR" width="84" height="84" loading="lazy"></a>
+    </div>
   </aside>
 </main>
 ${siteFooter(en)}
@@ -213,7 +226,7 @@ a{color:#ff7183;text-decoration:none}
 .nf-logo img{border-radius:7px;display:block}
 .nf-link{font-size:13.5px;color:#f2f2f3}
 .nf-wrap{max-width:760px;margin:0 auto;padding:44px 18px 70px;text-align:center}
-.nf-code{font-size:76px;font-weight:800;letter-spacing:4px;color:#2c3f68;line-height:1}
+.nf-code{font-size:76px;font-weight:800;letter-spacing:4px;color:#2a2a30;line-height:1}
 h1{font-size:22px;margin:14px 0 8px}
 .nf-sub{color:#9d9da6;font-size:14px;margin:0 0 22px;word-break:break-all}
 .nf-search{display:flex;gap:8px;max-width:520px;margin:0 auto 26px}
@@ -230,6 +243,8 @@ h1{font-size:22px;margin:14px 0 8px}
 .contact-card .cc-qr{display:inline-block;border-radius:10px;overflow:hidden;background:#fff;padding:4px;line-height:0}
 .contact-card .cc-qr img{width:132px;height:132px;display:block;border-radius:6px}
 .contact-card .cc-hint{font-size:11px;color:#8b8b94;margin-top:8px}
+.contact-card .cc-qrs{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.contact-card .cc-qrs .cc-qr img{width:84px;height:84px}
 @media (max-width:560px){.nf-code{font-size:60px}h1{font-size:19px}.nf-search{flex-direction:column}.nf-search button{width:100%}}
 .site-footer{border-top:1px solid #2a2a30;margin-top:40px;padding:20px 0 30px;text-align:center;color:#9d9da6;font-size:12.5px;line-height:1.9;max-width:760px;margin-left:auto;margin-right:auto}
 .site-footer strong{color:#d5d5dd;font-size:13.5px;display:block;margin-bottom:4px}
@@ -258,7 +273,7 @@ function detailHtml(d, lang, crossCodesIn) {
   const waText = en
     ? `Hello, I would like to ask the price for OE number ${oe} (${name} ${pos}).`
     : `您好，我想询价 OE 码 ${oe}（${name}${pos ? ' ' + pos : ''}）。`;
-  const waHref = `mailto:sales@bestoilpump.com?body=${encodeURIComponent(waText)}`;
+  const waHref = `https://wa.me/8613656694057?text=${encodeURIComponent(waText)}`;
   const url = `${BASE}/${en ? 'en/' : ''}oe/${d.s}/`;
   const alt = `${BASE}/${en ? '' : 'en/'}oe/${d.s}/`;
   // 本站是配件资料展示与询盘联系站，不提供在线报价、交易或用户评价。
@@ -462,7 +477,7 @@ ${FOOTER.CSS}</style><script type="application/ld+json">${JSON.stringify({
 <a href="/${en ? '' : 'en/'}oe/">${esc(en ? '中文' : 'English')}</a>
 <span class="navauth" id="navAuth"><a href="/login">${esc(en ? 'Log in' : '登录')}</a><a href="/register">${esc(en ? 'Sign up' : '注册')}</a></span></header>
 <h1>${esc(h1)}</h1>
-<p style="color:#6b7a90;font-size:13px">${en ? 'Total ' + total + ' OE numbers' : '共 ' + total + ' 个编码'}</p>
+<p style="color:#8b8b94;font-size:13px">${en ? 'Total ' + total + ' OE numbers' : '共 ' + total + ' 个编码'}</p>
 <div class="tbl"><table class="list"><thead>${th}</thead><tbody>${rows}</tbody></table></div>
 <div class="pager">${pager}</div>
 ${siteFooter(en)}<script>

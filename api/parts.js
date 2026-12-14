@@ -136,8 +136,8 @@ td.fit{color:#f2f2f3}
 .tbl td{display:block;border:0;padding:2px 8px;font-size:13px}
 .tbl td:nth-child(1){font-size:14px;font-weight:600;padding-bottom:4px}
 .tbl td:nth-child(2),.tbl td:nth-child(3){display:inline-block;width:auto;color:#b9b9c2}
-.tbl td:nth-child(2)::after{content:" · ";color:#5c6b85}
-.tbl td:nth-child(4){color:#b9c9e2;font-size:12.5px;line-height:1.55;padding-top:5px;max-height:none;overflow:visible}
+.tbl td:nth-child(2)::after{content:" · ";color:#8b8b94}
+.tbl td:nth-child(4){color:#b9b9c2;font-size:12.5px;line-height:1.55;padding-top:5px;max-height:none;overflow:visible}
 th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}.groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.g{padding:10px 12px}.contact-card{max-width:200px}}
 .site-footer{border-top:1px solid #2a2a30;margin-top:36px;padding:20px 0 30px;text-align:center;color:#9d9da6;font-size:12.5px;line-height:1.9}
 .site-footer strong{color:#d5d5dd;font-size:13.5px;display:block;margin-bottom:4px}
@@ -172,7 +172,7 @@ th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}.groups{grid-templa
 .news-item:hover{border-color:#e11d48}
 .ni-thumb{flex:0 0 96px;width:96px;height:72px;border-radius:8px;overflow:hidden;background:#101012;display:flex;align-items:center;justify-content:center}
 .ni-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.ni-thumb.ni-empty{color:#5c6b85;font-size:12px}
+.ni-thumb.ni-empty{color:#8b8b94;font-size:12px}
 .ni-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .ni-main b{color:#f2f2f3;font-size:15px;font-weight:600;line-height:1.5}
 .ni-main em{color:#9d9da6;font-size:12.5px;font-style:normal;line-height:1.6;overflow:hidden}
@@ -190,7 +190,7 @@ th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}.groups{grid-templa
 .qa h3{margin:0 0 8px;font-size:15px;color:#f2f2f3;font-weight:600;line-height:1.6}
 .qa .a{margin:0;color:#b9b9c2;font-size:14px;line-height:1.75}
 .qa .meta{margin:0 0 8px;color:#8b8b94;font-size:12.5px}
-.qa.pending{border-color:#3d5a8f;background:#141d31}
+.qa.pending{border-color:#4a2027;background:#141416}
 .qa textarea{width:100%;margin-top:8px;padding:9px 11px;border-radius:8px;border:1px solid #33333a;background:#101012;color:#f2f2f3;font-size:14px;font-family:inherit}
 .qa button{margin-top:8px;height:32px;padding:0 16px;border-radius:8px;border:0;background:#e11d48;color:#fff;font-size:13px;cursor:pointer}
 .ask-box{background:#141416;border:1px solid #2a2a30;border-radius:10px;padding:16px}
@@ -208,6 +208,8 @@ th,td{padding:7px 8px;font-size:12.5px;word-break:break-word}.groups{grid-templa
 .contact-card .cc-qr{display:inline-block;border-radius:10px;overflow:hidden;background:#fff;padding:4px;line-height:0}
 .contact-card .cc-qr img{width:132px;height:132px;display:block;border-radius:6px}
 .contact-card .cc-hint{font-size:11px;color:#8b8b94;margin-top:8px}
+.contact-card .cc-qrs{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.contact-card .cc-qrs .cc-qr img{width:84px;height:84px}
 .crumb{color:#8b8b94;font-size:13px;margin:6px 0 6px}
 .crumb a{color:#ff7183}
 h2.sec{font-size:19px;margin:32px 0 12px;padding-left:11px;border-left:3px solid #e11d48;line-height:1.35}
@@ -221,14 +223,14 @@ h2.sec{font-size:19px;margin:32px 0 12px;padding-left:11px;border-left:3px solid
 .ab-text{color:#d5d5dd;font-size:15px;line-height:1.95;margin:0 0 14px}
 .values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 6px}
 .value{background:#141416;border:1px solid #2a2a30;border-radius:12px;padding:14px}
-.value .vn{font-size:12px;color:#5f7ba6;font-weight:700;letter-spacing:1px}
+.value .vn{font-size:12px;color:#8b8b94;font-weight:700;letter-spacing:1px}
 .value h3{margin:2px 0 6px;font-size:15px;color:#f2f2f3}
 .value p{margin:0;font-size:12.8px;color:#b9b9c2;line-height:1.7}
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 8px}
 .gal figure{margin:0;background:#141416;border:1px solid #2a2a30;border-radius:12px;overflow:hidden}
 .gal img{width:100%;height:186px;object-fit:cover;display:block}
 .gal figcaption{padding:8px 10px;font-size:12.5px;color:#b9b9c2}
-.cta-band{margin:28px 0 4px;padding:22px 18px;border-radius:14px;background:linear-gradient(135deg,#1b2748,#101012);border:1px solid #33333a;text-align:center}
+.cta-band{margin:28px 0 4px;padding:22px 18px;border-radius:14px;background:linear-gradient(135deg,#17171a,#101012);border:1px solid #33333a;text-align:center}
 .cta-band h3{margin:0 0 6px;font-size:18px;color:#f2f2f3}
 .cta-band p{margin:0 0 16px;color:#9d9da6;font-size:13.5px}
 .cta-band .btn-cta{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 26px;border-radius:10px;background:#e11d48;color:#fff;font-weight:700;font-size:15px;margin:5px 6px;text-decoration:none}
@@ -278,10 +280,15 @@ function siteFooter(lang) {
 function contactCard() {
   return `<aside class="contact-card" aria-label="联系我们">
   <div class="cc-title" data-i18n="ab.contactTitle">联系我们</div>
-  <div class="cc-label">邮箱</div>
-  <a class="cc-phone" href="mailto:sales@bestoilpump.com">sales@bestoilpump.com</a>
-  <div class="cc-label">技术咨询</div>
-  <a class="cc-phone" href="tel:13906544073">139 0654 4073</a>
+  <div class="cc-label">外贸经理</div>
+  <a class="cc-phone" href="tel:+8613656694057">+86 136 5669 4057</a>
+  <div class="cc-label">业务经理</div>
+  <a class="cc-phone" href="tel:+8613656576669">+86 136 5657 6669</a>
+  <a class="cc-phone" href="mailto:camilla@bywop.cn">camilla@bywop.cn</a>
+  <div class="cc-qrs">
+    <a class="cc-qr" href="/whatsapp-qr.png" target="_blank" rel="noopener" title="WhatsApp"><img src="/whatsapp-qr.png" alt="WhatsApp QR" width="84" height="84" loading="lazy"></a>
+    <a class="cc-qr" href="/wechat-qr.png" target="_blank" rel="noopener" title="WeChat"><img src="/wechat-qr.png" alt="WeChat QR" width="84" height="84" loading="lazy"></a>
+  </div>
 </aside>`;
 }
 
@@ -709,7 +716,8 @@ async function aboutPage(req, res) {
       identifier: { '@type': 'PropertyValue', propertyID: '统一社会信用代码', value: CREDIT_CODE },
       taxID: CREDIT_CODE,
       vatID: CREDIT_CODE,
-      email: 'sales@bestoilpump.com',
+      email: 'camilla@bywop.cn',
+      telephone: '+86-136-5669-4057',
       address: {
         '@type': 'PostalAddress',
         addressCountry: 'CN',
@@ -718,13 +726,23 @@ async function aboutPage(req, res) {
         streetAddress: '玉环市坎门街道科技工业园区',
         postalCode: '317600',
       },
-      contactPoint: [{
-        '@type': 'ContactPoint',
-        email: 'sales@bestoilpump.com',
-        contactType: 'sales',
-        availableLanguage: ['zh-CN', 'en'],
-        areaServed: 'Worldwide',
-      }],
+      contactPoint: [
+        {
+          '@type': 'ContactPoint',
+          email: 'camilla@bywop.cn',
+          telephone: '+86-136-5669-4057',
+          contactType: 'sales',
+          availableLanguage: ['zh-CN', 'en'],
+          areaServed: 'Worldwide',
+        },
+        {
+          '@type': 'ContactPoint',
+          telephone: '+86-136-5657-6669',
+          contactType: 'sales',
+          availableLanguage: ['zh-CN', 'en'],
+          areaServed: 'Worldwide',
+        },
+      ],
       knowsAbout: ['机油泵', '机油泵总成', '汽车机油泵', 'oil pump', 'oil pump assembly', 'OE 码适配查询'],
     },
     {

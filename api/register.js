@@ -15,26 +15,26 @@ const { findUser, roleLabel, publicUser, createSession, setCookie, json, readJso
 const SITE = '玉环缤元机械有限公司'
 const BASE = 'https://www.bestoilpump.com'
 
-const CSS = `body{font-family:-apple-system,"Microsoft YaHei",Arial,sans-serif;background:#f2f5fa;color:#1c2330;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
-.card{width:400px;background:#fff;border:1px solid #e3e9f2;border-radius:14px;padding:28px 26px;box-shadow:0 18px 50px rgba(20,40,80,.08)}
+const CSS = `body{font-family:-apple-system,"Microsoft YaHei",Arial,sans-serif;background:#f2f5fa;color:#18181b;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{width:400px;background:#fff;border:1px solid #e6e6ea;border-radius:14px;padding:28px 26px;box-shadow:0 18px 50px rgba(20,40,80,.08)}
 h1{font-size:20px;margin:0 0 6px}
-.sub{font-size:13px;color:#6b7a90;margin-bottom:20px}
-label{display:block;font-size:13px;color:#5b6b83;margin:14px 0 6px}
-input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cfd8e6;border-radius:9px;font-size:15px;outline:none}
-input:focus{border-color:#2557d6}
-button{margin-top:20px;width:100%;padding:12px;border:0;border-radius:9px;background:#2557d6;color:#fff;font-size:16px;cursor:pointer}
+.sub{font-size:13px;color:#8b8b94;margin-bottom:20px}
+label{display:block;font-size:13px;color:#8b8b94;margin:14px 0 6px}
+input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d5d5dd;border-radius:9px;font-size:15px;outline:none}
+input:focus{border-color:#c8102e}
+button{margin-top:20px;width:100%;padding:12px;border:0;border-radius:9px;background:#c8102e;color:#fff;font-size:16px;cursor:pointer}
 button:disabled{opacity:.6;cursor:default}
 .msg{margin-top:14px;font-size:13px;line-height:1.6}
 .err{color:#c62828}.ok{color:#1b7a3d}
-.links{margin-top:18px;font-size:13px;color:#6b7a90;display:flex;justify-content:space-between}
-.links a{color:#2557d6;text-decoration:none}
+.links{margin-top:18px;font-size:13px;color:#8b8b94;display:flex;justify-content:space-between}
+.links a{color:#c8102e;text-decoration:none}
 .head-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .head-row h1{margin:0}
-.lang-sel{padding:7px 10px;border:1px solid #cfd8e6;border-radius:8px;background:#fff;color:#1c2330;font-size:14px;outline:none;cursor:pointer}
-.lang-sel:focus{border-color:#2557d6}
+.lang-sel{padding:7px 10px;border:1px solid #d5d5dd;border-radius:8px;background:#fff;color:#18181b;font-size:14px;outline:none;cursor:pointer}
+.lang-sel:focus{border-color:#c8102e}
 
 .top{position:fixed;top:16px;right:20px;display:flex;gap:10px;font-size:14px}
-.top a{color:#2557d6;text-decoration:none}`
+.top a{color:#c8102e;text-decoration:none}`
 
 function page() {
   return `<!doctype html><html lang="zh-CN"><head>

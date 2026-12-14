@@ -5,12 +5,11 @@ const SITE = '玉环缤元机械有限公司'
 const LEGAL = '玉环缤元机械有限公司'
 const ADDR = '玉环市坎门街道科技工业园区'
 const USCC = '91331021062007128R'
-const TEL = '+86 000 0000 0000'
-const TEL_DIGITS = '8600000000000'
-const TECH_PHONE = '13906544073'
-const MAIL = 'sales@bestoilpump.com'
-// 电话仍是占位号时不显示电话与 WhatsApp 入口，避免对外挂一个空号
-const HAS_TEL = !/^\+86[\s0]+$/.test(TEL)
+const TEL = '+86 136 5669 4057'          // 外贸经理
+const TEL_DIGITS = '8613656694057'
+const TEL2 = '+86 136 5657 6669'         // 业务经理
+const TEL2_DIGITS = '8613656576669'
+const MAIL = 'camilla@bywop.cn'
 
 const NAV = [
   { label: 'OE 查询', href: '/app.html' },
@@ -20,7 +19,7 @@ const NAV = [
 ]
 
 const CSS = `
-.zlf{background:#08080a;border-top:1px solid #26262b;color:#a9b8d0;font-size:13px;line-height:1.8;margin-top:34px}
+.zlf{background:#08080a;border-top:1px solid #26262b;color:#b9b9c2;font-size:13px;line-height:1.8;margin-top:34px}
 .zlf *{box-sizing:border-box}
 .zlf .zlf-wrap{max-width:1180px;margin:0 auto;padding:34px 20px 0;display:flex;gap:34px;flex-wrap:wrap}
 .zlf .zlf-left{flex:1 1 320px;min-width:260px}
@@ -28,7 +27,7 @@ const CSS = `
 .zlf .zlf-brand img{height:26px;width:auto;max-width:180px;display:block}
 .zlf .zlf-name{color:#f2f2f3;font-size:17px;font-weight:700;letter-spacing:.5px}
 .zlf .zlf-slogan{color:#9d9da6;font-size:12.5px;margin-bottom:16px}
-.zlf .zlf-item{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px;color:#b9c7dc}
+.zlf .zlf-item{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px;color:#b9b9c2}
 .zlf .zlf-item a{color:#f2f2f3;text-decoration:none}
 .zlf .zlf-item a:hover{color:#ff7183;text-decoration:underline}
 .zlf .zlf-ico{flex:0 0 16px;width:16px;height:16px;margin-top:4px;opacity:.9}
@@ -39,10 +38,10 @@ const CSS = `
 .zlf .zlf-links{flex:1 1 300px;display:flex;gap:34px;justify-content:flex-end;flex-wrap:wrap}
 .zlf .zlf-col h4{margin:0 0 4px;font-size:14px;color:#f2f2f3;font-weight:600}
 .zlf .zlf-col .bar{width:26px;height:2px;background:#e11d48;border-radius:2px;margin-bottom:10px}
-.zlf .zlf-col a{display:block;color:#a9b8d0;text-decoration:none;padding:4px 0;font-size:13px}
+.zlf .zlf-col a{display:block;color:#b9b9c2;text-decoration:none;padding:4px 0;font-size:13px}
 .zlf .zlf-col a:hover{color:#ff7183}
-.zlf .zlf-bottom{max-width:1180px;margin:26px auto 0;padding:14px 20px;border-top:1px solid #26262b;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#7d8da8;font-size:12.5px}
-.zlf .zlf-bottom a{color:#9fb3d1;text-decoration:none}
+.zlf .zlf-bottom{max-width:1180px;margin:26px auto 0;padding:14px 20px;border-top:1px solid #26262b;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#8b8b94;font-size:12.5px}
+.zlf .zlf-bottom a{color:#b9b9c2;text-decoration:none}
 .zlf .zlf-bottom a:hover{color:#ff7183}
 @media (max-width:820px){
   .zlf .zlf-wrap{padding:26px 16px 0;gap:22px}
@@ -70,9 +69,14 @@ function footer() {
       <div class="zlf-brand"><img src="/brand-wordmark-light.png" alt="玉环缤元机械有限公司 BYWOP"><span class="zlf-name" data-i18n="brand.name">玉环缤元机械有限公司</span></div>
       <div class="zlf-slogan" data-i18n="ft.slogan">机油泵总成 / 泵体泵盖 / 齿轮组件 · OE 适配查询与配套供应</div>
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-i18n="ft.addr">${ADDR}</span></div>
-      ${HAS_TEL ? `<div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}">${TEL}</a></div>` : ''}
-      ${HAS_TEL ? `<div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="https://wa.me/${TEL_DIGITS}" target="_blank" rel="noopener">WhatsApp：${TEL}</a></div>` : ''}
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}"><span data-i18n="ft.mgrExport">外贸经理：</span>${TEL}</a></div>
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL2_DIGITS}"><span data-i18n="ft.mgrSales">业务经理：</span>${TEL2}</a></div>
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}">${MAIL}</a></div>
+    </div>
+
+    <div class="zlf-qr">
+      <figure><a href="https://wa.me/${TEL_DIGITS}" target="_blank" rel="noopener"><img src="/whatsapp-qr.png" alt="WhatsApp QR" title="WhatsApp QR"></a><figcaption data-i18n="ft.whatsapp">WhatsApp</figcaption></figure>
+      <figure><img src="/wechat-qr.png" alt="WeChat QR" title="WeChat QR"><figcaption data-i18n="ft.wechatQr">微信</figcaption></figure>
     </div>
 
     <div class="zlf-links">
@@ -93,9 +97,8 @@ function footer() {
 
   <div class="zlf-bottom">
     <span><span data-i18n="ft.rights">版权所有 © ${new Date().getFullYear()} ${LEGAL}</span>${USCC ? ` · <span data-i18n="ft.credit">统一社会信用代码：</span>${USCC}` : ''}</span>
-    <span><span data-i18n="ft.tech">技术支持：</span><a href="tel:${TECH_PHONE}">${TECH_PHONE}</a></span>
   </div>
 </footer>`
 }
 
-module.exports = { footer, CSS, SITE, LEGAL, ADDR, USCC, TEL, TECH_PHONE, MAIL }
+module.exports = { footer, CSS, SITE, LEGAL, ADDR, USCC, TEL, TEL2, MAIL }
