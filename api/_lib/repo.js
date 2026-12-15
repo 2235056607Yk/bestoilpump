@@ -122,6 +122,18 @@ async function saveUser(user) {
   )
 }
 
+async function createUser(user) {
+  await ensureSchema()
+  const result = await db.sql(
+    `INSERT INTO users (username, role, active, salt, hash, iterations, keylen, digest, created_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,COALESCE($9::timestamptz, now()))
+     ON CONFLICT (username) DO NOTHING RETURNING username`,
+    [user.username, user.role, user.active !== false, user.salt, user.hash,
+     user.iterations, user.keylen, user.digest, user.createdAt || null]
+  )
+  return Boolean(result.rows && result.rows.length)
+}
+
 async function deleteUser(username) {
   await ensureSchema()
   await db.sql('DELETE FROM users WHERE username = $1', [username])
@@ -205,6 +217,6 @@ async function removeRecord(slug) {
 }
 
 module.exports = {
-  ensureSchema, getUser, saveUser, deleteUser, listUsers,
+  ensureSchema, getUser, saveUser, createUser, deleteUser, listUsers,
   getRemarks, setRemark, loadOverrides, addRecord, removeRecord, addToRecords,
 }

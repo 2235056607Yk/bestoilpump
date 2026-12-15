@@ -1,4 +1,4 @@
-﻿'use strict'
+'use strict'
 
 // 注册页 + 注册接口
 // GET  /register   -> 注册表单
@@ -7,7 +7,7 @@
 const {
   kvEnabled,
   kvGetUser,
-  kvSaveUser,
+  createUser,
   makePassword,
 } = require('./_lib/store')
 const { findUser, roleLabel, publicUser, createSession, setCookie, json, readJson } = require('./_lib/auth')
@@ -166,8 +166,8 @@ module.exports = async function handler(req, res) {
   if (!/^[A-Za-z0-9_]{3,32}$/.test(username)) {
     return json(res, 400, { message: '账号需 3–32 位，仅字母、数字、下划线' })
   }
-  if (password.length < 8) {
-    return json(res, 400, { message: '密码至少 8 位' })
+  if (password.length < 8 || password.length > 128) {
+    return json(res, 400, { message: '密码长度需为 8–128 位' })
   }
   if (!kvEnabled()) {
     return json(res, 503, {
@@ -196,7 +196,11 @@ module.exports = async function handler(req, res) {
     digest: p.digest,
     createdAt: new Date().toISOString(),
   }
-  await kvSaveUser(user)
+  try {
+    if (!await createUser(user)) return json(res, 409, { message: '该账号已存在' })
+  } catch (e) {
+    return json(res, 503, { message: '注册服务暂时不可用，请稍后重试' })
+  }
 
   // 注册即登录
   setCookie(res, createSession(user, false), 0)

@@ -91,6 +91,13 @@ async function kvSaveUser(user) {
   await kvCmd(['SET', userKey(user.username), JSON.stringify(user)])
 }
 
+async function createUser(user) {
+  if (!kvEnabled()) throw new Error('用户存储未配置')
+  if (useNeon()) return repo.createUser(user)
+  const result = await kvCmd(['SET', userKey(user.username), JSON.stringify(user), 'NX'])
+  return result === 'OK'
+}
+
 async function kvUserCount() {
   if (!kvEnabled()) return 0
   try {
@@ -127,6 +134,7 @@ module.exports = {
   kvEnabled,
   kvGetUser,
   kvSaveUser,
+  createUser,
   kvUserCount,
   makePassword,
   verify,
