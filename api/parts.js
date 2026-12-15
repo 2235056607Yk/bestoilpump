@@ -11,6 +11,7 @@ const { getData } = require('./_lib/oedata')
 const crossLib = require('./_lib/cross')
 const faq = require('./_lib/faq')
 const FOOTER = require('./_lib/footer')
+const NAV = require('./_lib/siteheader')
 const news = require('./_lib/news')
 const { currentUser } = require('./_lib/session')
 const { readJson, json, isStaffRole, roleLabel } = require('./_lib/auth')
@@ -309,18 +310,12 @@ ${extraHead || ''}
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, url: canonical },
 ])}</script>
 <style>${CSS}
-${FOOTER.CSS}</style></head><body>
-<header><span class="site-name" data-i18n="brand.name">${esc(SITE)}</span>
-<a class="btn" href="/app.html" data-i18n="ft.oeSearch">OE 查询</a>
-<a class="btn" href="/parts" data-i18n="ab.navParts">全部配件</a>
-<a class="btn" href="/about" data-i18n="ft.about">关于缤元</a>
-<a class="btn" href="/service" data-i18n="ft.service">服务中心</a>
-<div class="spacer"></div>
-${user
+${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"></head><body>
+${NAV.header(en, (user
   ? `<span class="who">${esc(user.username)} · ${esc(roleLabel(user.role))}</span>
 ${isStaffRole(user.role) ? '<a class="btn" href="/admin">后台</a>' : ''}
 <button class="btn" type="button" onclick="fetch('/api/logout',{method:'POST',credentials:'same-origin'}).then(function(){location.href='/login';})">退出</button>`
-  : `<a class="btn" href="/login" data-i18n="ab.login">登录</a><a class="btn" href="/register" data-i18n="ab.register">注册</a>`}</header>`
+  : `<a class="btn" href="/login" data-i18n="ab.login">登录</a><a class="btn" href="/register" data-i18n="ab.register">注册</a>`))}`
 }
 
 // ---------- 企业新闻：列表 / 详情 / 配图 / 发布（B 级以上） ----------

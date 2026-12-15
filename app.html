@@ -387,8 +387,9 @@
     .zlf .zlf-qr img{width:104px;height:104px}
   }
 </style>
+<link rel="stylesheet" href="/layout.css">
 </head>
-<body data-title-key="page.title.app">
+<body class="home-layout" data-title-key="page.title.app">
   <header class="site">
     <div class="wrap">
       <div class="brand"><img class="brand-logo" src="/brand-wordmark-light.png" alt="BYWOP 玉环缤元机械有限公司" width="152" height="30"><span class="brand-name" data-i18n="brand.name">玉环缤元机械有限公司</span> <span class="brand-tag" data-i18n="brand.tag">机油泵 OE 数据站</span>
@@ -399,10 +400,12 @@
         </span>
       </div>
       <nav class="top-nav">
+        <a class="btn small" href="/parts/" data-ui="browse">浏览产品</a>
         <a class="btn small svc-link" href="/about" data-ui="aboutNav">关于缤元</a>
         <a class="btn small svc-link" id="serviceLink" href="/service" data-i18n="ft.service">服务中心</a>
         <a class="btn small svc-link" id="newsLink" href="/news" data-i18n="ft.news">企业新闻</a>
         <div class="lang-select" data-lang-select></div>
+        <a class="btn small primary" href="#contact" data-ui="contactTitle">联系我们</a>
         <div class="nav-actions">
           <span class="user-chip" id="userChip" hidden></span>
           <span class="role-pill" id="rolePill" hidden></span>
@@ -412,23 +415,18 @@
           <button class="btn small danger" id="logoutBtn" type="button" data-ui="logout" hidden>退出</button>
         </div>
       </nav>
+      <div class="mobile-language" data-lang-select></div>
+      <details class="home-menu"><summary data-ui="menu">菜单</summary><div class="home-pop"><a href="/parts/" data-ui="browse">浏览产品</a><a href="/about" data-ui="aboutNav">关于缤元</a><a href="/service" data-i18n="ft.service">服务中心</a><a href="/news" data-i18n="ft.news">企业新闻</a><a href="#contact" data-ui="contactTitle">联系我们</a><a href="/login" data-ui="login">登录</a><a href="/register" data-ui="register">注册</a></div></details>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <aside class="news-card" id="newsCard" hidden>
-        <a class="nc-link" id="newsCardLink" href="/news">
-          <img class="nc-thumb" id="newsCardImg" alt="" hidden>
-          <div class="nc-label" data-i18n="ft.news">企业新闻</div>
-          <div class="nc-title" id="newsCardTitle"></div>
-          <div class="nc-sum" id="newsCardSum"></div>
-          <div class="nc-foot" data-i18n="news.all">查看全部 →</div>
-        </a>
-      </aside>
+
+      <div class="hero-copy">
       <img class="hero-logo" src="/brand-wordmark-light.png" alt="玉环缤元机械有限公司 BYWOP 机油泵" width="364" height="72">
-      <h1 class="sr-only">玉环缤元机械有限公司·改装油泵制造商</h1>
-      <p class="hero-sub" data-i18n="app.subtitle">玉环缤元机械有限公司·改装油泵制造商</p>
+      <h1 data-ui="heroTitle">汽车机油泵制造商</h1>
+      <p class="hero-sub" data-ui="heroSubtitle">机油泵总成 · 泵体 · 齿轮组件</p>
 
       <form class="searchbar" id="searchForm" role="search">
         <input id="q" name="q" type="search" autocomplete="off"
@@ -437,15 +435,17 @@
         <button type="submit" data-i18n="app.searchBtn">SEARCH</button>
       </form>
 
-      <div class="hint" data-i18n="app.searchHint">Type keywords and press Enter to search internal data</div>
 
+
+      <div class="hint" data-ui="examples">查询示例</div>
       <div class="tags" id="tags">
-        <button class="tag" type="button" data-i18n="app.tag.model">Model</button>
-        <button class="tag" type="button" data-i18n="app.tag.sku">Product No.</button>
-        <button class="tag" type="button" data-i18n="app.tag.oe">OE</button>
-        <button class="tag" type="button" data-i18n="app.tag.spec">Specifications</button>
+        <button class="tag" type="button" data-query="BY-1030">BY-1030</button>
+        <button class="tag" type="button" data-query="646041">646041</button>
+        <a class="tag" href="/parts/" data-ui="browse">浏览产品</a>
       </div>
-    
+      </div>
+      <a class="hero-product" href="/oe/by-1030/"><img src="/images/oe/oe-b99f5c4cc83a-hd.webp" alt="BY-1030" width="320" height="240"><span>BY-1030 →</span></a>
+  
 </section>
 
 
@@ -455,6 +455,19 @@
       <div class="card">
         <h2><span data-i18n="app.resultTitle">Search Results</span> <span class="badge" id="resultCount">0 results</span></h2>
         <div class="empty" id="emptyState"></div>
+      </div>
+    </section>
+
+    <section class="home-sec" id="prodHome">
+      <div class="sec-head">
+        <span class="eyebrow">PRODUCT RANGE</span>
+        <h2 data-ui="featured">产品型号展示</h2>
+        <p data-ui="prodSub">机油泵总成 · 机油泵壳与泵盖 · 机油泵齿轮组件，覆盖日系 / 韩系 / 欧系 / 美系主流车型</p>
+      </div>
+      <div class="featured-grid">
+        <a class="featured-card" href="/oe/by-1030/"><img src="/images/oe/oe-b99f5c4cc83a-hd.webp" alt="BY-1030" loading="lazy"><div class="fc-body"><strong>BY-1030</strong><small>646041</small><span class="fc-link" data-ui="view">查看</span></div></a>
+        <a class="featured-card" href="/oe/by-1158/"><img src="/images/oe/oe-cb89fa4301fc-hd.webp" alt="BY-1158" loading="lazy"><div class="fc-body"><strong>BY-1158</strong><small>OE 027115105B</small><span class="fc-link" data-ui="view">查看</span></div></a>
+        <a class="featured-card" href="/oe/by-1078/"><img src="/images/oe/oe-004a5787b655-hd.webp" alt="BY-1078" loading="lazy"><div class="fc-body"><strong>BY-1078</strong><small>OE 06A115105B</small><span class="fc-link" data-ui="view">查看</span></div></a>
       </div>
     </section>
 
@@ -481,75 +494,12 @@
       </div>
     </section>
 
-    <section class="home-sec" id="aboutHome">
-      <div class="sec-head">
-        <span class="eyebrow">ABOUT BYWOP</span>
-        <h2 data-ui="aboutTitle">关于缤元</h2>
-        <p data-ui="aboutSub">成立于 2013 年 · 专注汽车机油泵的研发、制造与销售</p>
-      </div>
-      <div class="about-strip">
-        <div class="as-img">
-          <picture>
-            <source type="image/webp" srcset="/images/factory/plant-500.webp 500w, /images/factory/plant-800.webp 800w, /images/factory/plant-1200.webp 1200w" sizes="(max-width:900px) 100vw, 540px">
-            <img src="/images/factory/plant-800.jpg" alt="缤元机油泵车间钳工与钻床工位" loading="lazy" width="800" height="709">
-          </picture>
-        </div>
-        <div class="as-body">
-          <p data-ui="aboutText1">玉环缤元机械有限公司坐落于浙江省玉环市，是一家专注机油泵生产的企业。公司集科研、设计、开发、生产、销售、服务于一体，拥有完整的产业链布局，凭借先进的科学技术、先进的生产与检测设备、科学的管理方法以及完善的售后服务，打造出一系列高品质机油泵产品。</p>
-          <p data-ui="aboutText2">厂区占地 1800 平方米，员工 78 人以上，已通过 IATF 16949:2016 汽车行业质量管理体系认证。2024 年产品型号达 230 个，年销售额 5900 万元人民币，产品出口拉美、欧洲、俄罗斯及中亚、亚太、北美与非洲市场。</p>
-          <div class="as-actions">
-            <a class="btn primary" href="/about" data-ui="aboutBtn">走进缤元 →</a>
-            <a class="btn accent" href="https://wa.me/8613656694057" target="_blank" rel="noopener" data-i18n="aboutWa">WhatsApp 询价</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-sec" id="whyHome">
-      <div class="sec-head">
-        <span class="eyebrow">WHY CHOOSE US</span>
-        <h2 data-ui="whyTitle">为什么选择缤元</h2>
-        <p data-ui="whySub">四项价值观，落在每一个订单里</p>
-      </div>
-      <div class="values-grid">
-        <div class="value-card"><div class="vn">01</div><h3 data-ui="why1T">诚信为本</h3><p data-ui="why1D">坚持诚信，以诚待客、待员工、待伙伴，构建信任。</p></div>
-        <div class="value-card"><div class="vn">02</div><h3 data-ui="why2T">创新驱动</h3><p data-ui="why2D">技术、管理、服务全面创新，引领发展，保持领先。</p></div>
-        <div class="value-card"><div class="vn">03</div><h3 data-ui="why3T">追求卓越</h3><p data-ui="why3D">精益求精，超越自我，力求产品、服务、效益最佳。</p></div>
-        <div class="value-card"><div class="vn">04</div><h3 data-ui="why4T">合作共赢</h3><p data-ui="why4D">携手客户、伙伴、员工，共创互利，共享发展，共筑未来。</p></div>
-      </div>
-    </section>
-
     <section class="home-sec">
       <div class="stats-bar">
         <div class="stat-card"><b>2013</b><span data-ui="st1">成立年份</span></div>
         <div class="stat-card"><b id="statOeCount">—</b><span data-ui="st2">在库 OE 编码</span></div>
         <div class="stat-card"><b id="statBrandCount">—</b><span data-ui="st3">覆盖汽车品牌</span></div>
         <div class="stat-card"><b>1800㎡</b><span data-ui="st4">厂区占地面积</span></div>
-      </div>
-    </section>
-
-    <section class="home-sec" id="prodHome">
-      <div class="sec-head">
-        <span class="eyebrow">PRODUCT RANGE</span>
-        <h2 data-ui="prodTitle">产品系列</h2>
-        <p data-ui="prodSub">机油泵总成 · 机油泵壳与泵盖 · 机油泵齿轮组件，覆盖日系 / 韩系 / 欧系 / 美系主流车型</p>
-      </div>
-      <div class="prod-grid">
-        <div class="prod-card">
-          <div class="pi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ff7183" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4m12 0h4"/><circle cx="12" cy="12" r="3.2"/><path d="M6 8.6v6.8M18 8.6v6.8"/></svg></div>
-          <h3 data-ui="prod1T">机油泵总成</h3>
-          <p data-ui="prod1D">轿车、越野车、商务车用机油泵总成，按 OE 码直接匹配车型。</p>
-        </div>
-        <div class="prod-card">
-          <div class="pi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ff7183" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2.6"/><path d="M12 4.8v2.2M12 17v2.2M4.8 12h2.2M17 12h2.2M7 7l1.6 1.6M15.4 15.4L17 17M17 7l-1.6 1.6M8.6 15.4L7 17"/></svg></div>
-          <h3 data-ui="prod2T">机油泵壳与泵盖</h3>
-          <p data-ui="prod2D">铝合金泵体与泵盖，铸件入车间前 100% 外观全检，配合面精加工。</p>
-        </div>
-        <div class="prod-card">
-          <div class="pi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ff7183" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.5 4.3v8.6L12 20l-7.5-4.3V7.1z"/><circle cx="12" cy="11.4" r="2.8"/></svg></div>
-          <h3 data-ui="prod3T">机油泵齿轮组件</h3>
-          <p data-ui="prod3D">齿轮与转子组件，控制配合间隙，保证油压、流量与容积效率。</p>
-        </div>
       </div>
     </section>
 
@@ -608,8 +558,57 @@
       </div>
     </section>
 
+    <section class="home-sec" id="aboutHome">
+      <div class="sec-head">
+        <span class="eyebrow">ABOUT BYWOP</span>
+        <h2 data-ui="aboutTitle">关于缤元</h2>
+        <p data-ui="aboutSub">成立于 2013 年 · 专注汽车机油泵的研发、制造与销售</p>
+      </div>
+      <div class="about-strip">
+        <div class="as-img">
+          <picture>
+            <source type="image/webp" srcset="/images/factory/plant-500.webp 500w, /images/factory/plant-800.webp 800w, /images/factory/plant-1200.webp 1200w" sizes="(max-width:900px) 100vw, 540px">
+            <img src="/images/factory/plant-800.jpg" alt="缤元机油泵车间钳工与钻床工位" loading="lazy" width="800" height="709">
+          </picture>
+        </div>
+        <div class="as-body">
+          <p data-ui="aboutText1">玉环缤元机械有限公司坐落于浙江省玉环市，是一家专注机油泵生产的企业。公司集科研、设计、开发、生产、销售、服务于一体，拥有完整的产业链布局，凭借先进的科学技术、先进的生产与检测设备、科学的管理方法以及完善的售后服务，打造出一系列高品质机油泵产品。</p>
+          <p data-ui="aboutText2">厂区占地 1800 平方米，员工 78 人以上，已通过 IATF 16949:2016 汽车行业质量管理体系认证。2024 年产品型号达 230 个，年销售额 5900 万元人民币，产品出口拉美、欧洲、俄罗斯及中亚、亚太、北美与非洲市场。</p>
+          <div class="as-actions">
+            <a class="btn primary" href="/about" data-ui="aboutBtn">走进缤元 →</a>
+            <a class="btn accent" href="https://wa.me/8613656694057" target="_blank" rel="noopener" data-i18n="aboutWa">WhatsApp 询价</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-sec" id="whyHome">
+      <div class="sec-head">
+        <span class="eyebrow">WHY CHOOSE US</span>
+        <h2 data-ui="whyTitle">为什么选择缤元</h2>
+        <p data-ui="whySub">四项价值观，落在每一个订单里</p>
+      </div>
+      <div class="values-grid">
+        <div class="value-card"><div class="vn">01</div><h3 data-ui="why1T">诚信为本</h3><p data-ui="why1D">坚持诚信，以诚待客、待员工、待伙伴，构建信任。</p></div>
+        <div class="value-card"><div class="vn">02</div><h3 data-ui="why2T">创新驱动</h3><p data-ui="why2D">技术、管理、服务全面创新，引领发展，保持领先。</p></div>
+        <div class="value-card"><div class="vn">03</div><h3 data-ui="why3T">追求卓越</h3><p data-ui="why3D">精益求精，超越自我，力求产品、服务、效益最佳。</p></div>
+        <div class="value-card"><div class="vn">04</div><h3 data-ui="why4T">合作共赢</h3><p data-ui="why4D">携手客户、伙伴、员工，共创互利，共享发展，共筑未来。</p></div>
+      </div>
+    </section>
+
+    <section class="home-sec home-news">
+      <aside class="news-card" id="newsCard" hidden>
+        <a class="nc-link" id="newsCardLink" href="/news">
+          <img class="nc-thumb" id="newsCardImg" alt="" hidden>
+          <div class="nc-label" data-i18n="ft.news">企业新闻</div>
+          <div class="nc-title" id="newsCardTitle"></div>
+          <div class="nc-sum" id="newsCardSum"></div>
+          <div class="nc-foot" data-i18n="news.all">查看全部 →</div>
+        </a>
+      </aside>
+    </section>
     <section class="home-sec">
-      <div class="cta-band">
+      <div class="cta-band" id="contact">
         <h2 data-ui="ctaTitle">有型号要核对？直接联系我们</h2>
         <p data-ui="ctaSub">把 OE 码或车型发给我们，我们会尽快回复适配与报价信息。</p>
         <a class="btn-cta wa" href="https://wa.me/8613656694057" target="_blank" rel="noopener" data-i18n="ctaWa">WhatsApp 询价</a>
@@ -675,6 +674,14 @@
                 '<td class="action-col"><a class="oe-view-btn" href="' + detailUrl + '">' + escHtml(U.t('view')) + '</a></td></tr>';
             }).join('');
             $('brandItems').innerHTML = '<table class="brand-table"><thead><tr><th style="width:150px">' + U.t('colModel') + '</th><th style="width:240px">' + U.t('colOe') + '</th><th>' + U.t('colFit') + '</th><th class="action-col">' + U.t('colAction') + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
+            var cards = (d.items || []).map(function(it) {
+              var url = '/oe/' + encodeURIComponent(it.slug) + '/';
+              var image = it.img || '/images/oe/placeholder.svg';
+              return '<a href="' + url + '"><img loading="lazy" src="' + escHtml(image) + '" alt=""><strong>' +
+                escHtml(it.model || it.oe) + '</strong><span>OE: ' + escHtml((it.oes || [it.oe]).filter(Boolean).slice(0, 3).join(' / ')) +
+                '</span><span>' + escHtml((it.models || []).slice(0, 2).join(' / ')) + '</span><span class="cm-view">' + escHtml(U.t('view')) + ' →</span></a>';
+            }).join('');
+            $('brandItems').insertAdjacentHTML('beforeend', '<div class="catalog-mobile">' + cards + '</div>');
           })
           .catch(function () { $('brandTitle').textContent = brand + ' · ' + (window.ZJL_UI ? ZJL_UI.t('loadFail') : 'Error'); });
       }
@@ -872,8 +879,8 @@
 
       Array.prototype.forEach.call(document.querySelectorAll('.tag'), function (btn) {
         btn.addEventListener('click', function () {
-          $('q').value = btn.textContent.trim();
-          $('q').focus();
+          $('q').value = btn.getAttribute('data-query') || btn.textContent.trim();
+          $('searchForm').dispatchEvent(new Event('submit', {bubbles:true, cancelable:true}));
         });
       });
 

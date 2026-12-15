@@ -5,6 +5,7 @@
 const { getData } = require('./_lib/oedata');
 const crossLib = require('./_lib/cross');
 const FOOTER = require('./_lib/footer');
+const NAV = require('./_lib/siteheader');
 const { translatePart, translatePos, translateModel, norm: normLang } = require('./_lib/i18n');
 let data = [];
 let index = new Map();
@@ -337,24 +338,18 @@ ${pos ? `<tr><th>安装位置</th><td>${esc(pos)}</td></tr>` : ''}
       ],
     })}</script>
 <style>${CSS}
-${FOOTER.CSS}</style></head><body>
-<header>
-  <a href="/">${esc(en ? SITE_EN : SITE)}</a>
-  <a href="/${en ? 'en/' : ''}oe/">${esc(en ? 'Models & OE numbers' : '型号与 OE 码总览')}</a>
-  <a href="/${en ? 'en/' : ''}about">${esc(en ? 'About us' : '关于缤元')}</a>
-  <a href="/${en ? '' : 'en/'}oe/${esc(d.s)}/">${esc(en ? '中文' : 'English')}</a>
-  <span class="navauth" id="navAuth"><a href="/login">${esc(en ? 'Log in' : '登录')}</a><a href="/register">${esc(en ? 'Sign up' : '注册')}</a></span>
-</header>
+${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"></head><body class="detail-layout">
+${NAV.header(en, '<span class="navauth" id="navAuth"><a href="/login">' + (en ? 'Log in' : '登录') + '</a><a href="/register">' + (en ? 'Sign up' : '注册') + '</a></span>', '/' + (en ? '' : 'en/') + 'oe/' + esc(d.s) + '/')}
 <div class="crumb"><a href="/${en ? 'en/' : ''}oe/">${esc(en ? 'Models & OE numbers' : '型号与 OE 码总览')}</a> › ${esc(model)}</div>
 <h1>${esc(h1)}</h1>
-<div class="oe-tools">
+<div class="detail-wrap"><div class="card oe-card">
+${img ? `<div class="oe-media"><img class="oe-img" src="${esc(img)}" alt="${esc(model)} ${esc(name)}" loading="lazy"></div>` : ''}
+<div class="oe-info"><div class="oe-tools">
   <button type="button" class="tool-btn" data-copy="${esc(model)}">${esc(en ? 'Copy model' : '复制型号')}</button>
   <button type="button" class="tool-btn" data-copy="${esc(oe)}">${esc(en ? 'Copy OE number' : '复制 OE 码')}</button>
   <a class="tool-btn wa" href="${esc(waHref)}" target="_blank" rel="noopener">${esc(en ? 'Ask price on WhatsApp' : 'WhatsApp 询价')}</a>
 </div>
-<div class="card oe-card">
-${img ? `<div class="oe-media"><img class="oe-img" src="${esc(img)}" alt="${esc(model)} ${esc(name)}" loading="lazy"></div>` : ''}
-<table>${rows}</table><div class="note">${note}</div></div>
+<table>${rows}</table><div class="note">${note}</div></div></div></div>
 ${crossCodes.length ? `<h2>${esc(en ? 'Cross-reference OE numbers' : '交叉码 / 可替换 OE')}</h2><div class="card">${crossBox}</div>` : ''}
 ${siteFooter(en)}
 <div class="copy-toast" id="cpToast">${esc(en ? 'OE number copied' : '已复制 OE 码')}</div>
@@ -468,12 +463,8 @@ ${FOOTER.CSS}</style><script type="application/ld+json">${JSON.stringify({
     url: BASE + (en ? '/en/oe/' : '/oe/') + d.s + '/',
     name: (d.model || d.oe) + ' ' + (d.n || ''),
   })),
-})}</script></head><body>
-<header><a href="/">${esc(en ? SITE_EN : SITE)}</a>
-<a href="/${en ? 'en/' : ''}oe/">${esc(en ? 'Models & OE numbers' : '型号与 OE 码总览')}</a>
-<a href="/${en ? 'en/' : ''}about">${esc(en ? 'About us' : '关于缤元')}</a>
-<a href="/${en ? '' : 'en/'}oe/">${esc(en ? '中文' : 'English')}</a>
-<span class="navauth" id="navAuth"><a href="/login">${esc(en ? 'Log in' : '登录')}</a><a href="/register">${esc(en ? 'Sign up' : '注册')}</a></span></header>
+})}</script><link rel="stylesheet" href="/layout.css"></head><body>
+${NAV.header(en, '<span class="navauth" id="navAuth"><a href="/login">' + (en ? 'Log in' : '登录') + '</a><a href="/register">' + (en ? 'Sign up' : '注册') + '</a></span>', en ? '/oe/' : '/en/oe/')}
 <h1>${esc(h1)}</h1>
 <p style="color:#8b8b94;font-size:13px">${en ? total + ' models · ' + totalOe + ' OE numbers' : '共 ' + total + ' 个型号 · ' + totalOe + ' 个 OE 编码'}</p>
 <div class="tbl"><table class="list"><thead>${th}</thead><tbody>${rows}</tbody></table></div>
