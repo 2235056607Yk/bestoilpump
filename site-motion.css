@@ -1,0 +1,25 @@
+/* Motion is enabled by site-motion.js when the browser supports it. */
+.motion-enter {
+  opacity: 0;
+  transform: translate(var(--motion-x, 0px), var(--motion-y, 16px));
+}
+.motion-enter.motion-show {
+  animation: site-motion-in .52s cubic-bezier(.2,.7,.2,1) var(--motion-delay, 0ms) both;
+}
+.motion-enter:focus-within { opacity: 1; transform: none; animation: none; }
+@keyframes site-motion-in {
+  from { opacity: 0; transform: translate(var(--motion-x, 0px), var(--motion-y, 16px)); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+.featured-card, .cta-band .btn-cta {
+  transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
+}
+.featured-card img { transition: transform .3s ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .featured-card:hover, .cta-band .btn-cta:hover { transform: translateY(-4px); }
+  .featured-card:hover img { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-enter, .motion-enter.motion-show { opacity: 1; transform: none; animation: none; }
+  .featured-card, .featured-card img, .cta-band .btn-cta { transition: none; }
+}

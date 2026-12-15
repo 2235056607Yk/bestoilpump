@@ -338,7 +338,7 @@ ${pos ? `<tr><th>安装位置</th><td>${esc(pos)}</td></tr>` : ''}
       ],
     })}</script>
 <style>${CSS}
-${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"></head><body class="detail-layout">
+${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/site-motion.css"><script defer src="/site-motion.js"></script></head><body class="detail-layout">
 ${NAV.header(en, '<span class="navauth" id="navAuth"><a href="/login">' + (en ? 'Log in' : '登录') + '</a><a href="/register">' + (en ? 'Sign up' : '注册') + '</a></span>', '/' + (en ? '' : 'en/') + 'oe/' + esc(d.s) + '/')}
 <div class="crumb"><a href="/${en ? 'en/' : ''}oe/">${esc(en ? 'Models & OE numbers' : '型号与 OE 码总览')}</a> › ${esc(model)}</div>
 <h1>${esc(h1)}</h1>
@@ -463,7 +463,7 @@ ${FOOTER.CSS}</style><script type="application/ld+json">${JSON.stringify({
     url: BASE + (en ? '/en/oe/' : '/oe/') + d.s + '/',
     name: (d.model || d.oe) + ' ' + (d.n || ''),
   })),
-})}</script><link rel="stylesheet" href="/layout.css"></head><body>
+})}</script><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/site-motion.css"><script defer src="/site-motion.js"></script></head><body>
 ${NAV.header(en, '<span class="navauth" id="navAuth"><a href="/login">' + (en ? 'Log in' : '登录') + '</a><a href="/register">' + (en ? 'Sign up' : '注册') + '</a></span>', en ? '/oe/' : '/en/oe/')}
 <h1>${esc(h1)}</h1>
 <p style="color:#8b8b94;font-size:13px">${en ? total + ' models · ' + totalOe + ' OE numbers' : '共 ' + total + ' 个型号 · ' + totalOe + ' 个 OE 编码'}</p>

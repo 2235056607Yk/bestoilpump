@@ -310,7 +310,7 @@ ${extraHead || ''}
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, url: canonical },
 ])}</script>
 <style>${CSS}
-${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/factory-gallery.css"><script defer src="/factory-gallery.js"></script></head><body>
+${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/site-motion.css"><script defer src="/site-motion.js"></script><link rel="stylesheet" href="/factory-gallery.css"><script defer src="/factory-gallery.js"></script></head><body>
 ${NAV.header(en, (user
   ? `<span class="who">${esc(user.username)} · ${esc(roleLabel(user.role))}</span>
 ${isStaffRole(user.role) ? '<a class="btn" href="/admin">后台</a>' : ''}
