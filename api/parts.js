@@ -660,23 +660,11 @@ ${FOOTER.footer()}
 
 // ---------- 关于缤元（公司介绍 / 车间实景 / 联系方式） ----------
 const ABOUT_GALLERY = [
-  { n: 'line', s: [500, 800, 1200], w: 800, h: 721, cap: '数控加工中心' },
-  { n: 'cell', s: [500, 800, 1200], w: 800, h: 709, cap: '加工单元' },
-  { n: 'plant', s: [500, 800, 1200], w: 800, h: 709, cap: '机加工工位' },
-  { n: 'cmm', s: [420, 600, 900], w: 600, h: 539, cap: '三坐标测量' },
-  { n: 'rack', s: [420, 600, 900], w: 600, h: 286, cap: '样品展厅' },
-  { n: 'inventory', s: [500, 800, 1200, 1600], w: 800, h: 709, cap: '洁净装配工位' },
+  { n: 'cleaning', key: 'sceneClean', cap: '清洗设备' },
+  { n: 'material', key: 'sceneMaterial', cap: '材料检测设备' },
+  { n: 'bench', key: 'sceneBench', cap: '检测台' },
+  { n: 'cmm', key: 'sceneCmm', cap: '三坐标测量设备' },
 ]
-
-function aboutGalleryHtml() {
-  return ABOUT_GALLERY.map((g) => `<figure>
-  <picture>
-    <source type="image/webp" srcset="${g.s.map((w) => `/images/factory/${g.n}-${w}.webp ${w}w`).join(', ')}" sizes="(max-width:560px) 100vw, (max-width:900px) 50vw, 340px">
-    <img src="/images/factory/${g.n}-${g.s[Math.min(1, g.s.length - 1)]}.jpg" alt="缤元${g.cap}" loading="lazy" width="${g.w}" height="${g.h}">
-  </picture>
-  <figcaption>${g.cap}</figcaption>
-</figure>`).join('')
-}
 
 async function aboutPage(req, res) {
   const user = await currentUser(req).catch(() => null)
@@ -691,7 +679,7 @@ async function aboutPage(req, res) {
   const canonical = `${BASE}/about`
   const CREDIT_CODE = '91331021062007128R'
   const title = '关于缤元 - 玉环缤元机械有限公司'
-  const desc = '玉环缤元机械有限公司位于浙江省玉环市坎门街道科技工业园区，成立于 2013 年 1 月 23 日，专注汽车机油泵的研发、制造与销售。厂区 1800 平方米，员工 78 人以上，已通过 IATF 16949:2016 汽车行业质量管理体系认证，2024 年产品型号 230 个。'
+  const desc = '玉环缤元机械有限公司位于浙江省玉环市坎门街道科技工业园区，成立于 2013 年 1 月 23 日，专注汽车机油泵的研发、制造与销售。厂房面积 6500 平方米，员工 78 人以上，已通过 IATF 16949:2016 汽车行业质量管理体系认证，2024 年产品型号 230 个。'
 
   const ld = JSON.stringify([
     {
@@ -703,7 +691,7 @@ async function aboutPage(req, res) {
       alternateName: ['玉环缤元机械有限公司', 'BYWOP', 'Yuhuan Binyuan Machinery Co., Ltd.'],
       url: BASE + '/',
       logo: BASE + '/logo-512.png',
-      image: BASE + '/images/factory/panorama-1200.jpg',
+      image: BASE + '/images/factory-v2/panorama-1200.jpg',
       foundingDate: '2013-01-23',
       founder: { '@type': 'Person', name: '梁远斌', jobTitle: '法定代表人' },
       identifier: { '@type': 'PropertyValue', propertyID: '统一社会信用代码', value: CREDIT_CODE },
@@ -747,18 +735,13 @@ async function aboutPage(req, res) {
     { '@context': 'https://schema.org', '@type': 'AboutPage', name: title, url: canonical, inLanguage: 'zh-CN' },
   ])
 
-  const gal = ABOUT_GALLERY.map((g) => {
-    const keyMap = { line: 'fLine', cell: 'fCell', plant: 'fPlant', cmm: 'fCmm',
-      rack: 'fRack', inventory: 'fInv' }
-    const key = keyMap[g.n] || 'fPlant'
-    return `<figure>
+  const gal = ABOUT_GALLERY.map((g) =>  `<figure>
   <picture>
-    <source type="image/webp" srcset="${g.s.map((w) => `/images/factory/${g.n}-${w}.webp ${w}w`).join(', ')}" sizes="(max-width:560px) 100vw, (max-width:900px) 50vw, 340px">
-    <img src="/images/factory/${g.n}-${g.s[Math.min(1, g.s.length - 1)]}.jpg" alt="${esc(g.cap)}" loading="lazy" width="${g.w}" height="${g.h}">
+    <source srcset="/images/factory-v2/${g.n}-640.jpg 640w, /images/factory-v2/${g.n}-1200.jpg 1200w" sizes="(max-width:560px) 100vw, (max-width:900px) 50vw, 340px">
+    <img src="/images/factory-v2/${g.n}-640.jpg" alt="${esc(g.cap)}" loading="lazy">
   </picture>
-  <figcaption data-i18n="${key}">${esc(g.cap)}</figcaption>
-</figure>`
-  }).join('')
+  <figcaption data-i18n="${g.key}">${esc(g.cap)}</figcaption>
+</figure> `).join('')
 
   const page = head(title, desc, canonical, '', user, ld) + `<div class="wrap">
 <div class="crumb"><a href="/" data-i18n="ab.home">首页</a> › <span data-i18n="ft.about">关于缤元</span></div>
@@ -767,17 +750,17 @@ async function aboutPage(req, res) {
 
 <figure class="ab-hero">
   <picture>
-    <source type="image/webp" srcset="/images/factory/panorama-700.webp 700w, /images/factory/panorama-1200.webp 1200w, /images/factory/panorama-2000.webp 2000w" sizes="(max-width:900px) 100vw, 1060px">
-    <img src="/images/factory/panorama-1200.jpg" alt="缤元机油泵生产与检验车间实景" width="2000" height="1231">
+    <source type="image/jpeg" srcset="/images/factory-v2/panorama-640.jpg 640w, /images/factory-v2/panorama-1200.jpg 1200w" sizes="(max-width:900px) 100vw, 1060px">
+    <img src="/images/factory-v2/panorama-1200.jpg" alt="缤元机油泵生产与检验车间实景" width="2000" height="1231">
   </picture>
-  <figcaption data-i18n="factoryTitle">实地场景 · 生产车间与质量检测</figcaption>
+  <figcaption data-i18n="factoryTitle">生产基地与设备展示</figcaption>
 </figure>
 
 <div class="ab-stats">
   <div class="st"><b>2013</b><span data-i18n="st1">成立年份</span></div>
   <div class="st"><b>${nCodes}</b><span data-i18n="st2">在库 OE 编码</span></div>
-  <div class="st"><b>${nBrands}</b><span data-i18n="st3">覆盖汽车品牌</span></div>
-  <div class="st"><b>1800㎡</b><span data-i18n="st4">厂区占地面积</span></div>
+  <div class="st"><b>372</b><span data-i18n="st3">覆盖车型</span></div>
+  <div class="st"><b>6500㎡</b><span data-i18n="st4">厂房面积</span></div>
 </div>
 
 <h2 class="sec" id="profile" data-i18n="ab.profile">公司简介</h2>
@@ -791,7 +774,7 @@ async function aboutPage(req, res) {
 </div>
 
 <h2 class="sec" id="ability" data-i18n="ab.ability">我们的优势</h2>
-<p class="ab-text" data-i18n="aboutText2">厂区占地 1800 平方米，员工 78 人以上，其中硕士 2 人、本科 10 人，10 年以上工程经验 13 人。公司已通过 IATF 16949:2016 汽车行业质量管理体系认证，从铸件入厂外观全检、零件尺寸检测、半成品与总成 100% 检验，到实验室油压、流量与容积效率测试，形成完整的质量控制链条。</p>
+<p class="ab-text" data-i18n="aboutText2">厂房面积 6500 平方米，员工 78 人以上，其中硕士 2 人、本科 10 人，10 年以上工程经验 13 人。公司已通过 IATF 16949:2016 汽车行业质量管理体系认证，从铸件入厂外观全检、零件尺寸检测、半成品与总成 100% 检验，到实验室油压、流量与容积效率测试，形成完整的质量控制链条。</p>
 <p class="ab-text" data-i18n="ab.ability2">在数据一侧，我们把 {n} 个 OE 编码与 {b} 个汽车品牌的适配关系整理成可检索的在线数据库，支持按 OE 码、车型、配件名称模糊查询，并提供 16 种语言界面，方便海外客户自助核对型号。</p>
 
 <h2 class="sec" id="business" data-i18n="ab.business">工商登记信息</h2>
@@ -820,7 +803,7 @@ async function aboutPage(req, res) {
 <p class="ab-text" data-i18n="ab.planText">公司将积极拓展海外市场，逐步引入更多产品型号并使用 OE 码核对准确。产品型号会更齐全，库存数量更合理规范，随时满足客户需求，让客户满意！</p>
 
 <h2 class="sec" id="workshop" data-i18n="ab.workshop">车间实景</h2>
-<p class="lead" data-i18n="factorySub">生产线、加工与检测环节，全部为实地拍摄。</p>
+<p class="lead" data-i18n="factorySub">清洗、材料检测与精密测量设备展示。</p>
 <div class="gal">${gal}</div>
 
 </div>

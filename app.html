@@ -27,7 +27,7 @@
         "alternateName": ["玉环缤元机械有限公司", "BYWOP", "Yuhuan Binyuan Machinery Co., Ltd."],
         "url": "https://www.bestoilpump.com/",
         "logo": "https://www.bestoilpump.com/logo-512.png",
-        "image": "https://www.bestoilpump.com/images/factory/panorama-1200.jpg",
+        "image": "https://www.bestoilpump.com/images/factory-v2/panorama-1200.jpg",
         "foundingDate": "2013-01-23",
         "founder": { "@type": "Person", "name": "梁远斌", "jobTitle": "法定代表人" },
         "identifier": { "@type": "PropertyValue", "propertyID": "统一社会信用代码", "value": "91331021062007128R" },
@@ -84,7 +84,7 @@
   /* 抬头背景：生产基地实拍 + 深色蒙版，保证文字可读 */
   header.site{
     background:linear-gradient(180deg,rgba(9,14,26,.80),rgba(13,18,32,.94)),
-      url('/images/factory/panorama-2000.jpg') center 42% / cover no-repeat !important;
+      url('/images/factory-v2/panorama-1200.jpg') center 42% / cover no-repeat !important;
     border-bottom:1px solid #2a2a30 !important;
     box-shadow:none !important;
   }
@@ -439,8 +439,8 @@
 
       <div class="hint" data-ui="examples">查询示例</div>
       <div class="tags" id="tags">
-        <button class="tag" type="button" data-query="BY-1030">BY-1030</button>
         <button class="tag" type="button" data-query="646041">646041</button>
+        <button class="tag" type="button" data-query="CHEVROLET ASTRA - 1.4">CHEVROLET ASTRA - 1.4</button>
         <a class="tag" href="/parts/" data-ui="browse">浏览产品</a>
       </div>
       </div>
@@ -498,62 +498,43 @@
       <div class="stats-bar">
         <div class="stat-card"><b>2013</b><span data-ui="st1">成立年份</span></div>
         <div class="stat-card"><b id="statOeCount">—</b><span data-ui="st2">在库 OE 编码</span></div>
-        <div class="stat-card"><b id="statBrandCount">—</b><span data-ui="st3">覆盖汽车品牌</span></div>
-        <div class="stat-card"><b>1800㎡</b><span data-ui="st4">厂区占地面积</span></div>
+        <div class="stat-card"><b>372</b><span data-ui="st3">覆盖车型</span></div>
+        <div class="stat-card"><b>6500㎡</b><span data-ui="st4">厂房面积</span></div>
       </div>
     </section>
 
     <section class="section factory" id="factorySection">
       <div class="fx-banner">
         <picture>
-          <source type="image/webp" srcset="/images/factory/panorama-700.webp 700w, /images/factory/panorama-1200.webp 1200w, /images/factory/panorama-2000.webp 2000w" sizes="100vw">
-          <img src="/images/factory/panorama-1200.jpg" alt="缤元机油泵生产与检验车间实景" loading="lazy" width="2000" height="1231">
+          <source type="image/jpeg" srcset="/images/factory-v2/panorama-640.jpg 640w, /images/factory-v2/panorama-1200.jpg 1200w" sizes="100vw">
+          <img src="/images/factory-v2/panorama-1200.jpg" alt="缤元机油泵生产与检验车间实景" loading="lazy" width="2000" height="1231">
         </picture>
         <div class="fx-overlay">
-          <h2 data-ui="factoryTitle">实地场景 · 生产基地与质量检测</h2>
-          <p data-ui="factorySub">生产线、加工与检测环节，全部为实地拍摄。</p>
+          <h2 data-ui="factoryTitle">生产基地与设备展示</h2>
+          <p data-ui="factorySub">清洗、材料检测与精密测量设备展示。</p>
         </div>
       </div>
 
       <div class="fx-grid">
-        <figure class="fx-card" data-full="/images/factory/line-1200.jpg">
-          <picture>
-            <source type="image/webp" srcset="/images/factory/line-500.webp 500w, /images/factory/line-800.webp 800w, /images/factory/line-1200.webp 1200w" sizes="(max-width:640px) 100vw, 25vw">
-            <img src="/images/factory/line-800.jpg" alt="缤元机油泵加工中心，立式加工中心与操作工" loading="lazy" width="800" height="721">
-          </picture>
-          <figcaption data-ui="fLine">数控加工中心</figcaption>
+        <figure class="fx-card" data-full="/images/factory-v2/cleaning-1200.jpg">
+          <picture><source srcset="/images/factory-v2/cleaning-640.jpg 640w, /images/factory-v2/cleaning-1200.jpg 1200w" sizes="(max-width:760px) 50vw, 25vw">
+          <img src="/images/factory-v2/cleaning-640.jpg" alt="清洗设备" loading="lazy"></picture>
+          <figcaption data-ui="sceneClean">清洗设备</figcaption>
         </figure>
-
-        <figure class="fx-card" data-full="/images/factory/cell-1200.jpg">
-          <picture>
-            <source type="image/webp" srcset="/images/factory/cell-500.webp 500w, /images/factory/cell-800.webp 800w, /images/factory/cell-1200.webp 1200w" sizes="(max-width:640px) 100vw, 25vw">
-            <img src="/images/factory/cell-800.jpg" alt="数控加工工位，操作工在加工中心上作业" loading="lazy" width="800" height="709">
-          </picture>
-          <figcaption data-ui="fCell">加工单元</figcaption>
+        <figure class="fx-card" data-full="/images/factory-v2/material-1200.jpg">
+          <picture><source srcset="/images/factory-v2/material-640.jpg 640w, /images/factory-v2/material-1200.jpg 1200w" sizes="(max-width:760px) 50vw, 25vw">
+          <img src="/images/factory-v2/material-640.jpg" alt="材料检测设备" loading="lazy"></picture>
+          <figcaption data-ui="sceneMaterial">材料检测设备</figcaption>
         </figure>
-
-        <figure class="fx-card" data-full="/images/factory/inventory-1200.jpg">
-          <picture>
-            <source type="image/webp" srcset="/images/factory/inventory-500.webp 500w, /images/factory/inventory-800.webp 800w, /images/factory/inventory-1200.webp 1200w" sizes="(max-width:640px) 100vw, 25vw">
-            <img src="/images/factory/inventory-800.jpg" alt="机油泵洁净装配工位，操作工在洁净间装配" loading="lazy" width="800" height="709">
-          </picture>
-          <figcaption data-ui="fInv">洁净装配工位</figcaption>
+        <figure class="fx-card" data-full="/images/factory-v2/bench-1200.jpg">
+          <picture><source srcset="/images/factory-v2/bench-640.jpg 640w, /images/factory-v2/bench-1200.jpg 1200w" sizes="(max-width:760px) 50vw, 25vw">
+          <img src="/images/factory-v2/bench-640.jpg" alt="检测台" loading="lazy"></picture>
+          <figcaption data-ui="sceneBench">检测台</figcaption>
         </figure>
-
-        <figure class="fx-card" data-full="/images/factory/cmm-900.jpg">
-          <picture>
-            <source type="image/webp" srcset="/images/factory/cmm-420.webp 420w, /images/factory/cmm-600.webp 600w, /images/factory/cmm-900.webp 900w" sizes="(max-width:640px) 100vw, 25vw">
-            <img src="/images/factory/cmm-600.jpg" alt="三坐标测量机，对机油泵零件做尺寸检测" loading="lazy" width="600" height="539">
-          </picture>
-          <figcaption data-ui="fCmm">三坐标测量</figcaption>
-        </figure>
-
-        <figure class="fx-card" data-full="/images/factory/rack-900.jpg">
-          <picture>
-            <source type="image/webp" srcset="/images/factory/rack-420.webp 420w, /images/factory/rack-600.webp 600w, /images/factory/rack-900.webp 900w" sizes="(max-width:640px) 100vw, 25vw">
-            <img src="/images/factory/rack-600.jpg" alt="缤元样品展厅，机油泵样品与荣誉奖牌陈列" loading="lazy" width="600" height="286">
-          </picture>
-          <figcaption data-ui="fRack">样品展厅</figcaption>
+        <figure class="fx-card" data-full="/images/factory-v2/cmm-1200.jpg">
+          <picture><source srcset="/images/factory-v2/cmm-640.jpg 640w, /images/factory-v2/cmm-1200.jpg 1200w" sizes="(max-width:760px) 50vw, 25vw">
+          <img src="/images/factory-v2/cmm-640.jpg" alt="三坐标测量设备" loading="lazy"></picture>
+          <figcaption data-ui="sceneCmm">三坐标测量设备</figcaption>
         </figure>
       </div>
     </section>
@@ -567,13 +548,13 @@
       <div class="about-strip">
         <div class="as-img">
           <picture>
-            <source type="image/webp" srcset="/images/factory/plant-500.webp 500w, /images/factory/plant-800.webp 800w, /images/factory/plant-1200.webp 1200w" sizes="(max-width:900px) 100vw, 540px">
-            <img src="/images/factory/plant-800.jpg" alt="缤元机油泵车间钳工与钻床工位" loading="lazy" width="800" height="709">
+            <source type="image/jpeg" srcset="/images/factory-v2/panorama-640.jpg 640w, /images/factory-v2/panorama-1200.jpg 1200w" sizes="(max-width:900px) 100vw, 540px">
+            <img src="/images/factory-v2/panorama-1200.jpg" alt="缤元车间全景" loading="lazy" width="800" height="709">
           </picture>
         </div>
         <div class="as-body">
           <p data-ui="aboutText1">玉环缤元机械有限公司坐落于浙江省玉环市，是一家专注机油泵生产的企业。公司集科研、设计、开发、生产、销售、服务于一体，拥有完整的产业链布局，凭借先进的科学技术、先进的生产与检测设备、科学的管理方法以及完善的售后服务，打造出一系列高品质机油泵产品。</p>
-          <p data-ui="aboutText2">厂区占地 1800 平方米，员工 78 人以上，已通过 IATF 16949:2016 汽车行业质量管理体系认证。2024 年产品型号达 230 个，年销售额 5900 万元人民币，产品出口拉美、欧洲、俄罗斯及中亚、亚太、北美与非洲市场。</p>
+          <p data-ui="aboutText2">厂房面积 6500 平方米，员工 78 人以上，已通过 IATF 16949:2016 汽车行业质量管理体系认证。2024 年产品型号达 230 个，年销售额 5900 万元人民币，产品出口拉美、欧洲、俄罗斯及中亚、亚太、北美与非洲市场。</p>
           <div class="as-actions">
             <a class="btn primary" href="/about" data-ui="aboutBtn">走进缤元 →</a>
             <a class="btn accent" href="https://wa.me/8613656694057" target="_blank" rel="noopener" data-i18n="aboutWa">WhatsApp 询价</a>
@@ -1045,17 +1026,13 @@
         var codes = (typeof d.codes === 'number' && d.codes) ? d.codes : (d.total || 0);
         var brands = (typeof d.brandCount === 'number' && d.brandCount) ? d.brandCount : (d.brands ? d.brands.length : 0);
         var oe = document.getElementById('statOeCount');
-        var br = document.getElementById('statBrandCount');
         if (oe && codes) oe.textContent = codes.toLocaleString('en-US');
-        if (br && brands) br.textContent = String(brands);
         window.ZJL_COUNTS = { n: codes.toLocaleString('en-US'), b: String(brands) };
         if (window.ZJL_I18N && ZJL_I18N.apply) { try { ZJL_I18N.apply() } catch (e) {} }
       })
       .catch(function () {
         var oe = document.getElementById('statOeCount');
-        var br = document.getElementById('statBrandCount');
         if (oe) oe.textContent = '15,114';
-        if (br) br.textContent = '53';
       });
   }
 
