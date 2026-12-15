@@ -296,6 +296,9 @@ label {
 .remember input { width: auto; margin: 0; accent-color: var(--brand); }
 
 .login-actions { margin-top: 18px; }
+.login-register { margin-top: 14px; text-align: center; }
+.login-register a { color: #ff4058; font-size: 15px; font-weight: 600; text-decoration: none; }
+.login-register a:hover, .login-register a:focus-visible { color: #ff7183; text-decoration: underline; }
 
 .btn {
   display: inline-block;

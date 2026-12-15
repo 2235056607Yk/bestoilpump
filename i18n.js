@@ -171,24 +171,6 @@
       tr: 'Giriş yapılıyor…', vi: 'Đang đăng nhập…', th: 'กำลังเข้าสู่ระบบ…',
       id: 'Sedang masuk…'
     },
-    'login.hint': {
-      zh: '账号由管理员在后台创建；没有账号请联系管理员。',
-      en: 'Accounts are created by the administrator in the admin console. Contact the administrator if you do not have one.',
-      es: 'Las cuentas las crea el administrador en el panel de administración. Si no tiene una, contacte al administrador.',
-      fr: "Les comptes sont créés par l'administrateur dans la console d'administration. Contactez l'administrateur si vous n'en avez pas.",
-      de: 'Konten werden vom Administrator in der Admin-Konsole erstellt. Wenn Sie keines haben, kontaktieren Sie den Administrator.',
-      pt: 'As contas são criadas pelo administrador no painel de administração. Se você não tiver uma, contate o administrador.',
-      ru: 'Аккаунты создаёт администратор в панели управления. Если у вас нет аккаунта, обратитесь к администратору.',
-      ja: 'アカウントは管理者が管理画面で作成します。お持ちでない場合は管理者にお問い合わせください。',
-      ko: '계정은 관리자가 관리 콘솔에서 생성합니다. 계정이 없으면 관리자에게 문의하세요.',
-      ar: 'يتم إنشاء الحسابات بواسطة المسؤول في لوحة الإدارة. إذا لم يكن لديك حساب، تواصل مع المسؤول.',
-      hi: 'खाते व्यवस्थापक द्वारा एडमिन कंसोल में बनाए जाते हैं। यदि आपके पास खाता नहीं है तो व्यवस्थापक से संपर्क करें।',
-      it: "Gli account sono creati dall'amministratore nella console di amministrazione. Se non ne hai uno, contatta l'amministratore.",
-      tr: 'Hesaplar yönetici tarafından yönetim konsolunda oluşturulur. Hesabınız yoksa yöneticiyle iletişime geçin.',
-      vi: 'Tài khoản do quản trị viên tạo trong bảng điều khiển. Nếu bạn chưa có, hãy liên hệ quản trị viên.',
-      th: 'บัญชีถูกสร้างโดยผู้ดูแลระบบในคอนโซลผู้ดูแล หากคุณยังไม่มี โปรดติดต่อผู้ดูแลระบบ',
-      id: 'Akun dibuat oleh administrator di konsol admin. Jika Anda belum memilikinya, hubungi administrator.'
-    },
     'login.err.account': {
       zh: '请输入账号', en: 'Please enter your account', es: 'Ingrese su cuenta',
       fr: 'Saisissez votre compte', de: 'Bitte Konto eingeben', pt: 'Digite sua conta',
@@ -268,24 +250,6 @@
       vi: 'Yuhuan Binyuan Machinery Co., Ltd. (Công ty TNHH Máy móc Yuhuan Binyuan) là doanh nghiệp phụ tùng ô tô vận hành nền tảng dữ liệu tích hợp phụ tùng và sản phẩm. Nhân viên đăng nhập để tra cứu dữ liệu nội bộ theo số OE hoặc mã sản phẩm.',
       th: 'Yuhuan Binyuan Machinery Co., Ltd. (บริษัท ยูฮวน ปินหยวน แมชีนเนอรี จำกัด) เป็นบริษัทอะไหล่รถยนต์ที่ดำเนินงานแพลตฟอร์มข้อมูลอะไหล่และสินค้าแบบครบวงจร พนักงานเข้าสู่ระบบเพื่อค้นหาข้อมูลภายในด้วยหมายเลข OE หรือหมายเลขสินค้า',
       id: 'Yuhuan Binyuan Machinery Co., Ltd. adalah perusahaan suku cadang mobil yang mengoperasikan platform data terpadu untuk suku cadang dan produk. Staf masuk untuk mencari data internal berdasarkan nomor OE atau nomor produk.'
-    },
-    'intro.p2': {
-      zh: '账号由管理员统一开通；需要账号或无法登录时，请联系平台管理员。',
-      en: 'Account access is granted by the administrator. If you need an account or cannot sign in, please contact the platform administrator.',
-      es: 'El administrador concede el acceso. Si necesita una cuenta o no puede iniciar sesión, contacte al administrador de la plataforma.',
-      fr: "L'accès au compte est accordé par l'administrateur. Si vous avez besoin d'un compte ou ne pouvez pas vous connecter, contactez l'administrateur de la plateforme.",
-      de: 'Der Kontozugang wird vom Administrator vergeben. Wenn Sie ein Konto benötigen oder sich nicht anmelden können, wenden Sie sich an den Plattformadministrator.',
-      pt: 'O acesso à conta é concedido pelo administrador. Se precisar de uma conta ou não conseguir entrar, contate o administrador da plataforma.',
-      ru: 'Доступ к аккаунту предоставляет администратор. Если вам нужен аккаунт или вы не можете войти, обратитесь к администратору платформы.',
-      ja: 'アカウントは管理者が発行します。アカウントが必要な場合やログインできない場合は、プラットフォーム管理者にお問い合わせください。',
-      ko: '계정은 관리자가 부여합니다. 계정이 필요하거나 로그인할 수 없으면 플랫폼 관리자에게 문의하세요.',
-      ar: 'يمنح المسؤول حق الوصول إلى الحساب. إذا كنت بحاجة إلى حساب أو لم تتمكن من تسجيل الدخول، فتواصل مع مسؤول المنصة.',
-      hi: 'खाते का एक्सेस व्यवस्थापक देता है। यदि आपको खाता चाहिए या लॉग इन नहीं कर पा रहे हैं, तो प्लेटफ़ॉर्म व्यवस्थापक से संपर्क करें।',
-      it: "L'accesso all'account è concesso dall'amministratore. Se hai bisogno di un account o non riesci ad accedere, contatta l'amministratore della piattaforma.",
-      tr: 'Hesap erişimi yönetici tarafından verilir. Hesaba ihtiyacınız varsa veya giriş yapamıyorsanız platform yöneticisiyle iletişime geçin.',
-      vi: 'Quyền truy cập tài khoản do quản trị viên cấp. Nếu bạn cần tài khoản hoặc không thể đăng nhập, hãy liên hệ quản trị viên nền tảng.',
-      th: 'ผู้ดูแลระบบเป็นผู้ให้สิทธิ์เข้าถึงบัญชี หากต้องการบัญชีหรือไม่สามารถเข้าสู่ระบบได้ โปรดติดต่อผู้ดูแลแพลตฟอร์ม',
-      id: 'Akses akun diberikan oleh administrator. Jika Anda memerlukan akun atau tidak dapat masuk, hubungi administrator platform.'
     },
 
     'app.subtitle': {
