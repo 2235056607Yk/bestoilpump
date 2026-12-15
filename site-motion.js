@@ -24,8 +24,8 @@
     if (immediate) requestAnimationFrame(() => el.classList.add('motion-show'));
     else observer.observe(el);
   }
-  document.querySelectorAll('.hero .hero-copy h1, .hero .hero-sub, .hero .searchbar, .hero-product')
-    .forEach((el, index) => enter(el, [0, 60, 80, 100][index] || 0, 0, true));
+  document.querySelectorAll('.hero .searchbar, .hero-product')
+    .forEach((el, index) => enter(el, 80 + index * 40, 0, true));
   document.querySelectorAll('.featured-grid .featured-card')
     .forEach((el, index) => enter(el, Math.min(index, 3) * 80));
   const wide = matchMedia('(min-width: 761px)').matches;
