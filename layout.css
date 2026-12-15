@@ -104,3 +104,25 @@ body.detail-layout .oe-tools .wa{background:#c8102e;border-color:#c8102e;color:#
 
 .home-pop button{background:#1e1e22;color:#f2f2f3;text-align:left;padding:8px;border:1px solid #34343a;border-radius:8px;cursor:pointer}
 .home-pop [hidden]{display:none!important}
+
+/* Restore the original engine photograph behind the homepage hero. */
+body.home-layout .hero {
+  background-color: #121216;
+  background-image: linear-gradient(120deg, rgba(9,10,15,.70), rgba(9,10,15,.54) 55%, rgba(9,10,15,.66)),
+    url('/images/hero-bg-1600.webp');
+  background-position: center, center 45%;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
+}
+body.home-layout .hero-heading h1,
+body.home-layout .hero-heading .hero-sub,
+body.home-layout .hero .hint {
+  text-shadow: 0 2px 12px rgba(0,0,0,.75);
+}
+@media (max-width: 760px) {
+  body.home-layout .hero {
+    background-image: linear-gradient(150deg, rgba(9,10,15,.70), rgba(9,10,15,.58)),
+      url('/images/hero-bg-800.webp');
+    background-position: center, center;
+  }
+}
