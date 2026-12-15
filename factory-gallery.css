@@ -1,0 +1,93 @@
+/* Factory gallery frames */
+#factorySection {
+  padding: clamp(12px, 2vw, 24px);
+  border: 1px solid #34343c;
+  border-radius: 20px;
+  background-color: #111115;
+  background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+#factorySection .fx-banner {
+  padding: 8px;
+  border: 1px solid #393941;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #25252b, #151519);
+}
+#factorySection .fx-banner picture { display: block; overflow: hidden; border-radius: 9px; }
+#factorySection .fx-banner img {
+  width: 100%; height: clamp(180px, 29vw, 350px); max-height: none;
+  object-fit: cover; object-position: center 45%;
+}
+#factorySection .fx-overlay { inset: 8px; border-radius: 9px; pointer-events: none; }
+#factorySection .fx-grid, .gal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: clamp(10px, 1.5vw, 18px);
+  margin-top: clamp(10px, 1.5vw, 18px);
+  align-items: stretch;
+}
+#factorySection .fx-card, .gal > figure, .ab-hero {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #383840;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #25252b, #151519);
+  overflow: hidden;
+}
+#factorySection .fx-card, .gal > figure {
+  display: flex; flex-direction: column;
+  aspect-ratio: auto;
+  min-width: 0;
+}
+#factorySection .fx-card picture, .gal > figure picture {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at center, #414147, #1b1b20);
+}
+#factorySection .fx-card img, .gal > figure img {
+  display: block; width: 100%; height: 100% !important; min-height: 0;
+  object-fit: contain;
+  transition: transform .35s ease;
+}
+#factorySection .fx-card:hover img { transform: scale(1.025); }
+#factorySection .fx-card figcaption, .gal > figure figcaption {
+  position: static;
+  padding: 10px 6px 4px;
+  background: none;
+  color: #f2f2f3;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: start;
+}
+#factorySection .fx-card figcaption::before, .gal > figure figcaption::before {
+  content: ""; display: inline-block; width: 4px; height: 13px;
+  margin-inline-end: 8px; border-radius: 2px; background: #c8102e;
+  vertical-align: -2px;
+}
+.ab-hero img { display: block; border-radius: 8px; }
+.ab-hero figcaption { border: 0; padding: 10px 6px 4px; color: #f2f2f3; }
+.gal > figure:hover, #factorySection .fx-card:hover { border-color: #a10d25; }
+
+/* Content stays visible when scripts or motion are disabled. */
+.scene-waiting { opacity: 0; transform: translateY(18px); }
+.scene-waiting.scene-visible {
+  animation: scene-appear .55s cubic-bezier(.2,.7,.2,1) var(--scene-delay, 0ms) both;
+}
+@keyframes scene-appear {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-waiting, .scene-waiting.scene-visible { opacity: 1; transform: none; animation: none; }
+  #factorySection .fx-card img { transition: none; }
+}
+@media (max-width: 640px) {
+  #factorySection { padding: 10px; border-radius: 15px; }
+  #factorySection .fx-card, .gal > figure { padding: 5px; border-radius: 10px; }
+  #factorySection .fx-card figcaption, .gal > figure figcaption { font-size: 12px; padding: 7px 3px 3px; }
+  #factorySection .fx-overlay p { display: block; font-size: 11px; }
+}

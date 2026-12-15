@@ -388,6 +388,8 @@
   }
 </style>
 <link rel="stylesheet" href="/layout.css">
+<link rel="stylesheet" href="/factory-gallery.css">
+<script defer src="/factory-gallery.js"></script>
 </head>
 <body class="home-layout" data-title-key="page.title.app">
   <header class="site">
@@ -503,8 +505,8 @@
       </div>
     </section>
 
-    <section class="section factory" id="factorySection">
-      <div class="fx-banner">
+    <section class="section factory" id="factorySection" data-scene-gallery>
+      <div class="fx-banner" data-scene-item>
         <picture>
           <source type="image/jpeg" srcset="/images/factory-v2/panorama-640.jpg 640w, /images/factory-v2/panorama-1200.jpg 1200w" sizes="100vw">
           <img src="/images/factory-v2/panorama-1200.jpg" alt="缤元机油泵生产与检验车间实景" loading="lazy" width="2000" height="1231">
@@ -516,22 +518,22 @@
       </div>
 
       <div class="fx-grid">
-        <figure class="fx-card" data-full="/images/factory-v2/cleaning-1200.jpg">
+        <figure class="fx-card" data-scene-item data-full="/images/factory-v2/cleaning-1200.jpg">
           <picture><source srcset="/images/factory-v2/cleaning-640.jpg 640w, /images/factory-v2/cleaning-1200.jpg 1200w" sizes="(max-width:760px) 50vw, 25vw">
           <img src="/images/factory-v2/cleaning-640.jpg" alt="清洗设备" loading="lazy"></picture>
           <figcaption data-ui="sceneClean">清洗设备</figcaption>
         </figure>
-        <figure class="fx-card" data-full="/images/factory-v2/material-1200.jpg">
+        <figure class="fx-card" data-scene-item data-full="/images/factory-v2/material-1200.jpg">
           <picture><source srcset="/images/factory-v2/material-640.jpg 640w, /images/factory-v2/material-1200.jpg 1200w" sizes="(max-width:760px) 50vw, 25vw">
           <img src="/images/factory-v2/material-640.jpg" alt="材料检测设备" loading="lazy"></picture>
           <figcaption data-ui="sceneMaterial">材料检测设备</figcaption>
         </figure>
-        <figure class="fx-card" data-full="/images/factory-v2/bench-1200.jpg">
+        <figure class="fx-card" data-scene-item data-full="/images/factory-v2/bench-1200.jpg">
           <picture><source srcset="/images/factory-v2/bench-640.jpg 640w, /images/factory-v2/bench-1200.jpg 1200w" sizes="(max-width:760px) 50vw, 25vw">
           <img src="/images/factory-v2/bench-640.jpg" alt="检测台" loading="lazy"></picture>
           <figcaption data-ui="sceneBench">检测台</figcaption>
         </figure>
-        <figure class="fx-card" data-full="/images/factory-v2/cmm-1200.jpg">
+        <figure class="fx-card" data-scene-item data-full="/images/factory-v2/cmm-1200.jpg">
           <picture><source srcset="/images/factory-v2/cmm-640.jpg 640w, /images/factory-v2/cmm-1200.jpg 1200w" sizes="(max-width:760px) 50vw, 25vw">
           <img src="/images/factory-v2/cmm-640.jpg" alt="三坐标测量设备" loading="lazy"></picture>
           <figcaption data-ui="sceneCmm">三坐标测量设备</figcaption>

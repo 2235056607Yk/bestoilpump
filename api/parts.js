@@ -310,7 +310,7 @@ ${extraHead || ''}
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, url: canonical },
 ])}</script>
 <style>${CSS}
-${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"></head><body>
+${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/factory-gallery.css"><script defer src="/factory-gallery.js"></script></head><body>
 ${NAV.header(en, (user
   ? `<span class="who">${esc(user.username)} · ${esc(roleLabel(user.role))}</span>
 ${isStaffRole(user.role) ? '<a class="btn" href="/admin">后台</a>' : ''}
@@ -735,7 +735,7 @@ async function aboutPage(req, res) {
     { '@context': 'https://schema.org', '@type': 'AboutPage', name: title, url: canonical, inLanguage: 'zh-CN' },
   ])
 
-  const gal = ABOUT_GALLERY.map((g) =>  `<figure>
+  const gal = ABOUT_GALLERY.map((g) =>  `<figure data-scene-item>
   <picture>
     <source srcset="/images/factory-v2/${g.n}-640.jpg 640w, /images/factory-v2/${g.n}-1200.jpg 1200w" sizes="(max-width:560px) 100vw, (max-width:900px) 50vw, 340px">
     <img src="/images/factory-v2/${g.n}-640.jpg" alt="${esc(g.cap)}" loading="lazy">
@@ -748,7 +748,7 @@ async function aboutPage(req, res) {
 <h1 data-i18n="ab.h1">关于缤元</h1>
 <p class="lead" data-i18n="ab.lead">玉环缤元机械有限公司 · 成立于 2013 年 · 专注汽车机油泵的研发、制造与销售</p>
 
-<figure class="ab-hero">
+<figure class="ab-hero" data-scene-gallery data-scene-item>
   <picture>
     <source type="image/jpeg" srcset="/images/factory-v2/panorama-640.jpg 640w, /images/factory-v2/panorama-1200.jpg 1200w" sizes="(max-width:900px) 100vw, 1060px">
     <img src="/images/factory-v2/panorama-1200.jpg" alt="缤元机油泵生产与检验车间实景" width="2000" height="1231">
@@ -804,7 +804,7 @@ async function aboutPage(req, res) {
 
 <h2 class="sec" id="workshop" data-i18n="ab.workshop">车间实景</h2>
 <p class="lead" data-i18n="factorySub">清洗、材料检测与精密测量设备展示。</p>
-<div class="gal">${gal}</div>
+<div class="gal" data-scene-gallery>${gal}</div>
 
 </div>
 ${FOOTER.footer()}
