@@ -101,3 +101,6 @@ body.detail-layout .oe-tools .wa{background:#c8102e;border-color:#c8102e;color:#
  body.home-layout .home-menu{margin-left:0}
  body.home-layout .mobile-language select{max-width:110px}
 }
+
+.home-pop button{background:#1e1e22;color:#f2f2f3;text-align:left;padding:8px;border:1px solid #34343a;border-radius:8px;cursor:pointer}
+.home-pop [hidden]{display:none!important}

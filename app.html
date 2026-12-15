@@ -416,7 +416,7 @@
         </div>
       </nav>
       <div class="mobile-language" data-lang-select></div>
-      <details class="home-menu"><summary data-ui="menu">菜单</summary><div class="home-pop"><a href="/parts/" data-ui="browse">浏览产品</a><a href="/about" data-ui="aboutNav">关于缤元</a><a href="/service" data-i18n="ft.service">服务中心</a><a href="/news" data-i18n="ft.news">企业新闻</a><a href="#contact" data-ui="contactTitle">联系我们</a><a href="/login" data-ui="login">登录</a><a href="/register" data-ui="register">注册</a></div></details>
+      <details class="home-menu"><summary data-ui="menu">菜单</summary><div class="home-pop"><a href="/parts/" data-ui="browse">浏览产品</a><a href="/about" data-ui="aboutNav">关于缤元</a><a href="/service" data-i18n="ft.service">服务中心</a><a href="/news" data-i18n="ft.news">企业新闻</a><a href="#contact" data-ui="contactTitle">联系我们</a><a id="mobileLogin" href="/login" data-ui="login">登录</a><a id="mobileRegister" href="/register" data-ui="register">注册</a><a id="mobileAdmin" href="/admin" data-ui="adminConsole" hidden>管理员操作台</a><button id="mobileLogout" type="button" data-ui="logout" hidden onclick="document.getElementById('logoutBtn').click()">退出</button></div></details>
     </div>
   </header>
 
@@ -804,6 +804,10 @@
         return (l === 'zh' || l === 'ja' || l === 'ko') ? '' : ' ';
       }
       function renderUser() {
+        $('mobileLogin').hidden = !!state.user;
+        $('mobileRegister').hidden = !!state.user;
+        $('mobileAdmin').hidden = !(state.user && state.user.admin);
+        $('mobileLogout').hidden = !state.user;
         var login = $('loginLink'), reg = $('registerLink');
         var al = document.getElementById('adminLink');
         if (!state.user) {
@@ -877,7 +881,7 @@
           .then(function () { location.replace('/app.html'); });
       });
 
-      Array.prototype.forEach.call(document.querySelectorAll('.tag'), function (btn) {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-query]'), function (btn) {
         btn.addEventListener('click', function () {
           $('q').value = btn.getAttribute('data-query') || btn.textContent.trim();
           $('searchForm').dispatchEvent(new Event('submit', {bubbles:true, cancelable:true}));
