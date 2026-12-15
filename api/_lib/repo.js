@@ -125,11 +125,11 @@ async function saveUser(user) {
 async function createUser(user) {
   await ensureSchema()
   const result = await db.sql(
-    `INSERT INTO users (username, role, active, salt, hash, iterations, keylen, digest, created_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,COALESCE($9::timestamptz, now()))
+    `INSERT INTO users (username, role, active, salt, hash, iterations, keylen, digest, created_at, created_by)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,COALESCE($9::timestamptz, now()),$10)
      ON CONFLICT (username) DO NOTHING RETURNING username`,
     [user.username, user.role, user.active !== false, user.salt, user.hash,
-     user.iterations, user.keylen, user.digest, user.createdAt || null]
+     user.iterations, user.keylen, user.digest, user.createdAt || null, user.createdBy || null]
   )
   return Boolean(result.rows && result.rows.length)
 }

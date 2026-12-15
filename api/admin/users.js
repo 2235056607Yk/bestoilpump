@@ -105,27 +105,23 @@ module.exports = async function handler(req, res) {
       remark: canSee ? (remarks[u.username] || '') : '',
     }))
 
-    let kvUsers = []
+    let storedUsers = []
     if (store.kvEnabled()) {
       try {
-        const keys = await kvCall(['KEYS', 'zjl:user:*'])
-        for (const k of (Array.isArray(keys) ? keys : [])) {
-          if (String(k).startsWith('zjl:user:remark')) continue
-          const u = await store.kvGetUser(String(k).replace('zjl:user:', ''))
-          if (u) {
-            kvUsers.push({
-              username: u.username,
-              role: u.role,
-              roleLabel: roleLabel(u.role),
-              active: u.active !== false,
-              source: 'kv',
-              createdAt: u.createdAt || null,
-              remark: canSee ? (remarks[u.username] || '') : '',
-            })
-          }
-        }
+        const builtinNames = new Set(builtin.map((u) => u.username))
+        storedUsers = (await store.listUsers())
+          .filter((u) => !builtinNames.has(u.username))
+          .map((u) => ({
+            username: u.username,
+            role: u.role,
+            roleLabel: roleLabel(u.role),
+            active: u.active !== false,
+            source: u.createdBy ? 'admin' : 'registered',
+            createdAt: u.createdAt || null,
+            remark: remarks[u.username] || '',
+          }))
       } catch (e) {
-        kvUsers = []
+        return json(res, 503, { error: '用户列表暂时无法读取，请稍后重试' })
       }
     }
 
@@ -138,7 +134,7 @@ module.exports = async function handler(req, res) {
       canCreate: A_LEVEL.includes(role),
       creatableLevels: creatableLevels(role),
       me: { username: me.username, role, roleLabel: roleLabel(role) },
-      users: builtin.concat(kvUsers),
+      users: builtin.concat(storedUsers),
     })
   }
 
@@ -171,7 +167,7 @@ module.exports = async function handler(req, res) {
       if (exists) return json(res, 409, { error: '该账号已存在' })
       const pw = store.makePassword(password)
       const now = new Date().toISOString()
-      await store.kvSaveUser({
+      const created = await store.createUser({
         username,
         role: target.role,
         active: true,
@@ -179,6 +175,7 @@ module.exports = async function handler(req, res) {
         createdBy: me.username,
         ...pw,
       })
+      if (!created) return json(res, 409, { error: '该账号已存在' })
       return json(res, 200, { ok: true, username, level: target.code, roleLabel: target.label })
     }
 
@@ -228,7 +225,7 @@ module.exports = async function handler(req, res) {
       if (users().some((u) => u.username === delName)) return json(res, 409, { error: '内置账号不能删除' })
       if (!store.kvEnabled()) return json(res, 503, { error: '需要开通 KV 才能删除注册账号' })
       try {
-        await kvCall(['DEL', 'zjl:user:' + delName])
+        await store.deleteUser(delName)
         try {
           const map = await loadRemarks()
           if (map[delName]) { delete map[delName]; await saveRemarks(map) }

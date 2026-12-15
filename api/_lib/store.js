@@ -98,6 +98,43 @@ async function createUser(user) {
   return result === 'OK'
 }
 
+async function listUsers() {
+  const byName = new Map()
+  function add(user) {
+    if (user && typeof user.username === 'string' && !byName.has(user.username)) {
+      byName.set(user.username, user)
+    }
+  }
+  if (useNeon()) {
+    for (const user of await repo.listUsers()) add(user)
+    const keys = await db.kvKeys('zjl:user:')
+    for (const key of keys) {
+      const raw = await db.kvGet(key)
+      if (raw) {
+        try { add(typeof raw === 'string' ? JSON.parse(raw) : raw) } catch (e) {}
+      }
+    }
+  }
+  if (KV_URL && KV_TOKEN) {
+    const keys = await kvCmd(['KEYS', 'zjl:user:*'])
+    for (const key of (Array.isArray(keys) ? keys : [])) {
+      const raw = await kvCmd(['GET', key])
+      if (raw) {
+        try { add(typeof raw === 'string' ? JSON.parse(raw) : raw) } catch (e) {}
+      }
+    }
+  }
+  return Array.from(byName.values())
+}
+
+async function deleteUser(username) {
+  if (useNeon()) {
+    await repo.deleteUser(username)
+    await db.kvDel(userKey(username))
+  }
+  if (KV_URL && KV_TOKEN) await kvCmd(['DEL', userKey(username)])
+}
+
 async function kvUserCount() {
   if (!kvEnabled()) return 0
   try {
@@ -135,6 +172,8 @@ module.exports = {
   kvGetUser,
   kvSaveUser,
   createUser,
+  listUsers,
+  deleteUser,
   kvUserCount,
   makePassword,
   verify,

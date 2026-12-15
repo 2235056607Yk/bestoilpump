@@ -949,7 +949,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           }
           var ops = '—';
           if (canRemark) {
-            if (u.source === 'kv') {
+              if (u.source !== 'builtin') {
               ops = '<button class="btn small" data-act="toggle" data-u="' + esc(u.username) + '" data-active="' + (u.active ? '1' : '0') + '">' + (u.active ? '停用' : '启用') + '</button>' +
                 '<button class="btn danger" data-act="del" data-u="' + esc(u.username) + '">删除</button>';
             } else {
@@ -957,7 +957,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
             }
           }
           return '<tr><td>' + esc(u.username) + '</td><td>' + remarkCell + '</td><td>' + esc(u.roleLabel) + '</td><td>' + ctrl + '</td>' +
-            '<td>' + (u.active ? '启用' : '停用') + '</td><td class="muted">' + (u.source === 'kv' ? '自助注册' : '内置') + (u.createdAt ? ' · ' + esc(u.createdAt.slice(0, 10)) : '') + '</td>' +
+            '<td>' + (u.active ? '启用' : '停用') + '</td><td class="muted">' + (u.source === 'builtin' ? '内置' : u.source === 'admin' ? '后台创建' : '自助注册') + (u.createdAt ? ' · ' + esc(u.createdAt.slice(0, 10)) : '') + '</td>' +
             '<td class="ops">' + ops + '</td></tr>';
         }).join('');
 
