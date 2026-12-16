@@ -78,8 +78,8 @@ function footer(language) {
     </div>
 
     <div class="zlf-qr">
-      <figure><a href="https://wa.me/${TEL_DIGITS}" target="_blank" rel="noopener"><img src="/whatsapp-qr.png" alt="WhatsApp QR" title="WhatsApp QR"></a><figcaption data-i18n="ft.whatsapp">WhatsApp</figcaption></figure>
-      <figure><img src="/wechat-qr.png" alt="WeChat QR" title="WeChat QR"><figcaption data-i18n="ft.wechatQr">微信</figcaption></figure>
+      <figure><a href="https://wa.me/${TEL_DIGITS}" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="/whatsapp-qr.png" alt="WhatsApp QR" title="WhatsApp QR"></a><figcaption data-i18n="ft.whatsapp">WhatsApp</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="/wechat-qr.png" alt="WeChat QR" title="WeChat QR"><figcaption data-i18n="ft.wechatQr">微信</figcaption></figure>
     </div>
 
     <div class="zlf-links">

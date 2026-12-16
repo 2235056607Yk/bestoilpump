@@ -20,13 +20,21 @@ module.exports=async function english(req,res,head,base){
   }else if(q.page==='service'){
     title='Customer support'
     description='Check fitment, prepare an OE list, or contact the factory for samples and delivery information.'
+    const answers=await require('./faq').listAnswered()
     content=[
       ['How can I check which pump fits?','Start with the OE number on your original part. Check the vehicle, year and engine before ordering. If several models match, send a photo and the engine code so we can check.'],
       ['Do I need the assembly, housing or cover?','Compare the mounting points and part number with your original component. Tell us whether the gears and cover are needed.'],
       ['Can I request a sample or minimum order quantity?','Send your part number, destination and required quantity. Sales will confirm sample availability, minimum quantities and lead time for each item.'],
       ['How do I check a purchasing list?','Use batch lookup to match the first worksheet of an XLSX file or paste the numbers. Review each match before adding products to a quote.']
     ].map(([question,answer])=>'<details class="info-faq"><summary>'+question+'</summary><p class="lead">'+answer+'</p></details>').join('')+
-      '<div class="catalog-tools"><a href="/batch.html?lang=en">Batch lookup</a><a href="/en/parts/">Product catalog</a></div><h2 id="ask">Ask our team</h2><p class="lead">Include your OE number, vehicle and engine details in your request.</p>'
+      '<div class="catalog-tools"><a href="/batch.html?lang=en">Batch lookup</a><a href="/en/parts/">Product catalog</a></div>'+
+      '<h2 id="ask">Ask our team</h2><p class="lead">Your question and our reply may appear publicly below. Leave out personal details. For pricing or private requests, <a href="/quote.html?lang=en">request a quote</a>.</p>'+
+      '<form id="support-form" class="info-faq" method="post" action="/service">'+
+      '<label>Question<textarea name="question" maxlength="1000" rows="4" required placeholder="Include your OE number, vehicle and engine code if relevant."></textarea></label>'+
+      '<label>Email for follow-up (optional, kept private)<input name="contact" maxlength="120" type="email" autocomplete="email"></label>'+
+      '<button type="submit">Submit question</button><span role="status"></span></form><script defer src="/support.js"></script>'+
+      (answers.length?'<h2>Answered questions</h2><p class="lead">Shown in the original language.</p>'+answers.map(row=>
+       '<details class="info-faq"><summary>'+esc(row.question)+'</summary><p class="lead">'+esc(row.answer)+'</p></details>').join(''):'')
   }else{
     title='Company news'
     description='Updates from BYWOP. Articles are presented in their original language.'

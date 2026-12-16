@@ -44,3 +44,10 @@ body.detail-layout .oe-tools a.wa{background:#21392f;border:1px solid #3d765e;co
 }
 
 .info-faq{display:block;padding:19px;margin:14px 0;background:#1b2129;border:1px solid #34404c;border-radius:10px;color:#fff}.info-faq summary{cursor:pointer;font-weight:600}.info-faq p{margin:14px 0 0}.catalog-wrap .gal img{max-width:100%;object-fit:cover}
+#ask{scroll-margin-top:95px;margin-top:36px}
+#support-form{display:grid;gap:18px;overflow-wrap:anywhere}
+#support-form input,#support-form textarea{box-sizing:border-box;width:100%;display:block;margin-top:10px;font:inherit;font-size:16px;background:#10151d;color:white;line-height:1.5;border:1px solid #515a68;border-radius:8px;padding:12px;resize:vertical}
+#support-form button{justify-self:start;cursor:pointer;border:0;background:#c8102e;border-radius:8px;color:white;font:inherit;font-weight:bold;padding:13px 20px}
+#support-form button:disabled{opacity:.6}
+#support-form [role=status]:empty{display:none}
+.info-faq{overflow-wrap:anywhere}
