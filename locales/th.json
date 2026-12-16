@@ -460,5 +460,15 @@
  "Terms": "เงื่อนไข",
  "models ·": "โมเดล ·",
  "Email notifications": "การแจ้งเตือนทางอีเมล",
- "I agree to receive a password recovery email.": "ฉันตกลงที่จะรับอีเมลกู้คืนรหัสผ่าน"
+ "I agree to receive a password recovery email.": "ฉันตกลงที่จะรับอีเมลกู้คืนรหัสผ่าน",
+ "Quality credentials": "เอกสารคุณภาพ",
+ "Automotive quality management system certificate": "ใบรับรองระบบบริหารคุณภาพสำหรับอุตสาหกรรมยานยนต์",
+ "Certificate number": "เลขที่ใบรับรอง",
+ "Issue date": "วันที่ออก",
+ "Printed expiry date": "วันหมดอายุที่ระบุ",
+ "View certificate": "ดูใบรับรอง",
+ "Scope on the certificate": "ขอบเขตที่ระบุในใบรับรอง",
+ "Open original image": "เปิดภาพต้นฉบับ",
+ "Company-supplied document. Certification status has not been independently verified.": "เอกสารที่บริษัทจัดเตรียมให้ ยังไม่มีการตรวจสอบสถานะการรับรองโดยบุคคลอิสระ",
+ "Manufacture of automotive parts, motorcycle parts, rubber and plastic products, and import and export of goods and technology.": "การผลิตชิ้นส่วนรถยนต์และรถจักรยานยนต์ ผลิตภัณฑ์ยางและพลาสติก การนำเข้าและส่งออกสินค้าและเทคโนโลยี"
 }

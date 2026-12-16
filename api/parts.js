@@ -572,7 +572,7 @@ async function servicePage(req, res, q) {
   ) + `<div class="wrap">
 <h1>服务中心</h1>
 <h2 class="sec" id="faq">常见问题</h2>
-<div class="qa-list">${faqHtml}</div>
+<div class="qa-list">${faqHtml}</div><a href="/about#qualifications" class="qa-cert-link">查看企业资质 →</a>
 
 <h2 class="sec" id="ask">留下你的问题</h2>
 <div class="ask-box">
@@ -656,7 +656,7 @@ async function aboutPage(req, res) {
   const canonical = `${BASE}/about`
   const CREDIT_CODE = '91331021062007128R'
   const title = '关于缤元 - 玉环缤元机械有限公司'
-  const desc = '玉环缤元机械有限公司位于浙江省玉环市坎门街道科技工业园区，成立于 2013 年 1 月 23 日，专注汽车机油泵的研发、制造与销售。厂房面积 6500 平方米，员工 78 人以上，已通过 IATF 16949:2016 汽车行业质量管理体系认证，2024 年产品型号 230 个。'
+  const desc = '玉环缤元机械有限公司位于浙江省玉环市坎门街道科技工业园区，成立于 2013 年 1 月 23 日，专注汽车机油泵的研发、制造与销售。厂房面积 6500 平方米，员工 78 人以上，可查看生产设备、检测流程及企业资质文件。'
 
   const ld = JSON.stringify([
     {
@@ -751,9 +751,10 @@ async function aboutPage(req, res) {
 </div>
 
 <h2 class="sec" id="ability" data-i18n="ab.ability">我们的优势</h2>
-<p class="ab-text" data-i18n="aboutText2">厂房面积 6500 平方米，员工 78 人以上，其中硕士 2 人、本科 10 人，10 年以上工程经验 13 人。公司已通过 IATF 16949:2016 汽车行业质量管理体系认证，从铸件入厂外观全检、零件尺寸检测、半成品与总成 100% 检验，到实验室油压、流量与容积效率测试，形成完整的质量控制链条。</p>
+<p class="ab-text" data-i18n="aboutText2">厂房面积 6500 平方米，员工 78 人以上，其中硕士 2 人、本科 10 人，10 年以上工程经验 13 人。从铸件入厂外观全检、零件尺寸检测、半成品与总成 100% 检验，到实验室油压、流量与容积效率测试，形成完整的质量控制链条。</p>
 <p class="ab-text" data-i18n="ab.ability2">在数据一侧，我们把 {n} 个 OE 编码与 {b} 个汽车品牌的适配关系整理成可检索的在线数据库，支持按 OE 码、车型、配件名称模糊查询，并提供 16 种语言界面，方便海外客户自助核对型号。</p>
 
+${require('./_lib/certificate').certificate(false,true)}
 <h2 class="sec" id="business" data-i18n="ab.business">工商登记信息</h2>
 <table class="bd-table">
   <tbody>

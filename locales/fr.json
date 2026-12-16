@@ -460,5 +460,15 @@
  "Terms": "Conditions",
  "models ·": "modèles ·",
  "Email notifications": "Notifications par courrier électronique",
- "I agree to receive a password recovery email.": "J'accepte de recevoir un e-mail de récupération de mot de passe."
+ "I agree to receive a password recovery email.": "J'accepte de recevoir un e-mail de récupération de mot de passe.",
+ "Quality credentials": "Certificats qualité",
+ "Automotive quality management system certificate": "Certificat du système de management de la qualité automobile",
+ "Certificate number": "Nº de certificat",
+ "Issue date": "Délivré le",
+ "Printed expiry date": "Échéance indiquée",
+ "View certificate": "Voir le certificat",
+ "Scope on the certificate": "Périmètre du certificat",
+ "Open original image": "Ouvrir l’original",
+ "Company-supplied document. Certification status has not been independently verified.": "Document fourni par l’entreprise. Le statut de la certification n’a pas fait l’objet d’une vérification indépendante.",
+ "Manufacture of automotive parts, motorcycle parts, rubber and plastic products, and import and export of goods and technology.": "Fabrication de pièces automobiles et de motocycles, d’articles en caoutchouc et en plastique, importation et exportation de marchandises et de technologies."
 }

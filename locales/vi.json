@@ -460,5 +460,15 @@
  "Remove": "Xóa",
  "Email notifications": "Thông báo qua email",
  "I agree to receive a password recovery email.": "Tôi đồng ý nhận email khôi phục mật khẩu.",
- "Please wait a minute and try again.": "Vui lòng đợi một phút và thử lại."
+ "Please wait a minute and try again.": "Vui lòng đợi một phút và thử lại.",
+ "Quality credentials": "Hồ sơ chất lượng",
+ "Automotive quality management system certificate": "Chứng nhận hệ thống quản lý chất lượng ngành ô tô",
+ "Certificate number": "Số chứng nhận",
+ "Issue date": "Ngày cấp",
+ "Printed expiry date": "Ngày hết hạn ghi trên giấy",
+ "View certificate": "Xem chứng nhận",
+ "Scope on the certificate": "Phạm vi ghi trên giấy",
+ "Open original image": "Mở ảnh gốc",
+ "Company-supplied document. Certification status has not been independently verified.": "Tài liệu do công ty cung cấp. Tình trạng chứng nhận chưa được xác minh độc lập.",
+ "Manufacture of automotive parts, motorcycle parts, rubber and plastic products, and import and export of goods and technology.": "Sản xuất phụ tùng ô tô, xe máy, sản phẩm cao su và nhựa, xuất nhập khẩu hàng hóa và công nghệ."
 }

@@ -16,24 +16,24 @@ module.exports=async function english(req,res,head,base){
       '<div class="ab-stats">'+[['2013','Established'],['6,500 m²','Factory area'],[products.length,'Product models'],[codeCount(products).toLocaleString('en-US'),'OE references']].map(([n,k])=>'<div class="st"><b>'+n+'</b><span>'+k+'</span></div>').join('')+'</div>'+
       '<h2 class="sec">Manufacturing and quality control</h2><p class="lead">Our range includes complete oil pumps, housings, covers and gear sets. The workshop and inspection area bring together machining, parts cleaning, materials testing and dimensional inspection.</p>'+
       '<div class="gal">'+[['cleaning','Parts cleaning'],['material','Materials testing'],['bench','Inspection bench'],['cmm','Coordinate measurement']].map(([id,name])=>'<a href="/images/factory-v2/'+id+'-1200.jpg"><img loading="lazy" src="/images/factory-v2/'+id+'-640.jpg" alt="'+name+'">'+name+'</a>').join('')+'</div>'+
+      require('./certificate').certificate(true,true)+
       '<h2 class="sec">Factory and sales</h2><p class="lead">Science and Technology Industrial Park, Kanmen, Yuhuan, Zhejiang, China<br>Export sales · <a href="tel:+8613656694057">+86 136 5669 4057</a></p>'
   }else if(q.page==='service'){
     title='Customer support'
     description='Check fitment, prepare an OE list, or contact the factory for samples and delivery information.'
     const faq=require('./faq')
-    const [answers,questions]=await Promise.all([faq.listAnswered(),faq.listFaq()])
-    const quality=questions.some(x=>x.answer==='已通过 IATF 16949:2016 汽车行业质量管理体系认证。'&&x.question==='工厂通过什么质量体系认证？')?[["What quality management certification does the factory hold?","The factory holds IATF 16949:2016 certification for automotive quality management."]]:[]
+    const answers=await faq.listAnswered()
     content=[
       ["Can I order using an OE number?","We can identify a pump from the OEM number or vehicle identification number. Send the OE number, model year and engine displacement so we can confirm compatibility before accepting your order."],
       ["What does a complete oil pump include?","The assembly includes a housing, cover, gears or rotors, pressure relief valve and oil seal. Parts can also be supplied separately. Check the parts list for your model."],
       ["How are the pumps tested?","Every incoming casting is inspected for pinholes, cracks and missing material. We check dimensions against drawings and inspect the appearance and dimensions of unfinished parts and assemblies. Laboratory tests cover oil pressure, flow, suction time and volumetric efficiency."],
-      ...quality,
+
       ['How can I check which pump fits?','Start with the OE number on your original part. Check the vehicle, year and engine before ordering. If several models match, send a photo and the engine code so we can check.'],
       ['Do I need the assembly, housing or cover?','Compare the mounting points and part number with your original component. Tell us whether the gears and cover are needed.'],
       ['Can I request a sample or minimum order quantity?','Send your part number, destination and required quantity. Sales will confirm sample availability, minimum quantities and lead time for each item.'],
       ['How do I check a purchasing list?','Use batch lookup to match the first worksheet of an XLSX file or paste the numbers. Review each match before adding products to a quote.']
     ].map(([question,answer])=>'<details class="info-faq"><summary>'+question+'</summary><p class="lead">'+answer+'</p></details>').join('')+
-      '<div class="catalog-tools"><a href="/batch.html?lang=en">Batch lookup</a><a href="/en/parts/">Product catalog</a></div>'+
+      '<div class="catalog-tools"><a href="/en/about#qualifications">Quality credentials</a><a href="/batch.html?lang=en">Batch lookup</a><a href="/en/parts/">Product catalog</a></div>'+
       '<h2 id="ask">Ask our team</h2><p class="lead">Your question and our reply may appear publicly below. Leave out personal details. For pricing or private requests, <a href="/quote.html?lang=en">request a quote</a>.</p>'+
       '<form id="support-form" class="info-faq" method="post" action="/service">'+
       '<label>Question<textarea name="question" maxlength="1000" rows="4" required placeholder="Include your OE number, vehicle and engine code if relevant."></textarea></label>'+

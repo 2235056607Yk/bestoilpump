@@ -51,9 +51,9 @@ async function listFaq() {
   try {
     await ensureSeed()
     const j = await db.sql('SELECT id, question, answer, sort_order FROM faq WHERE visible = true ORDER BY sort_order, id')
-    return j.rows || []
+    return require('./certificate').publicFaq(j.rows || [])
   } catch (e) {
-    return seedRows()
+    return require('./certificate').publicFaq(seedRows())
   }
 }
 

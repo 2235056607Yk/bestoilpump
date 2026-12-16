@@ -460,5 +460,15 @@
  "Terms": "शर्तें",
  "models ·": "मॉडल ·",
  "Email notifications": "ईमेल सूचनाएं",
- "I agree to receive a password recovery email.": "मैं पासवर्ड पुनर्प्राप्ति ईमेल प्राप्त करने के लिए सहमत हूं।"
+ "I agree to receive a password recovery email.": "मैं पासवर्ड पुनर्प्राप्ति ईमेल प्राप्त करने के लिए सहमत हूं।",
+ "Quality credentials": "गुणवत्ता दस्तावेज़",
+ "Automotive quality management system certificate": "ऑटोमोबाइल उद्योग की गुणवत्ता प्रबंधन प्रणाली का प्रमाणपत्र",
+ "Certificate number": "प्रमाणपत्र संख्या",
+ "Issue date": "जारी करने की तिथि",
+ "Printed expiry date": "अंकित समाप्ति तिथि",
+ "View certificate": "प्रमाणपत्र देखें",
+ "Scope on the certificate": "प्रमाणपत्र में दर्ज दायरा",
+ "Open original image": "मूल छवि खोलें",
+ "Company-supplied document. Certification status has not been independently verified.": "दस्तावेज़ कंपनी ने दिया है। प्रमाणन की स्थिति की स्वतंत्र पुष्टि नहीं हुई है।",
+ "Manufacture of automotive parts, motorcycle parts, rubber and plastic products, and import and export of goods and technology.": "वाहनों और मोटरसाइकिलों के पुर्जों, रबर और प्लास्टिक उत्पादों का निर्माण तथा वस्तुओं और प्रौद्योगिकी का आयात और निर्यात।"
 }

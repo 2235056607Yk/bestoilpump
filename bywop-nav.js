@@ -40,7 +40,7 @@
   const catalog=link(prefix+'/parts/'+extra,'产品中心','Products')
   const choices=catalog+link(entry+'#searchForm','OE 查询','OE search')+link('/batch.html?lang='+lang,'批量查询','Batch lookup')+link(prefix+'/oe/','型号总览','All models')
   const factory=link(entry+'#factorySection','生产制造','Manufacturing')
-  const about=link(prefix+'/about','公司介绍','Company profile')+link(prefix+'/news','企业新闻','News')+link(entry+'#contact','联系我们','Contact')
+  const about=link(prefix+'/about','公司介绍','Company profile')+link(prefix+'/about#qualifications','企业资质','Quality credentials')+link(prefix+'/news','企业新闻','News')+link(entry+'#contact','联系我们','Contact')
   const support=link(prefix+'/service','服务支持','Support')
   const account='<div class="bn-identity">'+link('/login?lang='+lang,'登录','Log in')+link('/register?lang='+lang,'注册账号','Sign up')+'</div>'
   const group=(label,items,cls='')=>'<details class="'+cls+'"><summary>'+label+' <span aria-hidden="true">⌄</span></summary><div class="bn-drop">'+items+'</div></details>'

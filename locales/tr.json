@@ -460,5 +460,15 @@
  "Terms": "Şartlar",
  "models ·": "modeller ·",
  "Email notifications": "E-posta bildirimleri",
- "I agree to receive a password recovery email.": "Şifre kurtarma e-postası almayı kabul ediyorum."
+ "I agree to receive a password recovery email.": "Şifre kurtarma e-postası almayı kabul ediyorum.",
+ "Quality credentials": "Kalite belgeleri",
+ "Automotive quality management system certificate": "Otomotiv sektörü kalite yönetim sistemi belgesi",
+ "Certificate number": "Belge numarası",
+ "Issue date": "Düzenleme tarihi",
+ "Printed expiry date": "Belgedeki bitiş tarihi",
+ "View certificate": "Belgeyi görüntüle",
+ "Scope on the certificate": "Belgede belirtilen kapsam",
+ "Open original image": "Orijinal görseli aç",
+ "Company-supplied document. Certification status has not been independently verified.": "Belge şirket tarafından sağlanmıştır. Belgenin durumu bağımsız olarak doğrulanmamıştır.",
+ "Manufacture of automotive parts, motorcycle parts, rubber and plastic products, and import and export of goods and technology.": "Otomobil ve motosiklet parçaları, kauçuk ve plastik ürünlerin imalatı ile mal ve teknoloji ithalatı ve ihracatı."
 }

@@ -460,5 +460,15 @@
  "Terms": "용어",
  "models ·": "모델 ·",
  "Email notifications": "이메일 알림",
- "I agree to receive a password recovery email.": "비밀번호 복구 이메일 수신에 동의합니다."
+ "I agree to receive a password recovery email.": "비밀번호 복구 이메일 수신에 동의합니다.",
+ "Quality credentials": "품질 인증 자료",
+ "Automotive quality management system certificate": "자동차 산업 품질경영시스템 인증서",
+ "Certificate number": "인증서 번호",
+ "Issue date": "발급일",
+ "Printed expiry date": "표기된 만료일",
+ "View certificate": "인증서 보기",
+ "Scope on the certificate": "인증서상 범위",
+ "Open original image": "원본 이미지 열기",
+ "Company-supplied document. Certification status has not been independently verified.": "회사에서 제공한 자료입니다. 인증 상태는 독립적으로 확인되지 않았습니다.",
+ "Manufacture of automotive parts, motorcycle parts, rubber and plastic products, and import and export of goods and technology.": "자동차 및 오토바이 부품, 고무 및 플라스틱 제품 제조, 상품 및 기술 수출입."
 }

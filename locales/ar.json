@@ -460,5 +460,15 @@
  "Terms": "الشروط",
  "models ·": "نماذج ·",
  "Email notifications": "إشعارات البريد الإلكتروني",
- "I agree to receive a password recovery email.": "أوافق على تلقي رسالة بريد إلكتروني لاستعادة كلمة المرور."
+ "I agree to receive a password recovery email.": "أوافق على تلقي رسالة بريد إلكتروني لاستعادة كلمة المرور.",
+ "Quality credentials": "وثائق الجودة",
+ "Automotive quality management system certificate": "شهادة نظام إدارة الجودة لقطاع السيارات",
+ "Certificate number": "رقم الشهادة",
+ "Issue date": "تاريخ الإصدار",
+ "Printed expiry date": "تاريخ الانتهاء المدوّن",
+ "View certificate": "عرض الشهادة",
+ "Scope on the certificate": "النطاق المدوّن في الشهادة",
+ "Open original image": "فتح الصورة الأصلية",
+ "Company-supplied document. Certification status has not been independently verified.": "وثيقة مقدمة من الشركة. لم يتم التحقق من حالة الشهادة بشكل مستقل.",
+ "Manufacture of automotive parts, motorcycle parts, rubber and plastic products, and import and export of goods and technology.": "تصنيع قطع غيار السيارات والدراجات النارية ومنتجات المطاط والبلاستيك واستيراد وتصدير السلع والتكنولوجيا."
 }

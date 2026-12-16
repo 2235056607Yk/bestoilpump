@@ -460,5 +460,15 @@
  "Terms": "Условия",
  "models ·": "модели ·",
  "Email notifications": "Уведомления по электронной почте",
- "I agree to receive a password recovery email.": "Я согласен получить электронное письмо для восстановления пароля."
+ "I agree to receive a password recovery email.": "Я согласен получить электронное письмо для восстановления пароля.",
+ "Quality credentials": "Документы о качестве",
+ "Automotive quality management system certificate": "Сертификат системы менеджмента качества в автомобильной отрасли",
+ "Certificate number": "№ сертификата",
+ "Issue date": "Дата выдачи",
+ "Printed expiry date": "Указанный срок действия",
+ "View certificate": "Открыть сертификат",
+ "Scope on the certificate": "Область сертификации",
+ "Open original image": "Открыть оригинал",
+ "Company-supplied document. Certification status has not been independently verified.": "Документ предоставлен компанией. Статус сертификации не проверялся независимо.",
+ "Manufacture of automotive parts, motorcycle parts, rubber and plastic products, and import and export of goods and technology.": "Производство деталей автомобилей и мотоциклов, резиновых и пластиковых изделий, импорт и экспорт товаров и технологий."
 }
