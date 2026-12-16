@@ -3,11 +3,10 @@
 // Reproduce only the document supplied by the company. Never infer independent validation from a printed expiry date.
 const image='/images/quality-document-8650868566.jpg'
 const number='8650868566'
-const note='企业提供的证书影像，认证状态尚未独立核验。'
 const originalClaim='已通过 IATF 16949:2016 汽车行业质量管理体系认证。'
 function publicFaq(rows){
   return rows.map(row=>row.question==='工厂通过什么质量体系认证？'&&row.answer===originalClaim?
-    {...row,question:'在哪里可以查看质量管理体系文件？',answer:'在公司介绍页的“企业资质”栏目可查看标注 IATF 16949:2016 的中英文证书。'+note}:row)
+    {...row,question:'在哪里可以查看质量管理体系文件？',answer:'在公司介绍页的“企业资质”栏目可查看标注 IATF 16949:2016 的中英文证书。'}:row)
 }
 function certificate(en,detail=false){
   const t=(z,e)=>en?e:z
@@ -15,7 +14,6 @@ function certificate(en,detail=false){
   const open=t('查看证书','View certificate')
   const title=t('企业资质','Quality credentials')
   const scope=t('汽车配件、摩托车配件、橡胶制品、塑料制品制造，货物进出口、技术进出口。','Manufacture of automotive parts, motorcycle parts, rubber and plastic products, and import and export of goods and technology.')
-  const info=t(note,'Company-supplied document. Certification status has not been independently verified.')
   const link=en?'/en/about#qualifications':'/about#qualifications'
   const date=(iso)=>'<time dir="ltr" datetime="'+iso+'">'+iso+'</time>'
   return `<link rel="stylesheet" href="/certificate.css">
@@ -34,7 +32,6 @@ function certificate(en,detail=false){
         <a class="cert-action" data-show-cert href="${image}" aria-haspopup="dialog">${open}<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6M5 8h6M8 5v6"/></svg></a>
         ${detail?`<a href="${image}" target="_blank" rel="noopener">${t('打开原图','Open original image')} ↗</a>`:`<a href="${link}">${t('证载范围','Scope on the certificate')} →</a>`}
       </div>
-      <p class="cert-note">${info}</p>
     </div>
     <a class="cert-paper" href="${image}" data-show-cert tabindex="-1" aria-label="${open}" aria-haspopup="dialog">
       <img src="${image}" alt="${name}" width="1665" height="1125" loading="lazy" decoding="async">
@@ -54,7 +51,6 @@ function certificate(en,detail=false){
       </div>
     </div>
     <div class="cert-viewport" tabindex="0" dir="ltr"><div class="cert-page"><img alt="${name}" width="1665" height="1125" loading="lazy" src="${image}"></div></div>
-    <p class="cert-view-note">${info}</p>
   </dialog><script defer src="/certificate.js"></script>`
 }
 module.exports={certificate,publicFaq}
