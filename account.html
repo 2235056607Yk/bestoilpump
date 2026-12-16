@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>会员中心 · BYWOP</title>
+<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/member.css">
+</head><body>
+<div id="bywop-nav"></div><script defer src="/bywop-nav.js"></script>
+<main class="account-shell">
+  <div class="mark">BYWOP</div>
+  <h1 data-en="My account">会员中心</h1>
+  <p id="accountNotice" role="status" aria-live="polite" data-en="Loading…">正在加载…</p>
+  <div id="dashboard" hidden>
+    <div class="member-bar">
+      <strong id="identity"></strong>
+      <div class="member-links"><a href="/admin" id="consoleLink" hidden data-en="Admin">管理员操作台</a>
+      <a href="/batch.html" data-en="Batch lookup">批量查询</a>
+      <a href="/quote.html" class="primary" data-en="Request a quote">立即询价</a>
+      <button id="signout" data-en="Sign out">退出登录</button></div>
+    </div>
+    <div class="member-grid">
+      <section id="saved" class="member-panel">
+        <div class="section-head"><h2 data-en="Saved products">收藏产品</h2><a href="/parts/" data-en="Browse products">浏览产品</a></div>
+        <div id="pending" hidden><span></span><button class="primary" data-en="Save product">确认收藏</button></div>
+        <div id="favorites" class="member-list"></div>
+      </section>
+      <section class="member-panel">
+        <div class="section-head"><h2 data-en="Recent searches">最近查询</h2><button id="clear" data-en="Clear history">清空记录</button></div>
+        <div id="history" class="member-list"></div>
+      </section>
+      <section id="quotes" class="member-panel">
+        <div class="section-head"><h2 data-en="My inquiries">我的询盘</h2><button id="refreshQuotes" data-en="Refresh">刷新</button></div>
+        <div id="inquiries" class="member-list"></div>
+      </section>
+      <section id="security" class="member-panel">
+        <div class="section-head"><h2 data-en="Account security">账号安全</h2></div>
+        <p id="builtinNote" data-en="Built-in account credentials are managed by the site administrator." hidden>内置账号的密码由网站管理员维护。</p>
+        <form id="change" method="post" action="/api/me" hidden>
+          <input hidden id="loginName" name="username" autocomplete="username">
+          <label for="oldPwd" data-en="Current password">当前密码</label>
+          <input type="password" id="oldPwd" autocomplete="current-password" required>
+          <label for="newPwd" data-en="New password (8–128 characters)">新密码（8–128 位）</label>
+          <input type="password" id="newPwd" minlength="8" autocomplete="new-password" required>
+          <label for="confirmPwd" data-en="Confirm new password">确认新密码</label>
+          <input type="password" id="confirmPwd" minlength="8" autocomplete="new-password" required>
+          <button type="submit" class="primary" data-en="Change password">修改密码</button>
+          <p role="status" id="passwordNotice"></p>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="/member.js"></script>
+</body></html>

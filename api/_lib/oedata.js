@@ -84,11 +84,11 @@ async function fromNeon() {
   try {
     await repo.ensureSchema()
     const j = await db.sql(
-      'SELECT slug, oe, name, position, models, brand, tr FROM oe_records WHERE deleted = false ORDER BY slug'
+      'SELECT slug, oe, name, position, models, brand, tr, deleted FROM oe_records ORDER BY slug'
     )
     const rows = j.rows || []
     if (!rows.length) return null
-    return rows.map(fromRow)
+    return rows
   } catch (e) {
     return null
   }
@@ -99,16 +99,20 @@ async function getData(force) {
   if (!force && cache && now - cacheAt < TTL) return cache
 
   const neon = await fromNeon()
-  if (neon) {
-    cache = neon
-    cacheAt = now
-    return cache
+  // Neon 可能只有后台新增的少量行，且表中不含快照的图片、型号和副编码。
+  // 按 slug 合并；数据库停用标记和后台覆盖记录均优先于快照。
+  const merged = new Map(snapshot().map(d => [d.s, d]))
+  for (const row of neon || []) {
+    if (row.deleted === true || row.deleted === 't') {
+      merged.delete(row.slug)
+      continue
+    }
+    merged.set(row.slug, { ...merged.get(row.slug), ...fromRow(row) })
   }
-
-  // 兜底：打包快照 + 覆盖
   const ov = await loadOverrides()
-  const del = new Set(ov.deleted || [])
-  const list = snapshot().filter((d) => !del.has(d.s)).concat(ov.added || [])
+  for (const d of ov.added || []) if (d.s) merged.set(d.s, { ...merged.get(d.s), ...d })
+  for (const slug of ov.deleted || []) merged.delete(slug)
+  const list = Array.from(merged.values())
   cache = list
   cacheAt = now
   return cache

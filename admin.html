@@ -117,6 +117,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   <div class="tabs">
     <button class="tab on" data-tab="data">数据管理</button>
     <button class="tab" data-tab="users">用户与等级</button>
+    <button class="tab" data-tab="quotes" id="quoteTab" hidden>客户询盘</button>
     <button class="tab" data-tab="help">权限说明</button>
     <button class="tab" data-tab="index" id="tabIndexBtn">Google索引提交</button>
     <button class="tab" data-tab="bing" id="tabBingBtn">Bing索引提交</button>
@@ -166,6 +167,21 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   </section>
 
   <!-- 用户与等级 -->
+  <section id="tab-quotes" hidden>
+    <div class="panel">
+      <div class="qbar">
+        <strong>客户询盘</strong>
+        <select id="quoteStatus" aria-label="筛选询盘状态"><option value="">全部状态</option></select>
+        <button type="button" class="btn" id="quoteRefresh">刷新</button>
+        <span class="muted" id="quoteScope"></span>
+      </div>
+      <p role="status" id="quoteMessage"></p>
+      <div id="quoteSummary" aria-label="全部可见询盘统计"></div>
+      <div id="quoteList"></div>
+      <div class="pager"><button id="quotePrev">上一页</button><button id="quoteNext">下一页</button></div>
+    </div>
+  </section>
+  <script defer src="/quote-admin.js"></script>
   <section id="tab-users" hidden>
 
     <div class="panel" id="createPanel" hidden>
@@ -293,7 +309,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     b.addEventListener('click', function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.remove('on'); });
       b.classList.add('on');
-      ['data','users','help','index','bing','google-crawled','google-inspection','bing-indexed','news'].forEach(function (k) { $('tab-' + k).hidden = (k !== b.getAttribute('data-tab')); });
+      ['data','users','quotes','help','index','bing','google-crawled','google-inspection','bing-indexed','news'].forEach(function (k) { $('tab-' + k).hidden = (k !== b.getAttribute('data-tab')); });
       if (b.getAttribute('data-tab') === 'users') loadUsers();
       if (b.getAttribute('data-tab') === 'index') loadIndexQueue();
       if (b.getAttribute('data-tab') === 'bing') loadBingQueue();
@@ -1013,6 +1029,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     .then(function (d) {
       if (!d || !d.user) { location.href = '/login'; return; }
       $('who').textContent = d.user.username + ' · ' + d.user.roleLabel;
+      $('quoteTab').hidden = !d.user.admin;
       if (!d.user.admin) { err('该账号没有后台权限（需要 A1/A2/B1）'); }
       loadData();
     })

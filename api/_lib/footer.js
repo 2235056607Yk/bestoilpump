@@ -23,7 +23,7 @@ const CSS = `
 .zlf *{box-sizing:border-box}
 .zlf .zlf-wrap{max-width:1180px;margin:0 auto;padding:34px 20px 0;display:flex;gap:34px;flex-wrap:wrap}
 .zlf .zlf-left{flex:1 1 320px;min-width:260px}
-.zlf .zlf-brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.zlf .zlf-brand{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
 .zlf .zlf-brand img{height:26px;width:auto;max-width:180px;display:block}
 .zlf .zlf-name{color:#f2f2f3;font-size:17px;font-weight:700;letter-spacing:.5px}
 .zlf .zlf-slogan{color:#9d9da6;font-size:12.5px;margin-bottom:16px}
@@ -62,8 +62,11 @@ const EN = {
   tech: 'Technical support: ',
 }
 
-function footer() {
-  return `<footer class="zlf">
+function footer(language) {
+  const en = language === "en" || language === true
+  const path = en ? "/en" : ""
+  const name = en ? "Yuhuan Binyuan Machinery Co., Ltd." : SITE
+  const html = `<footer class="zlf">
   <div class="zlf-wrap">
     <div class="zlf-left">
       <div class="zlf-brand"><img src="/brand-wordmark-light.png" alt="玉环缤元机械有限公司 BYWOP"><span class="zlf-name" data-i18n="brand.name">玉环缤元机械有限公司</span></div>
@@ -71,7 +74,7 @@ function footer() {
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-i18n="ft.addr">${ADDR}</span></div>
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL_DIGITS}"><span data-i18n="ft.mgrExport">外贸经理：</span>${TEL}</a></div>
       <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><path d="M4 5c0 7 5 12 12 12l3-3-4-3-2 2c-2-1-4-3-5-5l2-2-3-4z"/></svg><a href="tel:+${TEL2_DIGITS}"><span data-i18n="ft.mgrSales">业务经理：</span>${TEL2}</a></div>
-      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}">邮箱：${MAIL}</a></div>
+      <div class="zlf-item"><svg class="zlf-ico" viewBox="0 0 24 24" fill="none" stroke="#c8102e" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:${MAIL}">${MAIL}</a></div>
     </div>
 
     <div class="zlf-qr">
@@ -81,25 +84,28 @@ function footer() {
 
     <div class="zlf-links">
       <div class="zlf-col"><h4 data-i18n="ft.nav">快速导航</h4><div class="bar"></div>
-        <a href="/app.html" data-i18n="ft.oeSearch">OE 查询</a>
-        <a href="/about" data-i18n="ft.about">关于缤元</a>
-        <a href="/service" data-i18n="ft.service">服务中心</a>
-        <a href="/news" data-i18n="ft.news">企业新闻</a>
+        <a href="${path}/" data-i18n="ft.oeSearch">OE 查询</a>
+        <a href="${path}/about" data-i18n="ft.about">关于缤元</a>
+        <a href="${path}/service" data-i18n="ft.service">服务中心</a>
+        <a href="${path}/news" data-i18n="ft.news">企业新闻</a>
       </div>
       <div class="zlf-col"><h4 data-i18n="ft.support">产品与支持</h4><div class="bar"></div>
-        <a href="/parts" data-i18n="ft.byBrand">按品牌浏览</a>
-        <a href="/oe/" data-i18n="ft.oeList">OE 码总览</a>
-        <a href="/service" data-i18n="ft.faq">常见问题</a>
-        <a href="/service#ask" data-i18n="ft.ask">在线提问</a>
+        <a href="${path}/parts" data-i18n="ft.byBrand">按品牌浏览</a>
+        <a href="${path}/oe/" data-i18n="ft.oeList">OE 码总览</a>
+        <a href="${path}/service" data-i18n="ft.faq">常见问题</a>
+        <a href="${path}/service#ask" data-i18n="ft.ask">在线提问</a>
       </div>
     </div>
   </div>
 
-  <div class="zlf-bottom">
-    <span data-i18n="ft.rights">版权所有 © 2013–2033 ${LEGAL}</span>
+  <div class="zlf-bottom"><a href="/privacy.html?lang=${en?"en":"zh"}">${en?"Privacy":"隐私说明"}</a>
+    <span data-i18n="ft.rights">版权所有 © 2013–${new Date().getFullYear()} ${LEGAL}</span>
     <span><span data-i18n="ft.credit">统一社会信用代码：</span>${USCC}</span>
   </div>
 </footer>`
+  if (!en) return html
+  const labels = {"brand.name":name,"ft.slogan":EN.slogan,"ft.addr":EN.addr,"ft.mgrExport":"Export sales · ","ft.mgrSales":"Sales · ","ft.wechatQr":"WeChat","ft.nav":"Quick links","ft.oeSearch":EN.nav[0],"ft.about":EN.nav[1],"ft.service":EN.nav[2],"ft.news":EN.nav[3],"ft.support":EN.support,"ft.byBrand":EN.links[0],"ft.oeList":EN.links[1],"ft.faq":"FAQ","ft.ask":EN.links[3],"ft.rights":"© 2013–"+new Date().getFullYear()+" "+name,"ft.credit":"Company ID · "}
+  return html.replace(/data-i18n="([^"]+)">([^<]*)/g, (m,k,v)=>'data-i18n="'+k+'">'+(labels[k]||v))
 }
 
 module.exports = { footer, CSS, SITE, LEGAL, ADDR, USCC, TEL, TEL2, MAIL }

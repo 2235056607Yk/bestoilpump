@@ -8,7 +8,7 @@
 
 const crypto = require('crypto')
 const { getData } = require('./_lib/oedata')
-const crossLib = require('./_lib/cross')
+const { codeCount, product } = require('./_lib/catalog')
 const faq = require('./_lib/faq')
 const FOOTER = require('./_lib/footer')
 const NAV = require('./_lib/siteheader')
@@ -75,32 +75,6 @@ function groupAll(data) {
       .map(([key, items]) => [key, items])
       .sort((a, b) => b[1].length - a[1].length)
   )
-}
-
-// 把交叉码也展开成可浏览条目（归到其主 OE 的品牌下）；总数按「条目数」统计
-let catalogCache = null
-let catalogAt = 0
-let catalogSize = -1
-const CATALOG_TTL = 5 * 60 * 1000
-
-async function buildCatalog(data) {
-  const now = Date.now()
-  if (catalogCache && now - catalogAt < CATALOG_TTL && catalogSize === data.length) return catalogCache
-  const cm = await crossLib.map()
-  const list = []
-  for (const d of data) {
-    list.push(d)
-    const g = cm.get(crossLib.norm(d.oe))
-    if (!g || !g.codes.length) continue
-    for (const c of g.codes) {
-      // 交叉码条目：编码换成交叉码，链接指向主 OE 详情页，保留该主件的车型信息
-      list.push({ s: d.s, oe: c, n: d.n, p: d.p, m: d.m, brand: d.brand, tr: d.tr, cross: true, main: d.oe })
-    }
-  }
-  catalogCache = { list, totalCodes: list.length }
-  catalogAt = now
-  catalogSize = data.length
-  return catalogCache
 }
 
 const CSS = `body{margin:0;background:#0b0b0c;color:#f2f2f3;font-family:-apple-system,"Microsoft YaHei",Arial,sans-serif;line-height:1.7}
@@ -295,11 +269,15 @@ function contactCard() {
 
 function head(title, desc, canonical, extraHead, user, ldJson, lang) {
   const en = lang === 'en'
+  const path = canonical.slice(BASE.length).replace(/^\/en\//, '/')
+  const other = (en ? '' : '/en') + path
   return `<!doctype html><html lang="${en ? 'en' : 'zh-CN'}"><head>
 <meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" /><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" /><link rel="icon" type="image/png" sizes="144x144" href="/favicon-144.png" /><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" /><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="shortcut icon" href="/favicon.ico"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canonical)}">
+<link rel="alternate" hreflang="zh-CN" href="${BASE}${esc(path)}">
+<link rel="alternate" hreflang="en" href="${BASE}/en${esc(path)}">
 ${extraHead || ''}
 <script type="application/ld+json">${ldJson || JSON.stringify([
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -310,12 +288,12 @@ ${extraHead || ''}
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, url: canonical },
 ])}</script>
 <style>${CSS}
-${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/site-motion.css"><script defer src="/site-motion.js"></script><link rel="stylesheet" href="/factory-gallery.css"><script defer src="/factory-gallery.js"></script></head><body>
+${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/site-motion.css"><link rel="stylesheet" href="/catalog.css"><script defer src="/catalog.js"></script><script defer src="/site-motion.js"></script><link rel="stylesheet" href="/factory-gallery.css"><script defer src="/factory-gallery.js"></script></head><body>
 ${NAV.header(en, (user
   ? `<span class="who">${esc(user.username)} · ${esc(roleLabel(user.role))}</span>
 ${isStaffRole(user.role) ? '<a class="btn" href="/admin">后台</a>' : ''}
 <button class="btn" type="button" onclick="fetch('/api/logout',{method:'POST',credentials:'same-origin'}).then(function(){location.href='/login';})">退出</button>`
-  : `<a class="btn" href="/login" data-i18n="ab.login">登录</a><a class="btn" href="/register" data-i18n="ab.register">注册</a>`))}`
+  : `<a class="btn" href="/login" data-i18n="ab.login">登录</a><a class="btn" href="/register" data-i18n="ab.register">注册</a>`), esc(other))}`
 }
 
 // ---------- 企业新闻：列表 / 详情 / 配图 / 发布（B 级以上） ----------
@@ -668,13 +646,12 @@ const ABOUT_GALLERY = [
 
 async function aboutPage(req, res) {
   const user = await currentUser(req).catch(() => null)
-  let nCodes = '230'
-  let nBrands = '17'
+  let nCodes = '—'
+  let nBrands = '—'
   try {
     const data = await getData()
-    const catalog = await buildCatalog(data)
-    nCodes = fmtNum(catalog.totalCodes)
-    nBrands = fmtNum(new Set(catalog.list.map((d) => brandOf(d))).size)
+    nCodes = fmtNum(codeCount(data))
+    nBrands = fmtNum(new Set(data.map((d) => brandOf(d))).size)
   } catch (e) { /* 兜底默认值 */ }
   const canonical = `${BASE}/about`
   const CREDIT_CODE = '91331021062007128R'
@@ -815,7 +792,6 @@ ${FOOTER.footer()}
 
   // 语言下拉放进头部导航；body 标记标题词条
   let out = page
-    .replace('</header>', '<div class="ab-langbox"><div data-lang-select></div></div></header>')
     .replace('<body>', '<body data-title-key="page.title.about">')
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
@@ -836,6 +812,7 @@ module.exports = async function handler(req, res) {
     res.status(200).send(code)
     return
   }
+  if (req.method === 'GET' && q0.lang === 'en' && !q0.json && !q0.img && ['about','service','news'].includes(q0.page)) return require('./_lib/english')(req,res,head,BASE)
   if (q0.page === 'about') {
     const handled = await aboutPage(req, res)
     if (handled) return
@@ -861,22 +838,10 @@ module.exports = async function handler(req, res) {
 
   const data = await getData()
   const q = req.query || {}
-  const catalog = await buildCatalog(data)
-  const grouped = groupAll(catalog.list)
-  // 总条目数 = 各品牌条目之和（保证与品牌列表数字一致）
-  let totalCodes = 0
-  for (const items of grouped.values()) totalCodes += items.length
-  // 独立 OE 编码数（去掉空格/横线/斜线后去重），首页"在库 OE 编码"统计用
-  const oeSet = new Set()
-  for (const d of data) {
-    const codes = (Array.isArray(d.oes) && d.oes.length) ? d.oes : (d.oe ? [d.oe] : [])
-    for (const c of codes) {
-      const k = String(c || '').replace(/[\s\-–—_/]+/g, '').toUpperCase()
-      if (k) oeSet.add(k)
-    }
-  }
-  // 页面头部要显示登录态，先解析当前用户
-  const viewer = await currentUser(req).catch(() => null)
+  const grouped = groupAll(data)
+  const en = q.lang === 'en'
+  const lang = en ? 'en' : 'zh'
+  const prefix = en ? '/en' : ''
 
   // ---------- JSON 模式（首页内嵌用） ----------
   if (q.json === '1' || q.json === '') {
@@ -884,32 +849,23 @@ module.exports = async function handler(req, res) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
 
+    if (q.catalog === '1') {
+      return res.status(200).send(JSON.stringify({ items: data.map(d => product(d, lang)) }))
+    }
     if (q.brand) {
       const items = grouped.get(String(q.brand)) || []
       return res.status(200).send(JSON.stringify({
         brand: q.brand,
         label: translateModel(String(q.brand), lang),
         count: items.length,
-        items: items.map((d) => ({
-          oe: d.oe, slug: d.s,
-          model: d.model || '',
-          oes: (Array.isArray(d.oes) && d.oes.length) ? d.oes : (d.oe ? [d.oe] : []),
-          img: d.img || '',
-          cross: !!d.cross,
-          main: d.main || '',
-          name: (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].n) || translatePart(d.n, lang),
-          position: (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].p) || translatePos(d.p, lang),
-          models: ((lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].m && d.tr[lang].m.length)
-            ? d.tr[lang].m
-            : (d.m || []).map((m) => translateModel(m, lang))),
-        })),
+        items: items.map(d => product(d, lang)),
       }))
     }
 
     return res.status(200).send(JSON.stringify({
-      total: totalCodes,
+      total: data.length,
       models: data.length,
-      codes: oeSet.size,
+      codes: codeCount(data),
       brandCount: grouped.size,
       brands: Array.from(grouped.entries()).map(([key, items]) => ({
         brand: key, label: translateModel(key, lang), slug: slugOf(key), count: items.length,
@@ -917,6 +873,7 @@ module.exports = async function handler(req, res) {
     }))
   }
 
+  const viewer = await currentUser(req).catch(() => null)
   // ---------- HTML：某品牌详情 ----------
   if (q.slug || q.brand) {
     let key = String(q.brand || '')
@@ -957,69 +914,52 @@ module.exports = async function handler(req, res) {
         `页面不存在 - ${SITE}`, '该分页不存在。', `${BASE}/parts/${esc(q.slug || '')}/`, '', viewer
       ) + `<div class="wrap"><p class="lead">该分页不存在。<a href="/parts/${esc(q.slug || '')}/">← 返回品牌分类</a></p></div>${FOOTER.footer()}\n</body></html>`)
     }
-    const p = page
-    const slice = items.slice((p - 1) * PER, p * PER)
-    const rows = slice.map((d) => {
-      const oes = (Array.isArray(d.oes) && d.oes.length) ? d.oes : (d.oe ? [d.oe] : []);
-      return `<tr>
-<td><a href="/oe/${esc(d.s)}/">${esc(d.model || d.oe || d.s)}</a>${d.cross ? ` <span class="xtag" title="主 OE：${esc(d.main || '')}">交叉</span>` : ''}${d.cross && d.main ? `<div class="mmain">主件 ${esc(d.main)}</div>` : ''}</td>
-<td>${esc(oes.join(' / '))}</td>
-<td class="fit">${(d.m || []).map((m) => esc('适配' + m)).join('；')}</td></tr>`;
+    const slug = slugOf(key)
+    const label = translateModel(key, lang)
+    const base = prefix + '/parts/' + slug + '/'
+    const href = i => base + (i === 1 ? '' : 'page' + i + '/')
+    const pager = Array.from({ length: pages }, (_, i) => i + 1 === page ? '<span class="cur">' + page + '</span>' : '<a href="' + href(i+1) + '">' + (i+1) + '</a>').join('')
+    const rows = items.slice((page - 1) * PER, page * PER).map(d => {
+      const item = product(d, lang)
+      return `<a class="sku" href="${prefix}/oe/${encodeURIComponent(item.slug)}/">
+        ${item.img ? `<img loading="lazy" alt="" src="${esc(item.img)}">` : ''}
+        <strong>${esc(item.model || item.oe)}</strong>
+        <span>OE ${esc(item.oes.slice(0,3).join(' · '))}</span>
+        <small>${esc(item.models.slice(0,2).join(' · '))}</small></a>`
     }).join('')
-    let pager = ''
-    for (let i = 1; i <= pages; i++) {
-      const href = `/parts/${esc(q.slug || '')}/` + (i === 1 ? '' : `page${i}/`)
-      pager += i === p ? `<span class="cur">${i}</span>` : `<a href="${href}">${i}</a>`
-    }
+    const title = en ? label + ' oil pumps' : label + '机油泵'
+    const desc = en ? items.length + ' models · Check OE references and vehicle applications' : '共 ' + items.length + ' 个产品型号 · 可核对 OE 编码和适配车型'
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
-    // 含登录态：按 Cookie 区分，禁止公共缓存
-    res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate')
-    res.setHeader('Vary', 'Cookie')
-    return res.status(200).send(head(
-      `${key} 适配配件 ${items.length} 款 - 型号与 OE 码查询 - ${SITE}`,
-      `${key} 相关型号共 ${items.length} 个，含 OE 编码、产品图片与适配车型。`,
-      `${BASE}/parts/${esc(q.slug || '')}/`,
-      '',
-      viewer
-    ) + `<div class="wrap">
-<h1>${esc(key)}</h1>
-<p class="lead">共 <b>${items.length}</b> 个型号 · 第 ${p}/${pages} 页 · <a href="/parts">← 返回品牌列表</a></p>
-<div class="tbl"><table><thead><tr><th style="width:150px">型号</th><th style="width:330px">OE 码</th><th>适配车型</th></tr></thead>
-<tbody>${rows}</tbody></table></div>
-<div class="pager">${pager}</div></div>${FOOTER.footer()}
-</body></html>`)
+    res.setHeader('Cache-Control', 'private, no-store')
+    return res.status(200).send(head(title + ' | BYWOP', desc, BASE + href(page), '', viewer, null, lang) +
+      `<main class="wrap catalog-wrap"><a href="${prefix}/parts/">← ${en ? 'All brands' : '全部品牌'}</a><h1>${esc(title)}</h1><p class="lead">${desc}</p>
+      ${filterForm(en, key)}<div id="catalogDefault"><div class="sku-grid">${rows}</div><div class="pager">${pager}</div></div></main>${FOOTER.footer(lang)}</body></html>`)
   }
 
-  // ---------- HTML：品牌总览 ----------
-  const cards = Array.from(grouped.entries()).map(([key, items]) =>
-    `<div class="g"><a href="/parts/${slugOf(key)}/">${esc(key)}</a><span class="n">${items.length}</span></div>`
-  ).join('')
+  const title = en ? 'Oil pumps by brand' : '按品牌选购机油泵'
+  const desc = en ? `${data.length} product models · ${fmtNum(codeCount(data))} OE numbers · ${grouped.size} categories` :
+    `${data.length} 个产品型号 · ${fmtNum(codeCount(data))} 个独立 OE 编码 · ${grouped.size} 个分类`
+  const groups = Array.from(grouped, ([key, items]) => ({
+    url: prefix + '/parts/' + slugOf(key) + '/', label: translateModel(key, lang), count: items.length
+  }))
+  const cards = groups.map(g => `<a class="brand-card" href="${g.url}"><strong>${esc(g.label)}</strong><span>${g.count} ${en ? 'models' : '款'} ↗</span></a>`).join('')
   const listLd = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: '按品牌浏览全部配件',
-    numberOfItems: grouped.size,
-    itemListElement: Array.from(grouped.entries()).slice(0, 50).map(([key, items], i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: `${key}（${items.length} 个 OE 编码）`,
-      url: `${BASE}/parts/${slugOf(key)}/`,
-    })),
-  })
+    '@context':'https://schema.org', '@type':'ItemList', name:title, numberOfItems: groups.length,
+    itemListElement:groups.map((g,i) => ({'@type':'ListItem',position:i+1,name:g.label,url:BASE+g.url}))
+  }).replace(/</g, '\\u003c')
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
-  res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate')
-  res.setHeader('Vary', 'Cookie')
-  return res.status(200).send(head(
-    `全部配件 · 按品牌分类（${grouped.size} 个品牌 / ${fmtNum(totalCodes)} 个 OE） - ${SITE}`,
-    `按品牌浏览全部收录的 OE 编码：共 ${grouped.size} 个品牌、${fmtNum(totalCodes)} 个编码（含交叉码），含安装位置与适配车型。`,
-    `${BASE}/parts/`,
-    `<script type="application/ld+json">${listLd}</script>`,
-    viewer
-  ) + `<div class="wrap">
-<h1>全部配件 · 按品牌分类</h1>
-<p class="lead">共 <b>${fmtNum(totalCodes)}</b> 个 OE 编码（含交叉码），分布在 <b>${fmtNum(grouped.size)}</b> 个品牌。点击品牌查看该品牌下全部 OE。</p>
-<div class="groups">${cards}</div></div>${FOOTER.footer()}
-</body></html>`)
+  res.setHeader('Cache-Control', 'private, no-store')
+  return res.status(200).send(head(title+' | BYWOP',desc,BASE+prefix+'/parts/',`<script type="application/ld+json">${listLd}</script>`,viewer,null,lang) +
+    `<main class="wrap catalog-wrap"><h1>${title}</h1><p class="lead">${desc}</p>
+    ${filterForm(en,'')}<div id="catalogDefault" class="brand-grid">${cards}</div></main>${FOOTER.footer(lang)}</body></html>`)
 }
 
-
+function filterForm(en, key) {
+  const examples = en ? ['OE number or BY model','Vehicle, e.g. Astra','Engine code, year or displacement'] : ['OE 编号或 BY 型号','车型，如 Astra','发动机代号、年款或排量']
+  return `<form class="catalog-filter" data-brand="${esc(key)}" role="search">
+    ${examples.map((s,i) => `<input type="search" name="f${i}" placeholder="${s}" aria-label="${s}" maxlength="80">`).join('')}
+    <button type="reset">${en ? 'Clear' : '重置'}</button></form>
+    <div class="catalog-tools"><a href="/batch.html?lang=${en?'en':'zh'}">${en?'Batch OE lookup':'批量 OE 查询'} ↗</a>
+    <a href="/quote.html?lang=${en?'en':'zh'}">${en?'Quote list':'询价清单'} →</a></div>
+    <p id="catalogStatus" aria-live="polite"></p><div class="sku-grid" id="catalogResults"></div>`
+}

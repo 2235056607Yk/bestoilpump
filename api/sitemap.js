@@ -85,7 +85,10 @@ module.exports = async function handler(req, res) {
     const lm = dataTs || null
     rows.push(urlEntry(`${BASE}/`, lm, 'daily', '1.0',
       `<xhtml:link rel="alternate" hreflang="zh-Hans" href="${BASE}/"/>` +
-      `<xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/oe/"/>`))
+      `<xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/"/>`))
+    rows.push(urlEntry(`${BASE}/en/`, lm, 'daily', '1.0',
+      `<xhtml:link rel="alternate" hreflang="zh-Hans" href="${BASE}/"/><xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/"/>`))
+    for(const page of ['parts/', 'about', 'service', 'news']) rows.push(urlEntry(BASE+'/en/'+page, lm, 'weekly', '0.8'))
     rows.push(urlEntry(`${BASE}/parts/`, lm, 'weekly', '0.9'))
     rows.push(urlEntry(`${BASE}/oe/`, lm, 'daily', '0.9',
       `<xhtml:link rel="alternate" hreflang="zh-CN" href="${BASE}/oe/"/>` +
@@ -112,6 +115,7 @@ module.exports = async function handler(req, res) {
     const brands = new Set()
     for (const d of data) brands.add(brandOf(d))
     for (const b of brands) {
+      rows.push(urlEntry(BASE+"/en/parts/"+slugOf(b)+"/",null,"weekly","0.7"))
       rows.push(urlEntry(`${BASE}/parts/${slugOf(b)}/`, null, 'weekly', '0.7'))
     }
   } else if (part === 'oe') {

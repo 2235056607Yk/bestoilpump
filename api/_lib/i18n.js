@@ -352,9 +352,24 @@ function translatePos(pos, lang) {
   return enFallback('pos', pos, l, normalizeCjk(out))
 }
 
+
+const OE_EN = {
+  '印尼市场':'Indonesia', '其他':'Other', '别克GM':'Buick / GM',
+  '新君威':'New Regal', '老款科帕奇':'Earlier Captiva', '安德拉':'Antara', '赛欧':'Sail',
+  '朗逸':'Lavida', '齿':' teeth', '迈腾':'Magotan', '新桑塔纳新捷达':'New Santana / New Jetta',
+  '波罗':'Polo', '神行者':'Freelander', '老款伊兰特':'Earlier Elantra', '索纳塔':'Sonata',
+  '雅阁':'Accord', '思域':'Civic', '帕杰罗Pajero':'Pajero', '威驰':'Vios', '花冠':'Corolla',
+  '威志':'Weizhi', '转子比1315厚50丝':'rotor thickness differs from 1315, confirm dimensions before ordering',
+  '货车':' truck', '帕金斯':'Perkins', '切诺基':'Cherokee'
+}
 function translateModel(model, lang) {
   const l = norm(lang)
-  let out = String(model || '').trim()
+  let out = String(model || '').trim().replace(/\/{2,}/g, '/').replace(/\/$/, '')
+  if (l === 'en' && /[一-龥]/.test(out)) {
+    for (const [source, replacement] of Object.entries(OE_EN)) {
+      if (out.includes(source)) out = out.split(source).join(replacement)
+    }
+  }
   if (!out) return out
   out = latinBrandIn(out, l)
   if (l === 'zh') return out

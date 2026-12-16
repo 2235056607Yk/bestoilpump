@@ -1,0 +1,48 @@
+body{margin:0;background:#f3f5f7;color:#131b25;font:15px/1.55 Arial,"Microsoft YaHei",sans-serif}
+main *{box-sizing:border-box}
+main [hidden]{display:none!important}
+.auth-shell,.account-shell{width:min(1160px,92%);margin:0 auto;padding:clamp(32px,5vw,72px) 0 70px}
+.auth-shell{display:flex;align-items:center;justify-content:center;min-height:calc(100svh - 80px)}
+.member-panel{padding:clamp(20px,3vw,34px);background:white;border:1px solid #e1e5eb;border-radius:14px;box-shadow:0 6px 22px #151d2905;min-width:0}
+.auth-panel{width:min(450px,100%);box-shadow:0 14px 60px #1729430c}
+main h1,main h2,main p{margin:0}
+main h1{font-size:clamp(26px,3.5vw,36px);line-height:1.2;letter-spacing:-.03em;margin:6px 0 18px}
+main h2{font-size:19px;line-height:1.25}
+main p{color:#596673;line-height:1.7;font-size:14px}
+main p:empty{display:none}
+main a{color:#b30a2b;text-decoration:none;font-weight:bold;display:inline-block}
+main a:hover{text-decoration:underline}
+.mark{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:12px;letter-spacing:2px;color:#536477}
+.mark:before{content:"";height:3px;width:26px;background:#c8102e}
+main button,main .primary{font:600 14px/1.3 inherit;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;background:#fff;border:1px solid #dbe0e6;border-radius:7px;color:#354151;min-height:38px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center}
+main .primary{background:#c8102e;color:white;border-color:#c8102e}
+main button:hover{border-color:#a5b0bf}
+main .primary:hover{background:#ac0927;text-decoration:none}
+main button:disabled{opacity:.65;cursor:wait}
+main label{display:block;margin:15px 0 6px;color:#394353;font-size:14px}
+main input:not([type=checkbox]){padding:11px 12px;font-size:16px;width:100%;height:46px;color:#172332;background:#fbfcfd;border:1px solid #ccd3dd;border-radius:7px}
+main :focus-visible{outline:2px solid #cf1339;outline-offset:2px}
+main form .primary{margin-top:20px;min-height:46px}
+.auth-panel .primary{width:100%;font-size:16px}
+.auth-panel .remember{display:flex;gap:8px;align-items:center}
+.remember input{margin:0;width:17px;height:17px;accent-color:#bd0d30}
+.switch,.search-link{text-align:center;display:block;margin:16px auto 0;padding:4px}
+.search-link{font-size:14px;border-top:1px solid #e5e9ee;padding-top:18px;color:#5b6777;font-weight:400}
+#msg:not(:empty),#passwordNotice:not(:empty),#accountNotice:not(:empty){font-size:14px;color:#a40a22;margin:12px 0}
+#accountNotice.ok,#passwordNotice.ok{color:#126648}
+.member-bar,.member-links,.section-head,.list-row,#pending{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.member-bar{margin:0 0 26px}
+#identity{word-break:break-all;color:#46566a}
+.member-links{font-size:14px;justify-content:flex-start}
+.member-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
+.section-head{border-bottom:1px solid #e6e9ee;padding-bottom:15px;min-height:56px;margin-bottom:12px;font-size:14px}
+.member-list{max-height:385px;overflow:auto;overscroll-behavior:contain}
+.list-row{padding:12px 0;border-bottom:1px solid #edf0f4;font-size:14px;overflow-wrap:anywhere}
+.list-row:last-child{border:0}
+.list-row a:first-child{color:#151d29;flex:1}
+.list-row p{width:100%}
+.list-row time{font-size:13px;color:#667687}
+.list-row small{font-size:13px;color:#99132c;background:#fff0f3;padding:3px 10px;border-radius:20px}
+#pending{background:#eef1f5;border-radius:8px;padding:12px}
+@media(max-width:820px){.member-grid{grid-template-columns:1fr;gap:14px}.member-links{gap:10px;font-size:13px}.member-links>*{padding:8px}.member-panel button{min-height:42px}.auth-panel .primary{min-height:46px}}
+

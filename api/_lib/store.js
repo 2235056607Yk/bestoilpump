@@ -23,7 +23,7 @@ function useNeon() {
 }
 
 async function kvCmd(cmd) {
-  if (useNeon()) throw new Error('Neon 模式下应使用 db.js')
+  if (!KV_URL || !KV_TOKEN) throw new Error('KV 未配置')
   const r = await fetch(KV_URL, {
     method: 'POST',
     headers: {
@@ -80,11 +80,15 @@ async function kvGetUser(username) {
 async function kvSaveUser(user) {
   if (!kvEnabled()) throw new Error('KV 未配置')
   if (useNeon()) {
-    try {
-      await repo.saveUser(user)
-    } catch (e) {
-      await db.ensureTable()
-      await db.kvSet(userKey(user.username), JSON.stringify(user))
+    // Administrative updates must not restore an old password on a concurrent change.
+    await repo.ensureSchema()
+    const write = await db.sql(
+      'UPDATE users SET role=$2,active=$3,updated_at=now() WHERE username=$1 AND hash=$4 RETURNING username',
+      [user.username, user.role, user.active !== false, user.hash])
+    if (!write.rows.length) {
+      if (!await db.kvGet(userKey(user.username))) throw new Error('用户信息已变化，请刷新后重试')
+      const migrated = await repo.createUser(user)
+      if (!migrated) throw new Error('用户信息已变化，请刷新后重试')
     }
     return
   }

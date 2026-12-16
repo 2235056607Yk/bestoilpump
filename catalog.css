@@ -1,0 +1,46 @@
+.catalog-wrap,.related{max-width:1140px;margin:32px auto 64px}
+.catalog-wrap *,.gallery *{box-sizing:border-box}
+.catalog-wrap [hidden]{display:none!important}
+.catalog-wrap h1{font-size:clamp(28px,3vw,42px);line-height:1.2;margin:20px 0 12px}
+.catalog-filter{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:10px;margin:24px 0 12px}
+.catalog-filter input,.catalog-filter button,.catalog-tools a{min-width:0;font:inherit;font-size:15px;border:1px solid #464d57;padding:13px 14px;border-radius:8px;background:#1c222c;color:#f5f7fa}
+.catalog-filter input::placeholder{color:#bac2cd}
+.catalog-filter button,.angles button,#zoomPump,.catalog-tools a{cursor:pointer}
+.catalog-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.catalog-tools a{padding:9px 16px;text-decoration:none}
+.catalog-tools a:first-child,.oe-tools .primary-quote{background:#c8102e;border-color:#c8102e;color:white}
+.brand-grid,.sku-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.brand-card,.sku{display:flex;background:#fff;border:1px solid #e2e6ec;color:#172132;border-radius:12px;padding:22px;gap:8px;text-decoration:none}
+.brand-card{align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand-card strong,.sku strong{font-size:18px}
+.brand-card span{color:#b60c28;font-size:14px}
+.brand-card:hover,.sku:hover{border-color:#c8102e;color:#b60c28;box-shadow:0 4px 18px #151c2914}
+.sku{flex-direction:column;line-height:1.42;overflow-wrap:anywhere}
+.sku span,.sku small{color:#4a596e;font-size:14px}
+.sku img{width:100%;height:155px;object-fit:contain;margin:0 auto 8px}
+#zoomPump{position:relative;border:0;width:100%;cursor:zoom-in}
+#zoomPump span,#pumpPhoto button{position:absolute;right:12px;top:12px;border:0;font:22px Arial;color:white;background:#112032;border-radius:50%;padding:8px 12px}
+#pumpPhoto{background:white;max-width:92vw;max-height:92vh;border:none;padding:28px;border-radius:12px}
+#pumpPhoto button{cursor:pointer}
+#pumpPhoto img{max-width:80vw;max-height:78vh;display:block}
+#pumpPhoto::backdrop{background:#10151fd9}
+.angles{display:flex;gap:10px;flex-wrap:wrap;margin:12px auto}
+.angles button{border:2px solid transparent;border-radius:7px;padding:5px;background:white}
+.angles button[aria-pressed=true]{border-color:#c8102e}
+.angles img{width:58px;height:54px;object-fit:contain}
+body.detail-layout .oe-tools .primary-quote{order:-2;font-weight:bold}
+body.detail-layout .oe-tools a,body.detail-layout .oe-tools button{min-height:38px;height:auto;line-height:1.3;padding:10px 12px;text-align:center;justify-content:center;white-space:normal}
+body.detail-layout .oe-tools a.wa{background:#21392f;border:1px solid #3d765e;color:#e7fff2}
+.print-contact{display:none}
+@media(max-width:850px){.brand-grid,.sku-grid,.catalog-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-card,.sku{padding:14px}.sku img{height:110px}}
+@media(max-width:580px){.catalog-filter{grid-template-columns:1fr}.sku-grid{grid-template-columns:1fr}.brand-grid{gap:9px}.brand-card strong{font-size:16px}.catalog-filter input{font-size:16px}.catalog-tools a{font-size:14px;padding:10px}.oe-info th{width:26%;white-space:normal}.oe-info td{overflow-wrap:anywhere}.related{margin:25px auto}}
+@media print{
+ body.detail-layout,body.detail-layout *{background:white!important;color:#111!important;text-shadow:none!important;box-shadow:none!important;border-color:#ccc!important;animation:none!important;opacity:1!important;transform:none!important}
+ body.detail-layout :is(header,footer,.oe-tools,.related,.angles,#zoomPump span,.crumb,.cross-toggle,.copy-toast,#bywop-nav){display:none!important}
+ body.detail-layout .oe-card{display:block;padding:8px}
+ body.detail-layout #zoomPump{height:55mm}
+ body.detail-layout td,body.detail-layout th{font-size:10pt;padding:4px}
+ .print-contact{display:block;font-size:10pt}
+}
+
+.info-faq{display:block;padding:19px;margin:14px 0;background:#1b2129;border:1px solid #34404c;border-radius:10px;color:#fff}.info-faq summary{cursor:pointer;font-weight:600}.info-faq p{margin:14px 0 0}.catalog-wrap .gal img{max-width:100%;object-fit:cover}

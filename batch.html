@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>批量 OE 查询 · Batch OE lookup | BYWOP</title><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/batch.css">
+<script defer src="/bywop-nav.js"></script><script defer src="/quote.js"></script><script defer src="/vendor/fflate.js"></script><script defer src="/batch-sheet.js"></script><script defer src="/batch.js"></script></head>
+<body><div id="bywop-nav"></div>
+<main><a id="products" href="/parts/" data-en="← Product catalog">← 产品目录</a>
+<h1 data-en="Batch OE lookup">批量 OE 查询</h1>
+<p data-en="Paste one OE number or BYWOP model per line. Add a quantity in the second column if needed.">每行输入一个 OE 号或 BYWOP 型号，可在第二列填写数量。</p>
+<section><label for="numbers" data-en="OE number or model · Quantity">OE 号或型号 · 数量</label>
+<textarea id="numbers" maxlength="20000" rows="6" spellcheck="false" placeholder="646041, 100&#10;BY-1158, 200&#10;06A115105B, 150"></textarea>
+<div class="tools"><button id="match" class="primary" data-en="Find matches">查询匹配</button>
+<button id="upload" data-en="Import Excel / CSV">导入 Excel / CSV</button>
+<input id="file" type="file" accept=".csv,.txt,.xlsx" hidden>
+<button id="example" data-en="Download template">下载模板</button></div>
+<p class="hint" data-en="Up to 200 rows · XLSX first sheet, CSV or TXT · 2 MB. Use text cells to retain leading zeros. Files are processed on your device.">最多 200 行，支持 XLSX 首个工作表、CSV 和 TXT，文件不超过 2 MB。编号列请用文本格式保留前导零。文件仅在本机解析。</p></section>
+<p role="status" id="status"></p>
+<section id="output" hidden><div class="tools"><button class="primary" id="add" data-en="Add selected to quote">勾选加入询价单</button><a id="list" href="/quote.html" data-en="View quote list →">查看询价单 →</a><button id="save" data-en="Export Excel">导出 Excel</button><button id="csv" data-en="Export CSV">导出 CSV</button></div>
+<p class="hint" data-en="Review multiple matches individually. Confirm fitment before ordering.">一号多款时请逐个核实并勾选，下单前请确认适配。</p>
+<div class="scroller"><table><thead><tr><th data-en="Select">选择</th><th data-en="Input">输入编号</th><th data-en="Result">匹配情况</th><th data-en="Model">产品型号</th><th>OE</th><th data-en="Qty">数量</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<p><a href="mailto:camilla@bywop.cn">camilla@bywop.cn</a> · <a target="_blank" rel="noopener" href="https://wa.me/8613656694057">WhatsApp ↗</a></p>
+</main></body></html>

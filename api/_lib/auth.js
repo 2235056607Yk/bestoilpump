@@ -137,14 +137,18 @@ function parseCookies(header) {
       if (i < 1) return
       const k = part.slice(0, i).trim()
       const v = part.slice(i + 1).trim()
-      if (k) out[k] = decodeURIComponent(v)
+      if (k) { try { out[k] = decodeURIComponent(v) } catch (_) {} }
     })
   return out
 }
 
+function credentialStamp(user) {
+  return crypto.createHmac('sha256', SECRET).update('session:' + user.salt + ':' + user.hash).digest('base64url')
+}
+
 function createSession(user, remember) {
   const ttl = remember ? REMEMBER_DAYS * 86400 * 1000 : SESSION_HOURS * 3600 * 1000
-  return sign({ u: user.username, r: user.role, exp: Date.now() + ttl })
+  return sign({ u: user.username, r: user.role, v: credentialStamp(user), exp: Date.now() + ttl })
 }
 
 function setCookie(res, value, maxAgeSeconds) {
@@ -218,6 +222,9 @@ module.exports = {
   setCookie,
   clearCookie,
   getSession,
+  credentialStamp,
+  parseCookies,
+  verifyToken,
   json,
   readJson,
 }

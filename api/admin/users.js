@@ -82,6 +82,7 @@ async function saveRemarks(map) {
 }
 
 module.exports = async function handler(req, res) {
+  if (req.query && req.query.quotes !== undefined) return require('../_lib/quotes')(req, res)
   const me = await currentUser(req)
   if (!me) return json(res, 401, { error: '请先登录' })
 

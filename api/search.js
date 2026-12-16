@@ -12,7 +12,7 @@ const MODEL_INDEX_TTL = 120 * 1000
 const modelIndexCache = new Map() // lang -> { at, rows: [{d, hay}] }
 
 function normOe(s) {
-  return String(s || '').toLowerCase().replace(/[\s\-/]+/g, '')
+  return String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\-–—_/]+/g, '')
 }
 
 function normText(s) {
@@ -100,7 +100,7 @@ function codesOf(d) {
 
 function buildModelIndex(data, lang) {
   const cached = modelIndexCache.get(lang)
-  if (cached && Date.now() - cached.at < MODEL_INDEX_TTL && cached.size === data.length) return cached.rows
+  if (cached && Date.now() - cached.at < MODEL_INDEX_TTL && cached.data === data) return cached.rows
   const MX_LANGS = ['zh', 'en', 'ru', 'ja', 'ko']
   const rows = data.map((d) => {
     const models = (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].m && d.tr[lang].m.length)
@@ -124,7 +124,7 @@ function buildModelIndex(data, lang) {
     }
     return { d, models, norm: Array.from(set) }
   })
-  modelIndexCache.set(lang, { at: Date.now(), rows, size: data.length })
+  modelIndexCache.set(lang, { at: Date.now(), rows, data })
   return rows
 }
 
@@ -135,7 +135,7 @@ function looksLikeOe(q) {
 module.exports = async function handler(req, res) {
   const rawQ = (req.query && req.query.q) ? String(req.query.q) : ''
   const lang = normLang(req.query && req.query.lang)
-  const q = rawQ.trim()
+  const q = rawQ.trim().slice(0, 120)
   const data = await getData()
 
   // 同一条记录只保留一次（取最优 rank / score），避免精确命中又出现在其他分类里
@@ -156,75 +156,90 @@ module.exports = async function handler(req, res) {
   const crossHitTitle = new Map()
 
   if (q) {
-    const rows = buildModelIndex(data, lang)
-    const rowBySlug = new Map(rows.map((r) => [r.d.s, r]))
-    // 1) 精准匹配：任一 OE 码、型号完全一致，或某条适配车型完全一致
-    for (const d of data) {
-      const codes = codesOf(d)
-      let exact = false
-      if (nq) {
-        for (const c of codes) {
-          if (normOe(c) === nq) { exact = true; break }
+    const identifiers = data.filter(d => nq && (normOe(d.model) === nq || codesOf(d).some(c => normOe(c) === nq)))
+    if (identifiers.length) {
+      for (const d of identifiers) {
+        push(d, 0, 1)
+        exactSlugs.add(d.s)
+      }
+    } else {
+      const rows = buildModelIndex(data, lang)
+      const rowBySlug = new Map(rows.map((r) => [r.d.s, r]))
+      // 1) 精准匹配：任一 OE 码、型号完全一致，或某条适配车型完全一致
+      for (const d of data) {
+        const codes = codesOf(d)
+        let exact = false
+        if (nq) {
+          for (const c of codes) {
+            if (normOe(c) === nq) { exact = true; break }
+          }
+          if (!exact && d.model && normOe(d.model) === nq) exact = true
         }
-        if (!exact && d.model && normOe(d.model) === nq) exact = true
-      }
-      if (!exact && tq) {
-        const row = rowBySlug.get(d.s)
-        if (row && row.norm.includes(tq)) exact = true
-      }
-      if (exact) { push(d, 0, 1); exactSlugs.add(d.s); continue }
-      // 型号 / OE 前缀
-      let pref = false
-      if (nq && nq.length >= 3) {
-        for (const c of codes) {
-          if (normOe(c).startsWith(nq)) { pref = true; break }
+        if (!exact && tq) {
+          const row = rowBySlug.get(d.s)
+          if (row && row.norm.includes(tq)) exact = true
         }
-        if (!pref && d.model && normOe(d.model).startsWith(nq)) pref = true
+        if (exact) { push(d, 0, 1); exactSlugs.add(d.s); continue }
+        // 型号 / OE 前缀
+        let pref = false
+        if (nq && nq.length >= 3) {
+          for (const c of codes) {
+            if (normOe(c).startsWith(nq)) { pref = true; break }
+          }
+          if (!pref && d.model && normOe(d.model).startsWith(nq)) pref = true
+        }
+        if (pref) push(d, 1, 0.99)
       }
-      if (pref) push(d, 1, 0.99)
-    }
 
-    // 1.5) 交叉码命中：查的是替换码时，把对应的主 OE 也带出来
-    if (nq.length >= 4) {
-      const matches = await cross.matchesOf(q)
-      if (matches.length) {
-        const byNorm = new Map()
+      // 1.5) 交叉码命中：查的是替换码时，把对应的主 OE 也带出来
+      if (nq.length >= 4) {
+        const matches = await cross.matchesOf(q)
+        if (matches.length) {
+          const byNorm = new Map()
+          for (const d of data) {
+            for (const c of codesOf(d)) {
+              const key = normOe(c)
+              if (!byNorm.has(key)) byNorm.set(key, [])
+              byNorm.get(key).push(d)
+            }
+          }
+          for (const m of matches) {
+            for (const d of byNorm.get(normOe(m.oe)) || []) {
+              push(d, 0, 0.98)
+              if (!crossHitTitle.has(d.s)) crossHitTitle.set(d.s, m.cross)
+            }
+          }
+        }
+      }
+
+      // 完整车型、交叉码和编号前缀命中时不混入相似车型。
+      if (exactSlugs.size || crossHitTitle.size) {
+        for (const key of best.keys()) if (!exactSlugs.has(key) && !crossHitTitle.has(key)) best.delete(key)
+      } else if (!/^by\d+$/i.test(nq) && !/^\d{4,}$/.test(nq)) {
+        for (const row of rows) {
+          let best = 0
+          for (const nm of row.norm) {
+            if (!nm) continue
+            const s = similarity(tq, nm)
+            if (s > best) best = s
+            if (best >= 0.999) break
+          }
+          if (best >= 0.45) {
+            // 车型命中排在 OE 命中之后
+            push(row.d, 2, best)
+          }
+        }
+
+        // 3) 配件名称 / 安装位置 兜底
         for (const d of data) {
-          for (const c of codesOf(d)) byNorm.set(normOe(c), d)
-        }
-        for (const m of matches) {
-          const d = byNorm.get(normOe(m.oe))
-          if (!d) continue
-          push(d, 0, 0.98)
-          // 客户搜的那个交叉码作为展示标题
-          if (!crossHitTitle.has(d.s)) crossHitTitle.set(d.s, m.cross)
+          const nName = normText(translatePart(d.n, lang))
+          const nPos = normText(translatePos(d.p, lang))
+          const s1 = nName ? similarity(tq, nName) : 0
+          const s2 = nPos ? similarity(tq, nPos) : 0
+          const s = Math.max(s1 * 0.9, s2 * 0.75)
+          if (s >= 0.62) push(d, 3, s)
         }
       }
-    }
-
-    // 2) 车型模糊搜索（含各语言品牌别名）
-    for (const row of rows) {
-      let best = 0
-      for (const nm of row.norm) {
-        if (!nm) continue
-        const s = similarity(tq, nm)
-        if (s > best) best = s
-        if (best >= 0.999) break
-      }
-      if (best >= 0.45) {
-        // 车型命中排在 OE 命中之后
-        push(row.d, 2, best)
-      }
-    }
-
-    // 3) 配件名称 / 安装位置 兜底
-    for (const d of data) {
-      const nName = normText(translatePart(d.n, lang))
-      const nPos = normText(translatePos(d.p, lang))
-      const s1 = nName ? similarity(tq, nName) : 0
-      const s2 = nPos ? similarity(tq, nPos) : 0
-      const s = Math.max(s1 * 0.9, s2 * 0.75)
-      if (s >= 0.62) push(d, 3, s)
     }
   }
 
@@ -248,7 +263,7 @@ module.exports = async function handler(req, res) {
     return String(a.d.oe).length - String(b.d.oe).length
   })
 
-  const top = results.slice(0, LIMIT)
+  const top = results.slice(0, req.query?.suggest === '1' ? 6 : LIMIT)
   const crossMap = await cross.map()
 
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
@@ -257,6 +272,7 @@ module.exports = async function handler(req, res) {
     q,
     lang,
     count: top.length,
+    total: results.length,
     exact: top.length && exactSlugs.has(top[0].d.s) ? top[0].d.oe : '',
     results: top.map(({ d, score }) => {
       const g = crossMap.get(cross.norm(d.oe))

@@ -24,16 +24,6 @@
       "permanent": true
     },
     {
-      "source": "/en/about",
-      "destination": "/about",
-      "permanent": true
-    },
-    {
-      "source": "/en/about/",
-      "destination": "/about",
-      "permanent": true
-    },
-    {
       "source": "/search",
       "destination": "/app.html",
       "permanent": true
@@ -45,12 +35,12 @@
     },
     {
       "source": "/en/search",
-      "destination": "/app.html",
+      "destination": "/en/",
       "permanent": true
     },
     {
       "source": "/en/search/",
-      "destination": "/app.html",
+      "destination": "/en/",
       "permanent": true
     },
     {
@@ -65,6 +55,70 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/en",
+      "destination": "/home-en.html"
+    },
+    {
+      "source": "/en/",
+      "destination": "/home-en.html"
+    },
+    {
+      "source": "/en/about",
+      "destination": "/api/parts?page=about&lang=en"
+    },
+    {
+      "source": "/en/about/",
+      "destination": "/api/parts?page=about&lang=en"
+    },
+    {
+      "source": "/en/service",
+      "destination": "/api/parts?page=service&lang=en"
+    },
+    {
+      "source": "/en/service/",
+      "destination": "/api/parts?page=service&lang=en"
+    },
+    {
+      "source": "/en/news",
+      "destination": "/api/parts?page=news&lang=en"
+    },
+    {
+      "source": "/en/news/",
+      "destination": "/api/parts?page=news&lang=en"
+    },
+    {
+      "source": "/en/news/:id",
+      "destination": "/api/parts?page=news&id=:id&lang=en"
+    },
+    {
+      "source": "/en/news/:id/",
+      "destination": "/api/parts?page=news&id=:id&lang=en"
+    },
+    {
+      "source": "/en/parts",
+      "destination": "/api/parts?list=1&lang=en"
+    },
+    {
+      "source": "/en/parts/",
+      "destination": "/api/parts?list=1&lang=en"
+    },
+    {
+      "source": "/en/parts/:group/page:page",
+      "destination": "/api/parts?slug=:group&page=:page&lang=en"
+    },
+    {
+      "source": "/en/parts/:group/page:page/",
+      "destination": "/api/parts?slug=:group&page=:page&lang=en"
+    },
+    {
+      "source": "/en/parts/:group",
+      "destination": "/api/parts?slug=:group&group=:group&lang=en"
+    },
+    {
+      "source": "/en/parts/:group/",
+      "destination": "/api/parts?slug=:group&group=:group&lang=en"
+    },
     {
       "source": "/baidu_verify_(.*)",
       "destination": "/api/parts?page=baidu&code=$1"
@@ -233,6 +287,14 @@
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
         }
       ]
     }

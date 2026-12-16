@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Request a quote | BYWOP</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/quote.css">
+  <script defer src="/quote.js"></script>
+  <script defer src="/bywop-nav.js"></script>
+  <script defer src="/quote-form.js"></script>
+</head>
+<body>
+<div id="bywop-nav"></div>
+<main class="rfq">
+  <div class="rfq-intro">
+    <div><a class="rfq-back" href="/parts/" id="back" data-zh="← 继续浏览产品">← Continue browsing</a>
+    <h1 data-zh="询价清单">Request a quote</h1>
+    <p data-zh="填写产品型号或 OE 编码与数量，无需注册即可询价。">Add a model or OE number and quantity. No account required.</p></div>
+    <a class="rfq-outline" id="batch" href="/batch.html" data-zh="批量查询 OE 编码 ↗">Look up multiple OE numbers ↗</a>
+  </div>
+  <section id="confirmation" class="rfq-card" tabindex="-1" hidden>
+    <strong data-zh="询盘已提交">Request received</strong>
+    <p id="receipt"></p>
+    <a id="account" href="/account.html" data-zh="查看我的询盘 →">View my requests →</a>
+  </section>
+  <div class="rfq-grid">
+    <section class="rfq-card">
+      <h2><span data-zh="产品与数量">Products & quantities</span><small id="totals"></small></h2>
+      <p id="empty" data-zh="清单还没有产品。请在下方添加，或从产品详情页加入。">Your list is empty. Add a part below or select one from the catalog.</p>
+      <div id="items"></div>
+      <form id="addPart">
+        <label><span data-zh="型号">Model</span><input id="part" maxlength="64" placeholder="BY-1030"></label>
+        <label><span data-zh="OE 编码">OE number</span><input id="oe" maxlength="80" placeholder="646041"></label>
+        <label><span data-zh="数量">Qty</span><input id="qty" type="number" min="1" max="999999" value="1" required></label>
+        <button class="rfq-dark" type="submit" data-zh="添加">Add</button>
+      </form>
+      <p id="cartMessage" role="status"></p>
+      <p class="rfq-hint" data-zh="最多 100 款。相同型号合并为一行，保留较大数量。">Up to 100 items. Duplicate models keep the higher quantity.</p>
+      <div class="rfq-alt">
+        <h3 data-zh="也可以直接联系销售">Contact sales directly</h3>
+        <p data-zh="以下方式仅带入清单，需在应用中自行发送。不会同时提交至网站。">These options open a draft with your parts list. Send it in your app. No website request is submitted.</p>
+        <div><button type="button" id="wa" class="rfq-outline">WhatsApp ↗</button><button type="button" id="mail" class="rfq-outline" data-zh="电子邮件 ↗">Email ↗</button><button type="button" id="copy" class="rfq-outline" data-zh="复制清单">Copy list</button></div>
+        <p id="draftMessage" role="status"></p>
+        <textarea id="manualCopy" hidden readonly aria-label="Parts list"></textarea>
+      </div>
+    </section>
+    <form id="sendQuote" class="rfq-card">
+      <h2 data-zh="联系方式">Contact details</h2>
+      <div class="rfq-fields">
+        <label><span data-zh="联系人 *">Name *</span><input name="name" autocomplete="name" maxlength="80" required></label>
+        <label><span data-zh="公司名称">Company</span><input name="company" autocomplete="organization" maxlength="120"></label>
+        <label class="rfq-wide"><span data-zh="电子邮箱 *">Email *</span><input name="email" autocomplete="email" type="email" maxlength="254" required></label>
+        <label><span data-zh="国家或地区 *">Country / region *</span><input name="country" autocomplete="country-name" maxlength="80" required></label>
+        <label><span>WhatsApp</span><input name="phone" type="tel" autocomplete="tel" maxlength="32" placeholder="+86 …"></label>
+        <label class="rfq-wide"><span data-zh="车型、交期或其他要求">Vehicle, delivery or other requirements</span><textarea name="notes" rows="3" maxlength="1500"></textarea></label>
+        <label class="rfq-wide"><span data-zh="零件参考照片（JPG、PNG 或 WebP，最大 5 MB）">Part photo (JPG, PNG or WebP, max 5 MB)</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <label hidden aria-hidden="true">Website<input name="website" autocomplete="off" tabindex="-1"></label>
+      </div>
+      <a href="/privacy.html?lang=en" target="_blank" rel="noopener" id="privacy" data-zh="隐私说明">Privacy</a><label class="rfq-consent"><input type="checkbox" name="consent" required><span data-zh="我同意缤元保存以上资料，用于核对配件、报价和跟进本次询盘。">I agree that BYWOP may store these details to confirm fitment, prepare a quote and follow up on this request.</span></label>
+      <button class="rfq-submit" type="submit" data-zh="提交询盘 →">Submit request →</button>
+      <p id="sendMessage" role="alert"></p>
+    </form>
+  </div>
+  <footer>BYWOP &nbsp; · &nbsp; <a href="mailto:camilla@bywop.cn">camilla@bywop.cn</a> &nbsp; · &nbsp; <a href="tel:+8613656694057">+86 136 5669 4057</a></footer>
+</main>
+</body>
+</html>

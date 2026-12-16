@@ -1,211 +1,26 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>玉环缤元机械有限公司 | Yuhuan Binyuan Machinery Co., Ltd. Integrated Data Platform</title>
-  <meta name="description" content="玉环缤元机械有限公司 (Yuhuan Binyuan Machinery Co., Ltd.) is an integrated parts and product data platform. Staff sign in to search internal records by OE number or product number." />
-  <meta name="keywords" content="玉环缤元机械有限公司, BYWOP, BYWOP, Yuhuan BYWOP, 玉环市缤元, 玉环缤元机械有限公司, 缤元, 汽配, 汽车配件, OE number, 商品编号, product data platform" />
-  <!-- 登录页不是公开内容：允许抓取器读取 noindex，避免 robots 阻止后产生“已索引但被 robots 拦截”警告。 -->
-  <meta name="robots" content="noindex,follow" />
-  <link rel="canonical" href="https://www.bestoilpump.com/login" />
-
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="玉环缤元机械有限公司" />
-  <meta property="og:title" content="玉环缤元机械有限公司 | Yuhuan Binyuan Machinery Co., Ltd." />
-  <meta property="og:description" content="Integrated parts and product data platform of 玉环缤元机械有限公司 (Yuhuan Binyuan Machinery Co., Ltd.). Search internal records by OE number or product number." />
-  <meta property="og:url" content="https://www.bestoilpump.com/" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:locale:alternate" content="zh_CN" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="玉环缤元机械有限公司 | Yuhuan Binyuan Machinery Co., Ltd." />
-  <meta name="twitter:description" content="Integrated parts and product data platform of 玉环缤元机械有限公司." />
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": "https://www.bestoilpump.com/#organization",
-        "name": "玉环缤元机械有限公司",
-        "legalName": "玉环缤元机械有限公司",
-        "alternateName": ["玉环缤元机械有限公司", "BYWOP", "玉环市缤元", "Yuhuan BYWOP", "Yuhuan Binyuan Machinery Co., Ltd."],
-        "description": "玉环缤元机械有限公司 (Yuhuan Binyuan Machinery Co., Ltd.) auto parts company, operating an integrated parts and product data platform searchable by OE number.",
-        "url": "https://www.bestoilpump.com/",
-        "knowsAbout": ["auto parts", "OE number", "product data", "汽车配件", "OE号"]
-      },
-      {
-        "@type": "WebSite",
-        "@id": "https://www.bestoilpump.com/#website",
-        "url": "https://www.bestoilpump.com/",
-        "name": "玉环缤元机械有限公司",
-        "alternateName": ["玉环缤元机械有限公司 改装油泵制造商", "玉环市缤元 改装油泵制造商"],
-        "inLanguage": ["en", "zh-CN"],
-        "publisher": { "@id": "https://www.bestoilpump.com/#organization" }
-      }
-    ]
-  }
-  </script>
-
-  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" /><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" /><link rel="icon" type="image/png" sizes="144x144" href="/favicon-144.png" /><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body data-title-key="page.title.login">
-  <header class="site">
-    <div class="wrap">
-      <div class="brand"><span class="brand-name" data-i18n="brand.name">玉环缤元机械有限公司</span> <span class="brand-tag" data-i18n="brand.tag">Integrated Data Platform</span></div>
-      <div class="lang-select" data-lang-select></div>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <div class="login-box">
-      <div class="login-head">
-        <h2 data-i18n="login.title">Account Login</h2>
-        <span class="badge-soft" data-i18n="login.badge">Internal System</span>
-      </div>
-
-      <form id="loginForm" novalidate>
-        <label for="username" data-i18n="login.account">Account</label>
-        <input id="username" name="username" autocomplete="username" data-i18n-ph="login.accountPh" placeholder="Enter account" />
-        <label for="password" data-i18n="login.password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" data-i18n-ph="login.passwordPh" placeholder="Enter password" />
-        <label class="remember"><input type="checkbox" id="remember" /> <span data-i18n="login.remember">Auto login (skip login next time)</span></label>
-        <div class="login-actions">
-          <button class="btn primary" type="submit" id="submitBtn" data-i18n="login.submit">Log in</button>
-        </div>
-      </form>
-
-      <div class="msg err" id="msg" role="alert"></div>
-      <div class="login-register"><a href="/register" data-ui="regTitle">注册账号</a></div>
-    </div>
-
-    <section class="site-intro">
-      <h1 data-i18n="intro.h1">玉环缤元机械有限公司 · 改装油泵制造商</h1>
-      <p data-i18n="intro.p1">玉环缤元机械有限公司 (Yuhuan Binyuan Machinery Co., Ltd.) is an integrated parts and product data platform. Staff sign in to search internal records by OE number or product number.</p>
-    </section>
-  </main>
-
-  <footer>
-    <span data-i18n="brand.name">玉环缤元机械有限公司</span><span class="sep">·</span><span data-i18n="brand.tag">改装油泵制造商</span>
-  <div style="text-align:center;font-size:14px;color:#8b8b94;margin-top:16px">
-    <a href="/app.html" data-ui="goSearch" style="color:#c8102e;text-decoration:none">先去查 OE 码</a>
-  </div>
-  </footer>
-
-  <script src="i18n.js"></script>
-  <script>
-    (function () {
-      var LAST_USER = 'zjl_last_user';
-      var REMEMBER = 'zjl_remember';
-      var $ = function (id) { return document.getElementById(id); };
-      var t = function (k) { return window.ZJL_I18N ? ZJL_I18N.t(k) : k; };
-
-      // 已登录则直接进入主界面
-      fetch('api/me', { credentials: 'same-origin' })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (d && d.user) location.replace('app.html'); })
-        .catch(function () {});
-
-      try {
-        var lastUser = localStorage.getItem(LAST_USER);
-        if (lastUser) { $('username').value = lastUser; $('password').focus(); }
-        if (localStorage.getItem(REMEMBER) === '1') $('remember').checked = true;
-      } catch (e) {}
-
-      document.addEventListener('zjl:lang', function () {
-        var btn = $('submitBtn');
-        if (btn && !btn.disabled) btn.textContent = t('login.submit');
-        var msg = $('msg');
-        if (msg && msg.getAttribute('data-code')) {
-          msg.textContent = t('login.err.' + msg.getAttribute('data-code'));
-        }
-      });
-
-      function showError(code) {
-        var msg = $('msg');
-        msg.setAttribute('data-code', code);
-        msg.textContent = t('login.err.' + code);
-      }
-
-      $('loginForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var msg = $('msg');
-        var btn = $('submitBtn');
-        msg.textContent = '';
-        msg.removeAttribute('data-code');
-
-        var username = $('username').value.trim();
-        var password = $('password').value;
-        var remember = $('remember').checked;
-
-        if (!username) { showError('account'); $('username').focus(); return; }
-        if (!password) { showError('password'); $('password').focus(); return; }
-
-        btn.disabled = true;
-        btn.textContent = t('login.submitting');
-
-        fetch('api/login', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: username, password: password, remember: remember })
-        })
-          .then(function (res) {
-            return res.json().catch(function () { return {}; }).then(function (data) {
-              if (!res.ok) {
-                var code = data.code || (res.status === 401 ? 'credentials' : 'failed');
-                throw new Error(code);
-              }
-              return data;
-            });
-          })
-          .then(function () {
-            try {
-              localStorage.setItem(LAST_USER, username);
-              if (remember) localStorage.setItem(REMEMBER, '1');
-              else localStorage.removeItem(REMEMBER);
-            } catch (e) {}
-            location.href = 'app.html';
-          })
-          .catch(function (err) {
-            var msgEl = $('msg');
-            var known = ['account', 'password', 'credentials'];
-            var code = known.indexOf(err.message) >= 0 ? err.message : 'failed';
-            msgEl.setAttribute('data-code', code);
-            msgEl.textContent = t('login.err.' + code);
-            btn.disabled = false;
-            btn.textContent = t('login.submit');
-          });
-      });
-    })();
-  </script>
-  <script src="ui-i18n.js"></script>
-  <script>
-    (function () {
-      function apply() {
-        if (!window.ZJL_UI) return;
-        Array.prototype.forEach.call(document.querySelectorAll('[data-ui]'), function (el) {
-          el.textContent = ZJL_UI.t(el.getAttribute('data-ui'));
-        });
-      }
-      apply();
-      window.addEventListener('load', apply);
-      document.addEventListener('zjl:lang', apply);
-    })();
-  </script>
-
-  <footer class="site-footer">
-    <strong>玉环缤元机械有限公司</strong>
-    <div>地址：玉环市坎门街道科技工业园区</div>
-    <div>外贸经理：<a href="tel:+8613656694057">+86 136 5669 4057</a>　业务经理：<a href="tel:+8613656576669">+86 136 5657 6669</a></div>
-    <div>邮箱：<a href="mailto:camilla@bywop.cn">camilla@bywop.cn</a></div>
-  </footer>
-</body>
-</html>
-
-
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow"><title>登录 · BYWOP</title>
+<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/member.css">
+</head><body>
+<div id="bywop-nav"></div><script defer src="/bywop-nav.js"></script>
+<main class="auth-shell">
+  <section class="member-panel auth-panel">
+    <div class="mark">BYWOP</div>
+    <h1 data-i18n="login.title">账号登录</h1>
+    <form id="loginForm" method="post" action="/api/login">
+      <label for="username" data-i18n="login.account">账号</label>
+      <input id="username" name="username" autocomplete="username" autocapitalize="none" required>
+      <label for="password" data-i18n="login.password">密码</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <label class="remember"><input type="checkbox" id="remember"><span data-i18n="login.remember">自动登录</span></label>
+      <button class="primary" type="submit" id="submitBtn" data-i18n="login.submit">登录</button>
+    </form>
+    <div id="msg" role="alert"></div>
+    <a id="switchAuth" class="switch" href="/register" data-ui="regTitle">注册账号</a>
+    <a class="search-link" href="/" data-ui="goSearch">先去查 OE 码</a>
+  </section>
+</main>
+<script src="/i18n.js"></script><script src="/ui-i18n.js"></script><script src="/member-auth.js"></script>
+</body></html>

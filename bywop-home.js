@@ -1,0 +1,151 @@
+document.addEventListener('DOMContentLoaded',()=>{
+  'use strict'
+  const $=id=>document.getElementById(id)
+  const lang=window.ZJL_UI.lang(),zh=lang==='zh',prefix=zh?'':'/en'
+  const t=(z,e)=>zh?z:e, ui=k=>ZJL_UI.t(k)
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
+  const productUrl=row=>prefix+'/oe/'+encodeURIComponent(row.slug)+'/'
+  const img=row=>/^\/images\/[\w./-]+$/.test(row.img||'')?row.img:'/images/oe/placeholder.svg'
+  document.querySelectorAll('[data-ui]').forEach(n=>n.textContent=ui(n.dataset.ui))
+  if(!['zh','en'].includes(lang))$('q').placeholder=ZJL_I18N.t('app.searchPh')
+  $('filter').placeholder=ui('brandSearchPh')
+  const feature=$('feature'), slides=[feature,...document.querySelectorAll('.cards a')].map(a=>({
+    src:a.querySelector('img').src,title:a.querySelector('strong').textContent,oe:a.querySelector('em,.code').textContent,href:a.href
+  }))
+  let slide=0,paused=reduce
+  function show(i){
+    slide=(i+slides.length)%slides.length
+    const item=slides[slide]
+    feature.href=item.href;feature.querySelector('strong').textContent=item.title
+    feature.querySelector('em').textContent=item.oe
+    Object.assign(feature.querySelector('img'),{src:item.src,alt:item.title})
+    if(!reduce)feature.animate?.([{opacity:.45},{opacity:1}],{duration:380})
+  }
+  function pause(value){
+    paused=value;$('pause').textContent=value?'▷':'Ⅱ'
+    $('pause').setAttribute('aria-label',value?t('播放轮播','Play carousel'):t('暂停轮播','Pause carousel'))
+  }
+  pause(paused)
+  $('pause').onclick=()=>pause(!paused)
+  $('prev').onclick=()=>{pause(true);show(slide-1)}
+  $('next').onclick=()=>{pause(true);show(slide+1)}
+  setInterval(()=>{if(!paused&&!document.hidden&&!$('showcase').matches(':hover,:focus-within')&&$('showcase').getBoundingClientRect().bottom>0)show(slide+1)},6500)
+  if(!reduce && window.IntersectionObserver){
+    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+      if(e.isIntersecting){e.target.classList.add('shown');observer.unobserve(e.target)}
+    }),{threshold:.1})
+    document.querySelectorAll('.reveal').forEach(n=>{n.style.setProperty('--delay',Array.from(n.parentNode.children).indexOf(n)*65+'ms');observer.observe(n)})
+  }
+  const gallery=$('gallery'),photos=[...document.querySelectorAll('.scene')]
+  let current=0
+  function photo(i){
+    current=(i+photos.length)%photos.length
+    const source=photos[current],caption=source.querySelector('span')?.textContent||ui('scenePanorama')
+    Object.assign(gallery.querySelector('img'),{alt:caption,src:'/images/factory-v2/'+source.dataset.full+'-1200.jpg'})
+    gallery.querySelector('span').textContent=caption+'　'+(current+1)+' / '+photos.length
+    if(!gallery.open)gallery.showModal()
+  }
+  photos.forEach((el,i)=>el.onclick=()=>photo(i))
+  $('backPhoto').onclick=()=>photo(current-1);$('nextPhoto').onclick=()=>photo(current+1)
+  $('dismiss').onclick=()=>gallery.close()
+  gallery.onkeydown=e=>{if(e.key==='ArrowLeft')photo(current-1);if(e.key==='ArrowRight')photo(current+1)}
+  gallery.onclick=e=>{if(e.target===gallery)gallery.close()}
+  function number(el,value){
+    if(!Number.isFinite(value))return
+    const start=performance.now()
+    function frame(now){
+      const f=reduce?1:Math.min(1,Math.max(0,(now-start)/700))
+      el.textContent=Math.round(value*(1-(1-f)**3)).toLocaleString('en-US')
+      if(f<1)requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  }
+  async function load(url,signal){
+    const r=await fetch(url,{signal})
+    if(!r.ok)throw Error()
+    return r.json()
+  }
+  load('/api/parts?json=1&lang='+lang).then(d=>{
+    number($('models'),d.models);number($('codes'),d.codes)
+    function brands(){
+      const term=$('filter').value.trim().toLowerCase()
+      $('brands').innerHTML=d.brands.filter(b=>(b.brand+' '+b.label).toLowerCase().includes(term)).map(b=>
+        '<a href="'+prefix+'/parts/'+encodeURIComponent(b.slug)+'/">'+esc(b.label||b.brand)+'<b>'+esc(b.count)+'</b></a>').join('')||t('未找到品牌','No matching brand')
+    }
+    $('filter').oninput=brands;brands()
+  }).catch(()=>{$('filter').hidden=true})
+  if(zh)load('/api/parts?page=news&json=1&latest=1').then(({latest})=>{
+    if(latest)Object.assign($('latest'),{href:'/news/'+encodeURIComponent(latest.id),hidden:false,textContent:latest.title})
+  }).catch(()=>{})
+  const form=$('searchForm'),q=$('q'),list=$('suggestions'),out=$('matches')
+  const query=kw=>'/api/search?lang='+lang+'&q='+encodeURIComponent(kw)
+  let active=-1,timer,ac,searchCall
+  function hide(){
+    clearTimeout(timer);ac?.abort();active=-1;list.hidden=true
+    q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')
+  }
+  q.oninput=()=>{
+    hide()
+    const kw=q.value.trim()
+    if(kw.length<2)return
+    timer=setTimeout(async()=>{
+      ac=new AbortController()
+      try{
+        const {results}=await load(query(kw)+'&suggest=1',ac.signal)
+        if(!results.length||kw!==q.value.trim()||document.activeElement!==q)return
+        list.innerHTML=results.slice(0,6).map((it,i)=>'<button id="hint'+i+'" tabindex="-1" type="button" role="option" aria-selected="false" data-value="'+esc(it.model||it.oe)+'"><img alt="" src="'+img(it)+'"><span><b>'+esc(it.model)+'</b> · '+esc(it.oe)+'<small>'+esc((it.models||[]).slice(0,2).join(' · '))+'</small></span></button>').join('')
+        list.hidden=false;q.setAttribute('aria-expanded','true')
+      }catch{}
+    },260)
+  }
+  q.onkeydown=e=>{
+    if(list.hidden)return
+    if(e.key==='Escape'){hide();return}
+    if(e.key==='Enter'&&active>=0){e.preventDefault();list.children[active].click();return}
+    if(!['ArrowUp','ArrowDown'].includes(e.key))return
+    e.preventDefault()
+    const n=list.children.length
+    active=e.key==='ArrowDown'?(active+1)%n:(active<0?n-1:(active+n-1)%n)
+    Array.from(list.children).forEach((el,i)=>el.setAttribute('aria-selected',String(i===active)))
+    q.setAttribute('aria-activedescendant',list.children[active].id)
+    list.children[active].scrollIntoView({block:'nearest'})
+  }
+  document.addEventListener('pointerdown',e=>{if(!form.contains(e.target))hide()})
+  form.addEventListener('focusout',e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))hide()})
+  list.onclick=e=>{const b=e.target.closest('button');if(b){q.value=b.dataset.value;form.requestSubmit()}}
+  function row(it,i){
+    const href=productUrl(it), model=it.model||it.oe
+    const codes=[...new Set([it.oe,...(it.oes||[]),...(it.cross||[])].filter(Boolean))]
+    return '<article class="match"><a href="'+href+'"><img src="'+img(it)+'" loading="lazy" alt="'+esc(model)+'"></a><div><h3><a href="'+href+'">'+esc(model)+'</a> '+(it.exact?'<small>'+t('精确匹配','Exact match')+'</small>':'')+'</h3><b>OE '+esc(it.oe)+'</b><p>'+esc(it.name)+' · '+esc((it.models||[]).slice(0,3).join(' / '))+'</p>'+
+      (codes.length>1?'<details><summary>'+t('查看参考编号','OE references')+' ('+codes.length+')</summary>'+esc(codes.join(' · '))+'</details>':'')+'</div><div class="actions"><button class="btn" data-index="'+i+'">'+t('加入询价单','Add to quote')+'</button><a class="arrow" href="'+href+'">'+esc(ui('view'))+' →</a><a href="/account.html?lang='+lang+'&favorite='+encodeURIComponent(model)+'">☆ '+t('收藏','Save')+'</a></div></article>'
+  }
+  function sync(kw){
+    const u=new URL(location.href)
+    if(kw)u.searchParams.set('q',kw);else u.searchParams.delete('q')
+    u.hash='';history.replaceState(null,'',u)
+  }
+  $('closeResults').onclick=()=>{searchCall?.abort();$('results').hidden=true;sync('');q.value='';q.focus()}
+  form.onsubmit=async e=>{
+    e.preventDefault();hide()
+    const kw=q.value.trim();if(!kw)return
+    searchCall?.abort();searchCall=new AbortController()
+    sync(kw);$('results').hidden=false;out.textContent=ui('searching')
+    try{
+      const {results}=await load(query(kw),searchCall.signal)
+      out.innerHTML=results.map(row).join('')||'<p style="color:#28364a">'+esc(ZJL_I18N.t('app.noDataTitle'))+' <a class="arrow" href="/quote.html?lang='+lang+'&oe='+encodeURIComponent(kw)+'">'+t('联系核对','Ask us to check')+' →</a></p>'
+      out.onclick=e=>{
+        const button=e.target.closest('[data-index]');if(!button)return
+        const item=results[button.dataset.index]
+        if(window.BYWOPQuote?.add({model:item.model,oe:item.oe,qty:1})){
+          button.textContent=t('已加入 ✓','Added ✓');button.disabled=true
+        }else location.href='/quote.html?lang='+lang
+      }
+      Promise.resolve(window.bywopSession).then(()=>{if(window.bywopUser)fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'history',query:kw})}).catch(()=>{})})
+    }catch(err){if(err.name==='AbortError')return;out.textContent=ui('loadFail')}
+    $('results').scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'})
+  }
+  document.querySelectorAll('[data-query]').forEach(el=>el.onclick=()=>{q.value=el.dataset.query;form.requestSubmit()})
+  const kw=new URLSearchParams(location.search).get('q')
+  if(kw){q.value=kw.slice(0,120);form.requestSubmit()}
+})

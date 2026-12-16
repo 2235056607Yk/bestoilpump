@@ -23,20 +23,23 @@ module.exports = async function handler(req, res) {
     return fail(res, 405, 'method', 'Method Not Allowed')
   }
 
-  const body = await readJson(req)
+  if (!require('./_lib/account-limit').allow(req, res, 'login', 25)) {
+    return fail(res, 429, 'rate', '请稍后再试')
+  }
+  const body = await readJson(req) || {}
   const username = String(body.username || '').trim()
   const password = String(body.password || '')
   const remember = Boolean(body.remember)
 
   if (!username) return fail(res, 400, 'account', '请输入账号')
-  if (!password) return fail(res, 400, 'password', '请输入密码')
+  if (!password || password.length > 1024) return fail(res, 400, 'password', '请输入密码')
 
   // 1) 内置账号（users.json）
   let user = findUser(username)
   let ok = Boolean(user && user.active !== false && verifyPassword(user, password))
 
   // 2) KV 里自助注册的账号
-  if (!ok) {
+  if (!user) {
     try {
       const kvUser = await store.kvGetUser(username)
       if (kvUser && kvUser.active !== false && store.verify(kvUser, password)) {
