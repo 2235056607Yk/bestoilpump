@@ -18,6 +18,11 @@
   function refresh() {
     document.querySelectorAll('.auth-panel [data-ui]').forEach(el => { el.textContent = ui(el.dataset.ui) })
     const lang = ZJL_UI.lang()
+    if(!login&&lang!=='zh')$('emailTip').textContent='Password recovery requires an email address verified in My account.'
+    if(login){
+      $('forgot').textContent=lang==='zh'?'忘记密码？':'Forgot password?'
+      $('forgot').href='/recovery.html?lang='+lang
+    }
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
     document.title = (login ? ui('login') : ui('regTitle')) + ' · BYWOP'
     const url = new URL(login ? '/register' : '/login', location.origin)

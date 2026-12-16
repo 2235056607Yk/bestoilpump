@@ -29,3 +29,28 @@
 @media print{#bywop-nav{display:none}}
 @media(prefers-reduced-motion:reduce){#bywop-nav .bn-row{transition:none}}
 #bywop-nav .bn-drop .bn-identity{display:contents}#bywop-nav .bn-identity>*{display:flex;justify-content:flex-start;width:100%;padding:11px;font-size:14px}
+
+.localized main,.localized .wrap,.localized .rfq{overflow-wrap:anywhere}
+.localized .row,.localized .catalog-tools,.localized .member-links{flex-wrap:wrap}
+.localized .hero .heading,.localized .hero .product,.localized .stats .wrap>*,.localized .catalog-filter>*{min-width:0}
+.localized .hero h1{line-height:1.18}
+.localized .search .btn{white-space:normal;max-width:48%;padding-inline:14px}
+.localized #bywop-nav .bn-drop{min-width:220px;max-width:85vw}
+.localized #bywop-nav .bn-drop a{white-space:normal;text-align:start;overflow-wrap:anywhere}
+.localized .member-panel button,.localized .btn,.localized .tool-btn,.localized .rfq button{height:auto;white-space:normal}
+.localized[dir=rtl] input[type=email],.localized[dir=rtl] input[type=tel],.localized[dir=rtl] #numbers,.localized[dir=rtl] .code,.localized[dir=rtl] .cross-code{direction:ltr;unicode-bidi:isolate}
+.localized[dir=rtl] h1,.localized[dir=rtl] h2,.localized[dir=rtl] .eyebrow{letter-spacing:normal}
+.localized[dir=rtl] .search,.localized[dir=rtl] .hero .heading,.localized[dir=rtl] th,.localized[dir=rtl] .member-panel{text-align:start}
+@media(max-width:1270px){
+.localized #bywop-nav nav,.localized #bywop-nav .bn-account{display:none}
+.localized #bywop-nav .bn-mobile{display:block!important}
+.localized #bywop-nav .bn-mobile summary{font-size:22px;min-width:32px}
+}
+@media(max-width:650px){
+.localized #bywop-nav .bn-end{gap:8px}
+.localized #bywop-nav .bn-quote{max-width:32vw;white-space:normal;line-height:1.14;font-size:12px;text-align:center;padding:8px}
+.localized #bywop-nav .bn-logo img{width:clamp(80px,25vw,108px)}
+.localized .catalog-filter{grid-template-columns:minmax(0,1fr)}
+.localized .stats .wrap{gap:16px 0}
+.localized .hero h1{font-size:clamp(26px,7.5vw,34px)}
+}

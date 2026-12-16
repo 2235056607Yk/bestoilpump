@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>BYWOP</title><link rel="stylesheet" href="/member.css">
+<script defer src="/bywop-nav.js"></script><script defer src="/recovery.js"></script></head>
+<body><div id="bywop-nav"></div>
+<main class="auth-shell"><section class="member-panel auth-panel">
+<div class="mark">BYWOP</div><h1 id="title"></h1><p id="intro"></p>
+<form id="recover" method="post" action="/api/me?recovery=1">
+<fieldset id="ask" style="padding:0;margin:0;border:0" disabled hidden>
+<label for="user"></label><input id="user" autocomplete="username" pattern="[A-Za-z0-9_]{3,32}" maxlength="32" required>
+<label for="email"></label><input id="email" type="email" autocomplete="email" maxlength="254" required>
+</fieldset>
+<fieldset id="passwords" style="padding:0;margin:0;border:0" disabled hidden>
+<label for="pwd"></label><input id="pwd" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+<label for="again"></label><input id="again" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+</fieldset>
+<button class="primary" id="submit" type="submit"></button></form>
+<p id="msg" role="status"></p>
+<a class="switch" id="login" href="/login"></a><a class="search-link" href="mailto:camilla@bywop.cn">camilla@bywop.cn</a>
+</section></main></body></html>

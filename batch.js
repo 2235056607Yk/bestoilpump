@@ -96,7 +96,11 @@
     a.download='BYWOP-OE.'+type;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   }
   $('example').onclick=()=>file([['OE','Qty'],['646041','100'],['BY-1158','200'],['06A115105B','150']],'xlsx')
-  const exportRows=()=>[en?['Input','Result','Model','OE','Quantity']:['输入编号','结果','型号','OE','数量'],...matched.map(m=>m.data)]
+  function exportRows(){
+    const tr=window.bywopText||String
+    const headers=en?['Input','Result','Model','OE','Quantity'].map(tr):['输入编号','结果','型号','OE','数量']
+    return [headers,...matched.map(m=>m.data.map((value,i)=>i===1?tr(value):value))]
+  }
   $('save').onclick=()=>file(exportRows(),'xlsx')
   $('csv').onclick=()=>file(exportRows(),'csv')
 })()

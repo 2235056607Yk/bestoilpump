@@ -21,6 +21,23 @@
       el('span','qsum',q.items.length+' 款 · '+(q.assignee||'未分配')),el('span','qstate',names[q.status]+'  ▾'))
     const body=el('div','qbody')
     card.append(h,body)
+    if(data.admin&&q.mailState){
+      const labels={unconfigured:'待配置发信邮箱',pending:'待发送',sending:'发送中，超过十分钟可重试',sent:'发信服务已接收',failed:'发送失败'}
+      const mail=el('p','muted','询盘通知 · '+labels[q.mailState])
+      body.append(mail)
+      if(q.mailState!=='sent'){
+        const retry=el('button','btn','重试发送')
+        retry.onclick=async()=>{
+          retry.disabled=true
+          try{
+            const r=await fetch(endpoint+'notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:q.id})})
+            if(!r.ok||!(await r.json()).sent)throw Error()
+            mail.textContent='询盘通知 · 发信服务已接收'
+          }catch{retry.disabled=false;retry.textContent='未确认发送，请检查配置或刷新后重试'}
+        }
+        mail.append(' ',retry)
+      }
+    }
     body.append(el('p','muted','询盘编号 '+q.id),el('p','',[c.name,c.company,c.country,c.email,c.phone].filter(Boolean).join('  ·  ')))
     const table=el('table')
     const head=el('tr');table.append(head)

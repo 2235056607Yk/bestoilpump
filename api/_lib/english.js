@@ -20,8 +20,14 @@ module.exports=async function english(req,res,head,base){
   }else if(q.page==='service'){
     title='Customer support'
     description='Check fitment, prepare an OE list, or contact the factory for samples and delivery information.'
-    const answers=await require('./faq').listAnswered()
+    const faq=require('./faq')
+    const [answers,questions]=await Promise.all([faq.listAnswered(),faq.listFaq()])
+    const quality=questions.some(x=>x.answer==='已通过 IATF 16949:2016 汽车行业质量管理体系认证。'&&x.question==='工厂通过什么质量体系认证？')?[["What quality management certification does the factory hold?","The factory holds IATF 16949:2016 certification for automotive quality management."]]:[]
     content=[
+      ["Can I order using an OE number?","We can identify a pump from the OEM number or vehicle identification number. Send the OE number, model year and engine displacement so we can confirm compatibility before accepting your order."],
+      ["What does a complete oil pump include?","The assembly includes a housing, cover, gears or rotors, pressure relief valve and oil seal. Parts can also be supplied separately. Check the parts list for your model."],
+      ["How are the pumps tested?","Every incoming casting is inspected for pinholes, cracks and missing material. We check dimensions against drawings and inspect the appearance and dimensions of unfinished parts and assemblies. Laboratory tests cover oil pressure, flow, suction time and volumetric efficiency."],
+      ...quality,
       ['How can I check which pump fits?','Start with the OE number on your original part. Check the vehicle, year and engine before ordering. If several models match, send a photo and the engine code so we can check.'],
       ['Do I need the assembly, housing or cover?','Compare the mounting points and part number with your original component. Tell us whether the gears and cover are needed.'],
       ['Can I request a sample or minimum order quantity?','Send your part number, destination and required quantity. Sales will confirm sample availability, minimum quantities and lead time for each item.'],

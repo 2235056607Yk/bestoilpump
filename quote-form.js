@@ -70,7 +70,7 @@
     for(const box of $('items').querySelectorAll('input'))if(!box.reportValidity())return false
     return true
   }
-  const draft=()=>[t('Please quote the following parts.','您好，请为以下产品报价。'),
+  const draft=()=>[(window.bywopText||String)(t('Please quote the following parts.','您好，请为以下产品报价。')),
     ...cart.list().map(i=>[i.model,i.oe?'OE '+i.oe:'','× '+i.qty].filter(Boolean).join('  '))].join('\n')
   async function copy(){
     if(!ready())return

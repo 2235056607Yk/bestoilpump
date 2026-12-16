@@ -18,10 +18,19 @@
   const primary=home||/^\/(oe|parts|about|service|news)(\/|$)/.test(path)
   let saved
   try{saved=localStorage.getItem('zjl_lang')}catch{}
-  const request=url.searchParams.get('lang')
-  const multi=home||['/login','/register','/login.html','/register/','/login/'].includes(path)
+  const request=url.searchParams.get('locale')||url.searchParams.get('lang')
   let lang=(request || (english?'en':primary?'zh':saved) || navigator.language || 'zh').toLowerCase().split('-')[0]
-  if(!Object.hasOwn(languages,lang)||(!multi&&lang!=='zh')) lang='en'
+  if(!Object.hasOwn(languages,lang)) lang='en'
+  window.bywopLang=lang
+  if(lang!=='zh'&&lang!=='en'){
+    if(primary&&!home&&!english){
+      url.pathname='/en'+path;url.searchParams.delete('lang');url.searchParams.set('locale',lang)
+      location.replace(url.href);return
+    }
+    const script=document.createElement('script')
+    script.src='/locale.js'
+    document.head.append(script)
+  }
   if(request||english)try{localStorage.setItem('zjl_lang',lang)}catch{}
   const zh=lang==='zh', prefix=zh?'':'/en'
   const tr=(z,e)=>zh?z:e
@@ -35,7 +44,7 @@
   const support=link(prefix+'/service','服务支持','Support')
   const account='<div class="bn-identity">'+link('/login?lang='+lang,'登录','Log in')+link('/register?lang='+lang,'注册账号','Sign up')+'</div>'
   const group=(label,items,cls='')=>'<details class="'+cls+'"><summary>'+label+' <span aria-hidden="true">⌄</span></summary><div class="bn-drop">'+items+'</div></details>'
-  const options=Object.entries(languages).filter(([k])=>multi||k==='en'||k==='zh').map(([k,v])=>'<option value="'+k+'" '+(k===lang?'selected':'')+'>'+v+'</option>').join('')
+  const options=Object.entries(languages).map(([k,v])=>'<option value="'+k+'" '+(k===lang?'selected':'')+'>'+v+'</option>').join('')
   bar.innerHTML='<div class="bn-row"><a class="bn-logo" href="'+entry+'"><img alt="BYWOP" src="/brand-wordmark-light.png" width="154" height="31"></a><nav>'+
     group(tr('产品中心','Products'),choices)+factory+group(tr('关于缤元','About us'),about)+support+'</nav><div class="bn-end">'+
     '<label class="bn-lang">'+(zh?'中文':lang.toUpperCase())+' ⌄<select aria-label="Language">'+options+'</select></label>'+
@@ -48,8 +57,10 @@
     const l=e.target.value
     try{localStorage.setItem('zjl_lang',l)}catch{}
     if(primary) url.pathname=(l==='zh'?'':'/en')+(home?'/':path)
-    if(primary&&l==='en') url.searchParams.delete('lang')
-    else url.searchParams.set('lang',l)
+    url.searchParams.delete('locale')
+    url.searchParams.delete('lang')
+    if(primary&&!home&&l!=='en'&&l!=='zh')url.searchParams.set('locale',l)
+    else if(!primary||l!=='en')url.searchParams.set('lang',l)
     location.assign(url.href)
   }
   document.addEventListener('click',e=>bar.querySelectorAll('details[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('a'))d.open=false}))
@@ -58,6 +69,7 @@
   window.bywopSession=fetch('/api/me',{cache:'no-store'}).then(r=>r.json()).then(({user})=>{
     if(!user)return
     window.bywopUser=user
+    bar.querySelector('.bn-user').setAttribute('translate','no')
     bar.querySelector('.bn-user').textContent=user.username
     bar.querySelectorAll('.bn-identity').forEach(el=>{
       el.innerHTML=link('/account.html?lang='+lang,'个人中心','My account')+(user.admin?link('/admin','管理后台','Admin'):'')+'<button type="button">'+tr('退出登录','Log out')+'</button>'

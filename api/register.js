@@ -15,6 +15,7 @@ function page() {
     <div class="mark">BYWOP</div>
     <h1 data-ui="regTitle">注册账号</h1>
     <p data-ui="regSub">注册后可保存收藏与查询记录。</p>
+    <p id="emailTip">找回密码需先在个人中心验证邮箱。</p>
     <form id="f" method="post" action="/api/register">
       <label for="u" data-ui="accLabel">账号（3–32 位，字母、数字或下划线）</label>
       <input id="u" name="username" autocomplete="username" autocapitalize="none" pattern="[A-Za-z0-9_]{3,32}" minlength="3" maxlength="32" required>

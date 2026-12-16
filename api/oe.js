@@ -155,11 +155,7 @@ function notFoundHtml(slug, lang) {
 <title>${esc(en ? 'Page not found' : '页面不存在')} - ${esc(siteName)}</title>
 <meta name="robots" content="noindex,follow">
 <style>${NOTFOUND_CSS}</style></head><body>
-<header class="nf-head">
-  <a class="nf-logo" href="/"><img src="/brand-wordmark-light.png" alt="${esc(siteName)} BYWOP" width="120" height="24"></a>
-  <a class="nf-link" href="/oe/">${esc(en ? 'Models & OE numbers' : '型号与 OE 码总览')}</a>
-  <a class="nf-link" href="/parts/">${esc(en ? 'All parts' : '全部配件')}</a>
-</header>
+${NAV.header(en)}
 <main class="nf-wrap">
   <div class="nf-code">404</div>
   <h1>${esc(en ? 'This OE number or page was not found' : '没有找到该 OE 码或页面')}</h1>
@@ -404,7 +400,7 @@ ${siteFooter(en)}
     var open = extra.hidden;
     extra.hidden = !open;
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    btn.textContent = open ? '\u6536\u8d77 \u25b4' : '\u5c55\u5f00\u5168\u90e8 \u25be';
+    btn.textContent = document.documentElement.lang.startsWith('zh') ? (open?'收起 ▴':'展开全部 ▾') : (open?'Show less ▴':'Show all ▾');
   });
 })();
 </script>

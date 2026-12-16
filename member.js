@@ -76,7 +76,7 @@
     if (!items.length) area.append(element('p', t('最近的 30 条查询会保存在这里。','Your last 30 searches will appear here.')))
     items.forEach(query => {
       const row = element('div', null, 'list-row')
-      row.append(link(query, '/?q=' + encodeURIComponent(query)), element('span', '↗'))
+      row.append(link(query, (zh?'/?q=':'/en/?lang='+(window.bywopLang||'en')+'&q=') + encodeURIComponent(query)), element('span', '↗'))
       area.append(row)
     })
   }
@@ -105,6 +105,10 @@
     $('loginName').value = account
     $('consoleLink').hidden = !data.user.admin
     $('change').hidden = !data.canChangePassword
+    $('bindMail').hidden = !data.canChangePassword
+    $('boundMail').textContent = data.recoveryEmail || ''
+    if(!data.mailReady) notice(t('暂未开通邮件发送，请联系销售。','Email delivery is not available. Please contact sales for assistance.'),false,'mailNotice')
+    $('bindMail').querySelector('button').disabled=!data.mailReady
     $('builtinNote').hidden = data.canChangePassword
     $('dashboard').hidden = false
     notice('')
@@ -127,7 +131,7 @@
     }
   }
   buttonAction($('clear'), async () => {
-    if (!confirm(t('确认清空查询历史？','Clear your search history?'))) return
+    if (!confirm((window.bywopText||String)(t('确认清空查询历史？','Clear your search history?')))) return
     await api('/api/me', {action:'clearHistory'})
     renderHistory([])
   })
@@ -135,6 +139,24 @@
   buttonAction($('signout'), async () => {
     await api('/api/logout', {})
     location.replace('/')
+  })
+  $('bindMail').addEventListener('submit',async event=>{
+    event.preventDefault()
+    const btn=event.target.querySelector('button')
+    if(btn.disabled)return
+    btn.disabled=true
+    const show=(s,ok=false)=>notice(s,ok,'mailNotice')
+    show(t('发送中…','Sending…'))
+    try{
+      const response=await fetch('/api/me?recovery=1',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'bind',email:$('bindAddress').value,password:$('bindPwd').value,lang:window.bywopLang||lang})})
+      if(response.ok)show(t('请在保持当前账号登录的浏览器内打开邮件中的链接。','Check your inbox. Open the link while signed in to this account.'),true)
+      else if(response.status===403)show(t('当前密码不正确。','Incorrect current password.'))
+      else if(response.status===429)show(t('操作频繁，请稍后再试。','Please wait a minute and try again.'))
+      else if(response.status===400)show(t('邮箱地址无效。','Invalid email address.'))
+      else throw Error()
+    }catch{show(t('暂时不能发送邮件，请联系销售。','Email delivery is not available. Please contact sales for assistance.'))}
+    finally{$('bindPwd').value='';btn.disabled=false}
   })
   $('change').addEventListener('submit', async event => {
     event.preventDefault()

@@ -7,6 +7,7 @@ const member = require('./_lib/member')
 
 module.exports = async function handler(req, res) {
   const user = await currentUser(req)
+  if(req.query?.recovery==='1')return require('./_lib/recovery').handle(req,res,user)
   if (req.method === 'GET' && (!user || !req.query || req.query.profile !== '1')) {
     return json(res, 200, { user: publicUser(user) })
   }
@@ -16,6 +17,8 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const profile = await member.lists(user)
+      profile.recoveryEmail=await require('./_lib/recovery').emailFor(user).catch(()=>null)
+      profile.mailReady=require('./_lib/mail').configured()
       return json(res, 200, { user: publicUser(user), ...profile, canChangePassword: !findUser(user.username) })
     }
     if (req.method !== 'POST') return error(405, 'method')

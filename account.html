@@ -34,6 +34,17 @@
       <section id="security" class="member-panel">
         <div class="section-head"><h2 data-en="Account security">账号安全</h2></div>
         <p id="builtinNote" data-en="Built-in account credentials are managed by the site administrator." hidden>内置账号的密码由网站管理员维护。</p>
+        <form id="bindMail" hidden method="post" action="/api/me?recovery=1">
+          <h3 data-en="Recovery email">找回密码邮箱</h3>
+          <strong id="boundMail" dir="ltr" translate="no"></strong>
+          <p data-en="Use a verified email to recover your password. You can change it with your current password.">验证邮箱后可用它找回密码。更换邮箱需输入当前密码。</p>
+          <label for="bindAddress" data-en="Email address">邮箱地址</label>
+          <input type="email" id="bindAddress" autocomplete="email" required maxlength="254">
+          <label for="bindPwd" data-en="Current password">当前密码</label>
+          <input type="password" id="bindPwd" autocomplete="current-password" required maxlength="128">
+          <button type="submit" class="primary" data-en="Send verification link">发送验证链接</button>
+          <p role="status" id="mailNotice"></p>
+        </form>
         <form id="change" method="post" action="/api/me" hidden>
           <input hidden id="loginName" name="username" autocomplete="username">
           <label for="oldPwd" data-en="Current password">当前密码</label>

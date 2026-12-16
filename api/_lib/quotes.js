@@ -6,6 +6,7 @@ const db = require('./db')
 const { currentUser } = require('./session')
 const { users, findUser, isAdminRole, isStaffRole, readJson, json } = require('./auth')
 const store = require('./store')
+const notifications = require('./quote-mail')
 const states = new Set(['new', 'processing', 'quoted', 'following', 'won', 'closed'])
 const pageSize = 20
 let initialized
@@ -19,6 +20,7 @@ async function prepare() {
       history jsonb NOT NULL DEFAULT '[]'::jsonb, revision int NOT NULL DEFAULT 0,
       created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
     )`)
+    await notifications.prepare()
     await db.sql('CREATE INDEX IF NOT EXISTS bywop_quotes_by_customer ON bywop_quotes(customer,created_at DESC)')
     await db.sql('CREATE INDEX IF NOT EXISTS bywop_quotes_by_agent ON bywop_quotes(agent,created_at DESC)')
     await db.sql('CREATE TABLE IF NOT EXISTS bywop_quote_limits (subject text PRIMARY KEY, period timestamptz NOT NULL, hits int NOT NULL)')
@@ -86,11 +88,13 @@ async function submit(req,res,me) {
   const receipt = createHash('sha256').update(JSON.stringify([customer,requestId,items,contact,attachment])).digest('hex')
   await prepare()
   if (!await withinQuota(req)) return json(res,429,{error:'rate_limit'})
-  const result = await db.sql(`INSERT INTO bywop_quotes(id,receipt,customer,items,contact,attachment)
-      VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6)
+  const result = await db.sql(`INSERT INTO bywop_quotes(id,receipt,customer,items,contact,attachment,mail_state)
+      VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6,'pending')
       ON CONFLICT(receipt) DO UPDATE SET receipt=EXCLUDED.receipt RETURNING id`,
     [randomUUID(),receipt,customer,JSON.stringify(items),JSON.stringify(contact),attachment])
-  return json(res,201,{id:result.rows[0].id,member:Boolean(me)})
+  const id=result.rows[0].id
+  await notifications.notify(id).catch(()=>false)
+  return json(res,201,{id,member:Boolean(me)})
 }
 
 async function mine(req,res,me) {
@@ -115,7 +119,7 @@ async function list(req,res,me) {
   if (!Number.isInteger(page) || page < 1 || page > 100000) throw new Invalid()
   const admin = isAdminRole(me.role)
   await prepare()
-  const result = await db.sql(`SELECT id,status,items,contact,assignee,history,revision,
+  const result = await db.sql(`SELECT id,status,items,contact,assignee,history,revision,mail_state AS "mailState",
     attachment IS NOT NULL AS photo,created_at AS "createdAt",updated_at AS "updatedAt"
     FROM bywop_quotes WHERE ($1::text IS NULL OR agent=$1) AND ($2::text IS NULL OR status=$2)
     ORDER BY created_at DESC,id DESC LIMIT $3 OFFSET $4`,
@@ -184,6 +188,13 @@ module.exports = async function quotes(req,res) {
     if (!me) return json(res,401,{error:'login'})
     if (op==='mine' && req.method==='GET') return await mine(req,res,me)
     if (!isStaffRole(me.role)) return json(res,403,{error:'forbidden'})
+    if (op==='notify' && req.method==='POST') {
+      if(!isAdminRole(me.role))return json(res,403,{error:'forbidden'})
+      const body=await readJson(req)
+      await prepare()
+      const sent=await notifications.notify(idOf(body.id),true)
+      return json(res,200,{sent})
+    }
     if (op==='list' && req.method==='GET') return await list(req,res,me)
     if (op==='download' && req.method==='GET') return await download(req,res,me)
     if (op==='update' && req.method==='POST') return await update(req,res,me)

@@ -314,6 +314,12 @@
     },
     "api/parts.js": {
       "maxDuration": 30
+    },
+    "api/me.js": {
+      "maxDuration": 60
+    },
+    "api/admin/users.js": {
+      "maxDuration": 60
     }
   }
 }
