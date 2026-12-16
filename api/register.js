@@ -30,11 +30,12 @@ function page() {
     <a class="search-link" href="/" data-ui="goSearch">先去查 OE 码</a>
   </section>
 </main>
-<script src="/i18n.js"></script><script src="/ui-i18n.js"></script><script src="/member-auth.js"></script>
+<script src="/member-auth.js"></script>
 </body></html>`
 }
 
 module.exports = async function handler(req, res) {
+  if (req.method === "GET" && require("./_lib/public-page").prepare(req,res)) return
   // 表单页
   if (req.method === 'GET') {
     res.setHeader('Content-Type', 'text/html; charset=utf-8')

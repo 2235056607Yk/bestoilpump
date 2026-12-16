@@ -1,13 +1,7 @@
 (() => {
   'use strict'
   const $=id=>document.getElementById(id)
-  let lang=new URLSearchParams(location.search).get('lang');try{lang ||= localStorage.getItem('zjl_lang')}catch{};const en=!/^zh/i.test(lang||navigator.language); const t=(z,e)=>en?e:z
-  if(en){
-    document.documentElement.lang='en';document.title='Batch OE lookup | BYWOP'
-    for(const node of document.querySelectorAll('[data-en]'))node.textContent=node.dataset.en
-    $('products').href='/en/parts/'
-    $('list').href='/quote.html?lang=en'
-  }
+  const lang=window.bywopLang,en=lang!=='zh',t=window.bywopLabel
   const say=msg=>$('status').textContent=msg
   const key=x=>String(x||'').replace(/[\s\-–—_/]+/g,'').toUpperCase()
   let matched=[],version=0
@@ -31,7 +25,7 @@
   }
   function parse(){
     const rows=$('numbers').value.trim().split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(/[,，;\t]/).map(x=>x.trim().replace(/^"(.*)"$/,'$1')))
-    if(/^(oe|oe number|part number|model|型号|编号|oe号|oe 编号)$/i.test(rows[0]?.[0]))rows.shift()
+    if(/^(oe|oe number|part number|model|型号|编号|oe\s*号|oe 编号|número oe|modelo|refer[eê]ncia oe|referencia oe)$/i.test(rows[0]?.[0]))rows.shift()
     if(!rows.length||rows.length>200)throw Error()
     for(const row of rows){
       row[1]=row[1]||'1'
@@ -46,7 +40,7 @@
     try{rows=parse()}catch{return say(t('请检查编号和数量，每行一个编号，可选正整数数量，最多 200 行。','Enter up to 200 codes with an optional positive integer quantity.'))}
     say(t('查询中…','Matching…'))
     try{
-      const r=await fetch('/api/parts?json=1&catalog=1&lang='+t('zh','en'))
+      const r=await fetch('/api/parts?json=1&catalog=1&lang='+lang)
       if(!r.ok)throw Error()
       const {items}=await r.json()
       if(id!==version)return
@@ -71,7 +65,7 @@
             const cell=tr.insertCell()
             if(i===2&&item){
               const a=document.createElement('a')
-              a.href=t('/oe/','/en/oe/')+encodeURIComponent(item.slug)+'/'
+              a.href=window.BYWOPLanguages.url('/oe/')+encodeURIComponent(item.slug)+'/'
               a.textContent=v||item.oe;cell.append(a)
             }else cell.textContent=v
           })
@@ -95,7 +89,7 @@
     a.href=URL.createObjectURL(new Blob([payload],{type:type==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv;charset=utf-8'}))
     a.download='BYWOP-OE.'+type;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   }
-  $('example').onclick=()=>file([['OE','Qty'],['646041','100'],['BY-1158','200'],['06A115105B','150']],'xlsx')
+  $('example').onclick=()=>file([['OE',t('数量','Qty')],['646041','100'],['BY-1158','200'],['06A115105B','150']],'xlsx')
   function exportRows(){
     const tr=window.bywopText||String
     const headers=en?['Input','Result','Model','OE','Quantity'].map(tr):['输入编号','结果','型号','OE','数量']

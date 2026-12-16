@@ -1,0 +1,147 @@
+'use strict'
+const fs=require('node:fs')
+const path=require('node:path')
+const {parse,serialize,parseFragment}=require('parse5')
+const {key,link,pathOf,markets}=require('../../languages')
+const translator=require('../../locale')
+const messages={zh:{},en:{},es:require('../../locales/es.json'),pt:require('../../locales/pt.json')}
+const BASE='https://www.bestoilpump.com'
+const views={
+  app:['/'],login:['/login','账号登录','Account login'],register:['/register','注册账号','Create account'],
+  account:['/account.html','个人中心','My account'],recovery:['/recovery.html','找回密码','Password recovery'],
+  quote:['/quote.html','询价清单','Request a quote'],batch:['/batch.html','批量 OE 查询','Batch OE lookup'],
+  privacy:['/privacy.html','隐私与数据使用说明','Privacy and data use']
+}
+const englishAuth={
+  '账号登录':'Account login','账号':'Username','密码':'Password','自动登录':'Keep me signed in','登录':'Log in',
+  '注册账号':'Create account','忘记密码？':'Forgot password?','先去查 OE 码':'Search by OE number',
+  '注册后可保存收藏与查询记录。':'Create an account to save products and review past searches.',
+  '找回密码需先在个人中心验证邮箱。':'Password recovery requires an email address verified in My account.',
+  '账号（3–32 位，字母、数字或下划线）':'Username (3–32 letters, numbers or underscores)',
+  '密码（至少 8 位）':'Password (at least 8 characters)','确认密码':'Confirm password',
+  '注册':'Sign up','已有账号，去登录':'Already have an account? Log in'
+}
+const get=(node,name)=>node?.attrs?.find(a=>a.name===name)?.value
+function set(node,name,value){
+  const attr=node.attrs.find(a=>a.name===name)
+  if(attr)attr.value=value
+  else node.attrs.push({name,value})
+}
+const safeJson=value=>JSON.stringify(value).replace(/</g,'\\u003c')
+function render(html,lang,view){
+  const tree=parse(html), root=tree.childNodes.find(n=>n.tagName==='html')
+  const head=root.childNodes.find(n=>n.tagName==='head')
+  const title=head.childNodes.find(n=>n.tagName==='title')
+  const canonical=head.childNodes.find(n=>get(n,'rel')==='canonical')
+  const page=views[view]?.[0]||pathOf(new URL(get(canonical,'href')||'/',BASE).pathname)
+  const zh=lang==='zh', t=translator(messages[lang]), local=raw=>link(raw,lang)
+  const absolute=raw=>raw.startsWith(BASE+'/')?BASE+local(raw.slice(BASE.length)):raw
+  const auth=view==='login'||view==='register'
+  function label(s){
+    if(!zh&&s==='玉环缤元机械有限公司 BYWOP')return 'Yuhuan Binyuan Machinery Co., Ltd. · BYWOP'
+    if(zh&&s==='Parts list')return '询价清单'
+    if(zh&&s==='Website')return '网站'
+    if(zh&&s==='search')return '搜索'
+    if(s.includes(BASE+'/oe/')||s.includes(BASE+'/en/oe/'))s=s.replace(/https:\/\/www\.bestoilpump\.com\/[^\s]+/,absolute)
+    return t(auth&&!zh?englishAuth[s.trim()]||s:s)
+  }
+  const id=markets[lang].tag
+  set(root,'lang',id)
+  if(!zh&&lang!=='en')set(root,'class',((get(root,'class')||'')+' localized').trim())
+  head.childNodes=head.childNodes.filter(n=>!['canonical','alternate'].includes(get(n,'rel')))
+  if(view==='privacy'){
+    const main=root.childNodes.find(n=>n.tagName==='body').childNodes.find(n=>n.tagName==='main')
+    main.childNodes=main.childNodes.filter(n=>n.tagName!=='section'||get(n,'lang')===(zh?'zh-CN':'en'))
+    set(main.childNodes.find(n=>n.tagName==='section'),'lang',id)
+  }
+  function jsonData(k,v){
+    if(typeof v!=='string')return v
+    if(k==='target'&&v.includes('{search_term_string}'))return BASE+local('/')+'?q={search_term_string}'
+    if(['url','item','target','@id'].includes(k)&&v.startsWith(BASE+'/')&&!v.includes('#organization'))return absolute(v)
+    if(k==='inLanguage')return id
+    if(k==='name'&&!zh&&v.includes('机油泵制造商与 OE'))return t('Automotive Oil Pumps & OE Lookup | BYWOP')
+    if(['description','name','headline'].includes(k)){
+      if(!zh&&v==='全部配件')return t('Products')
+      if(!zh&&v==='玉环缤元机械有限公司')return 'Yuhuan Binyuan Machinery Co., Ltd.'
+      return t(v)
+    }
+    return v
+  }
+  function visit(node,protectedText=false){
+    if(node.nodeName==='#text'){
+      if(!protectedText)node.value=label(node.value)
+      return
+    }
+    if(node.tagName==='script'){
+      if(get(node,'type')==='application/ld+json'&&node.childNodes.length){
+        const payload=node.childNodes[0]
+        try{payload.value=safeJson(JSON.parse(payload.value,jsonData))}catch{}
+      }
+      return
+    }
+    if(['style','code'].includes(node.tagName))return
+    const classes=(get(node,'class')||'').split(/\s+/)
+    const protect=protectedText||get(node,'translate')==='no'||classes.some(k=>['fit','cross-list','cross-code'].includes(k))
+    if(node.tagName==='a'&&get(node,'href')){
+      const url=get(node,'href')
+      const keepChinese=zh&&/^\/(quote|batch|account|privacy|recovery)\.html/.test(url)
+      set(node,'href',url.startsWith('/')?link(url,lang,keepChinese):absolute(url))
+    }
+    if(node.tagName==='form'&&(classes.includes('nf-search')||get(node,'id')==='searchForm'))set(node,'action',local('/'))
+    const alt=get(node,zh?'data-zh':'data-en')
+    if(alt&&node.childNodes.length===1&&node.childNodes[0].nodeName==='#text')node.childNodes[0].value=alt
+    if(!protect)for(const name of ['title','placeholder','alt','aria-label']){
+      const value=get(node,name)
+      if(value)set(node,name,label(value))
+    }
+    if(node.tagName==='meta'&&get(node,'content')){
+      const key=get(node,'property')||get(node,'name')
+      if(['og:title','og:description','description','twitter:title','twitter:description'].includes(key))set(node,'content',t(get(node,'content')))
+      if(key==='og:url')set(node,'content',BASE+local(page))
+      if(key==='og:locale')set(node,'content',({zh:'zh_CN',en:'en_US',es:'es_419',pt:'pt_BR'})[lang])
+    }
+    for(const child of node.childNodes||[])visit(child,protect)
+  }
+  visit(root)
+  if(views[view]?.[1])title.childNodes[0].value=(zh?views[view][1]:t(views[view][2]))+' | BYWOP'
+  if(!head.childNodes.some(n=>get(n,'name')==='description')){
+    const meta=parseFragment('<meta name="description">').childNodes[0]
+    const descriptions={
+      quote:['提交产品型号、OE 号和数量，向缤元询价。','Add a model or OE number and quantity. No account required.'],
+      batch:['批量核对 OE 号或产品型号，将匹配的产品加入询价单。','Paste one OE number or BYWOP model per line. Add a quantity in the second column if needed.'],
+      privacy:['了解产品查询、询价、账号和联系信息的使用方式。','How BYWOP handles account, search and quote information.']
+    }
+    const d=descriptions[view]
+    set(meta,'content',d?(zh?d[0]:t(d[1])):title.childNodes[0].value)
+    head.childNodes.push(meta)
+  }
+  if(canonical||views[view]){
+    const links='<link rel="canonical" href="'+BASE+local(page)+'">'+
+      Object.entries(markets).map(([code,m])=>'<link rel="alternate" hreflang="'+ (m.hreflang||m.tag) +'" href="'+BASE+link(page,code)+'">').join('')
+    head.childNodes.push(...parseFragment(links).childNodes)
+  }
+  const boot='<script src="/languages.js"></script><script type="application/json" id="by-messages">'+safeJson(messages[lang])+'</script><script src="/locale.js"></script>'
+  const charset=head.childNodes.findIndex(n=>get(n,'charset'))
+  head.childNodes.splice(charset+1,0,...parseFragment(boot).childNodes)
+  return serialize(tree)
+}
+function prepare(req,res){
+  const q=req.query||{}
+  if(q.json||q.img||q.who||q.page==='baidu')return false
+  const lang=key(q.locale||q.lang||q.market||'zh')
+  const view=/\/register(?:\/|\?|$)/.test(req.url||'')?'register':
+    typeof q.view==='string'&&q.view!=='register'&&Object.hasOwn(views,q.view)?q.view:undefined
+  q.lang=lang==='zh'?'zh':'en'
+  req.publicLang=lang
+  const send=res.send.bind(res)
+  res.send=body=>send(typeof body==='string'&&/^\s*<!doctype html/i.test(body)?render(body,lang,view):body)
+  if(!view||view==='register')return false
+  const file=view==='app'&&lang!=='zh'?'home-en':view
+  res.setHeader('Content-Type','text/html; charset=utf-8')
+  res.setHeader('Cache-Control','public,max-age=0,must-revalidate')
+  const html=fs.readFileSync(path.join(__dirname,'views',file+'.html'),'utf8')
+  res.status(200).send(view==='app'?html.replace('<!--by-quality-documents-->',()=>require('./certificate').certificate(lang!=='zh')):html)
+  return true
+}
+module.exports={prepare,render}
+

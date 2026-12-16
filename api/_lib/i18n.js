@@ -3,7 +3,7 @@
 // 多语言词表（16 种语言）：配件名称 / 安装位置 / 品牌 / 车型描述
 // zh 为原文；ar / hi / th 暂用英文（汽车配件术语在阿拉伯语/印地语/泰语中通常直接使用英文）
 
-const LANGS = ['zh', 'en', 'es', 'fr', 'de', 'pt', 'ru', 'ja', 'ko', 'ar', 'hi', 'it', 'tr', 'vi', 'th', 'id']
+const LANGS = Object.keys(require('../../languages').markets)
 
 // ---------- 配件名称 ----------
 const PART_KEYS = ['机油泵', '机油泵总成', '泵体', '泵盖', '齿轮组件', '转子', '集滤器', '吸油管', '驱动齿轮', '链轮', '油封', '密封垫', '限压阀', '定位销', '总成']
@@ -281,10 +281,7 @@ for (const _l of ['ar', 'hi', 'th']) {
   MODEL_MAP[_l] = {}
 }
 
-function norm(lang) {
-  const l = String(lang || '').toLowerCase().split('-')[0]
-  return LANGS.includes(l) ? l : 'en'
-}
+function norm(lang) { return require('../../languages').key(lang) }
 
 function brandIn(text, lang) {
   let out = String(text || '')

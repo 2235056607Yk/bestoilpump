@@ -1,5 +1,14 @@
 {
   "dependencies": {
-    "nodemailer": "10.6.7"
+    "nodemailer": "10.6.7",
+    "parse5": "^7.3.0"
+  },
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "preview": "node tools/preview.cjs",
+    "test": "node tools/check.cjs && node tools/check-honors.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
   }
 }

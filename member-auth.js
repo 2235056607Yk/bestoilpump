@@ -13,25 +13,20 @@
       if (url.origin === location.origin && !/^\/(api|login|register)([.\/]|$)/i.test(url.pathname)) target = url.href
     } catch (_) {}
   }
-  const ui = key => ZJL_UI.t(key)
-  const tr = key => ZJL_I18N.t(key)
-  function refresh() {
-    document.querySelectorAll('.auth-panel [data-ui]').forEach(el => { el.textContent = ui(el.dataset.ui) })
-    const lang = ZJL_UI.lang()
-    if(!login&&lang!=='zh')$('emailTip').textContent='Password recovery requires an email address verified in My account.'
-    if(login){
-      $('forgot').textContent=lang==='zh'?'忘记密码？':'Forgot password?'
-      $('forgot').href='/recovery.html?lang='+lang
-    }
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
-    document.title = (login ? ui('login') : ui('regTitle')) + ' · BYWOP'
-    const url = new URL(login ? '/register' : '/login', location.origin)
-    if (next) url.searchParams.set('next', next)
-    url.searchParams.set('lang', lang)
-    $('switchAuth').href = url.href
+  const {url:local,lang}=window.BYWOPLanguages
+  const t=window.bywopLabel
+  const labels={
+    regPwdDiff:t('两次输入的密码不一致。','The new passwords do not match.'),
+    loading:t('处理中…','Loading…'),loadFail:t('操作失败，请稍后重试。','Please try again later.'),
+    'login.err.credentials':t('账号或密码错误。','Incorrect username or password.'),
+    'login.submit':t('登录','Log in'),regBtn:t('注册','Sign up')
   }
-  document.addEventListener('zjl:lang', refresh)
-  refresh()
+  const ui=key=>labels[key],tr=ui
+  const nextPage=new URL(target,location.origin)
+  target=local(nextPage.pathname+nextPage.search+nextPage.hash)
+  const switchUrl=new URL(local(login?'/register':'/login'), location.origin)
+  if(next)switchUrl.searchParams.set('next',target)
+  $('switchAuth').href=switchUrl.href
   if (login) {
     try {
       if (localStorage.getItem('zjl_remember') === '1') {
@@ -50,7 +45,7 @@
     const password = form.elements.password.value
     const remember = login && $('remember').checked
     const msg = $('msg')
-    const zh = ZJL_UI.lang() === 'zh'
+    const zh = lang === 'zh'
     if (!login && password !== form.elements.password2.value) {
       msg.textContent = ui('regPwdDiff')
       return
@@ -65,8 +60,8 @@
       })
       const result = await response.json()
       if (!response.ok || !result.user) {
-        if (response.status === 429) msg.textContent = zh ? '操作频繁，请稍后再试' : 'Please wait a minute and try again.'
-        else if (response.status === 409) msg.textContent = zh ? '账号已存在，请登录或换一个账号' : 'This account exists. Log in or choose another name.'
+        if (response.status === 429) msg.textContent = t('操作频繁，请稍后再试','Please wait a minute and try again.')
+        else if (response.status === 409) msg.textContent = t('账号已存在，请登录或换一个账号','This account exists. Log in or choose another name.')
         else if (login && response.status === 401) msg.textContent = tr('login.err.credentials')
         else msg.textContent = zh && result.message ? result.message : ui('loadFail')
         return

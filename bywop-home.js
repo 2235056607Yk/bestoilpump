@@ -1,15 +1,17 @@
 document.addEventListener('DOMContentLoaded',()=>{
   'use strict'
   const $=id=>document.getElementById(id)
-  const lang=window.ZJL_UI.lang(),zh=lang==='zh',prefix=zh?'':'/en'
-  const t=(z,e)=>zh?z:e, ui=k=>ZJL_UI.t(k)
+  const {lang,markets}=window.BYWOPLanguages,zh=lang==='zh',prefix=markets[lang].prefix
+  const t=window.bywopLabel,labels={
+    view:t('查看详情','View details'),scenePanorama:t('车间全景','Workshop'),
+    searching:t('查询中…','Loading…'),loadFail:t('暂时无法查询，请稍后重试。','Could not load the catalog. Try again.')
+  }
+  const ui=k=>labels[k]
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
   const productUrl=row=>prefix+'/oe/'+encodeURIComponent(row.slug)+'/'
   const img=row=>/^\/images\/[\w./-]+$/.test(row.img||'')?row.img:'/images/oe/placeholder.svg'
-  document.querySelectorAll('[data-ui]').forEach(n=>n.textContent=ui(n.dataset.ui))
-  if(!['zh','en'].includes(lang))$('q').placeholder=ZJL_I18N.t('app.searchPh')
-  $('filter').placeholder=ui('brandSearchPh')
+  $('filter').placeholder=t('搜索品牌…','Search brand…')
   const feature=$('feature'), slides=[feature,...document.querySelectorAll('.cards a')].map(a=>({
     src:a.querySelector('img').src,title:a.querySelector('strong').textContent,oe:a.querySelector('em,.code').textContent,href:a.href
   }))
@@ -56,7 +58,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const start=performance.now()
     function frame(now){
       const f=reduce?1:Math.min(1,Math.max(0,(now-start)/700))
-      el.textContent=Math.round(value*(1-(1-f)**3)).toLocaleString('en-US')
+      el.textContent=Math.round(value*(1-(1-f)**3)).toLocaleString(markets[lang].tag)
       if(f<1)requestAnimationFrame(frame)
     }
     requestAnimationFrame(frame)
@@ -71,7 +73,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     function brands(){
       const term=$('filter').value.trim().toLowerCase()
       $('brands').innerHTML=d.brands.filter(b=>(b.brand+' '+b.label).toLowerCase().includes(term)).map(b=>
-        '<a href="'+prefix+'/parts/'+encodeURIComponent(b.slug)+'/">'+esc(b.label||b.brand)+'<b>'+esc(b.count)+'</b></a>').join('')||t('未找到品牌','No matching brand')
+        '<a href="'+prefix+'/parts/'+encodeURIComponent(b.slug)+'/">'+esc(b.label==='Other'||b.label==='Indonesia'?window.bywopText(b.label):b.label||b.brand)+'<b>'+esc(b.count)+'</b></a>').join('')||t('未找到品牌','No matching brand')
     }
     $('filter').oninput=brands;brands()
   }).catch(()=>{$('filter').hidden=true})
@@ -117,8 +119,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   function row(it,i){
     const href=productUrl(it), model=it.model||it.oe
     const codes=[...new Set([it.oe,...(it.oes||[]),...(it.cross||[])].filter(Boolean))]
-    return '<article class="match"><a href="'+href+'"><img src="'+img(it)+'" loading="lazy" alt="'+esc(model)+'"></a><div><h3><a href="'+href+'">'+esc(model)+'</a> '+(it.exact?'<small>'+t('精确匹配','Exact match')+'</small>':'')+'</h3><b>OE '+esc(it.oe)+'</b><p>'+esc(it.name)+' · '+esc((it.models||[]).slice(0,3).join(' / '))+'</p>'+
-      (codes.length>1?'<details><summary>'+t('查看参考编号','OE references')+' ('+codes.length+')</summary>'+esc(codes.join(' · '))+'</details>':'')+'</div><div class="actions"><button class="btn" data-index="'+i+'">'+t('加入询价单','Add to quote')+'</button><a class="arrow" href="'+href+'">'+esc(ui('view'))+' →</a><a href="/account.html?lang='+lang+'&favorite='+encodeURIComponent(model)+'">☆ '+t('收藏','Save')+'</a></div></article>'
+    return '<article class="match"><a href="'+href+'"><img src="'+img(it)+'" loading="lazy" alt="'+esc(model)+'"></a><div><h3><a href="'+href+'">'+esc(model)+'</a> '+(it.exact?'<small>'+t('精确匹配','Exact match')+'</small>':'')+'</h3>'+(it.oe?'<b>OE '+esc(it.oe)+'</b>':'')+'<p>'+esc(it.name)+' · '+esc((it.models||[]).join(' / '))+'</p>'+
+      (codes.length>1?'<details><summary>'+t('查看参考编号','OE references')+' ('+codes.length+')</summary>'+esc(codes.join(' · '))+'</details>':'')+'</div><div class="actions"><button class="btn" data-index="'+i+'">'+t('加入询价单','Add to quote')+'</button><a class="arrow" href="'+href+'">'+esc(ui('view'))+' →</a><a href="'+prefix+'/account.html?favorite='+encodeURIComponent(model)+'">☆ '+t('收藏','Save')+'</a></div></article>'
   }
   function sync(kw){
     const u=new URL(location.href)
@@ -133,13 +135,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     sync(kw);$('results').hidden=false;out.textContent=ui('searching')
     try{
       const {results}=await load(query(kw),searchCall.signal)
-      out.innerHTML=results.map(row).join('')||'<p style="color:#28364a">'+esc(ZJL_I18N.t('app.noDataTitle'))+' <a class="arrow" href="/quote.html?lang='+lang+'&oe='+encodeURIComponent(kw)+'">'+t('联系核对','Ask us to check')+' →</a></p>'
+      out.innerHTML=results.map(row).join('')||'<p style="color:#28364a">'+esc(t('没有匹配的产品。','No products found'))+' <a class="arrow" href="'+prefix+'/quote.html?oe='+encodeURIComponent(kw)+'">'+t('联系核对','Ask us to check')+' →</a></p>'
       out.onclick=e=>{
         const button=e.target.closest('[data-index]');if(!button)return
         const item=results[button.dataset.index]
         if(window.BYWOPQuote?.add({model:item.model,oe:item.oe,qty:1})){
           button.textContent=t('已加入 ✓','Added ✓');button.disabled=true
-        }else location.href='/quote.html?lang='+lang
+        }else location.href=prefix+'/quote.html'
       }
       Promise.resolve(window.bywopSession).then(()=>{if(window.bywopUser)fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'history',query:kw})}).catch(()=>{})})
     }catch(err){if(err.name==='AbortError')return;out.textContent=ui('loadFail')}

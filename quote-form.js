@@ -2,19 +2,14 @@
   'use strict'
   const $ = id => document.getElementById(id)
   const params = new URLSearchParams(location.search)
-  let lang=params.get('lang')
-  try{lang ||= localStorage.getItem('zjl_lang')}catch{}
-  const zh=(lang||navigator.language).toLowerCase().startsWith('zh')
-  const t=(en,cn)=>zh?cn:en
-  document.documentElement.lang=zh?'zh-CN':'en'
-  if(zh) {
-    document.title='询价清单 | BYWOP'
-    document.querySelectorAll('.rfq [data-zh]').forEach(el=>el.textContent=el.dataset.zh)
-  }
-  $('back').href=zh?'/parts/':'/en/parts/'
-  for (const id of ['batch','account']) $(id).search='?lang='+t('en','zh')
+  const t=(en,cn)=>window.bywopLabel(cn,en)
   const cart=window.BYWOPQuote, form=$('sendQuote')
-  const invalid=t('Enter a model or OE number and a valid quantity. The list holds up to 100 products.','请填写型号或 OE 编码和有效数量，最多添加 100 款产品。')
+  // Keep browser validity rules, but report field errors in the selected site language.
+  const formError=t('Please complete the required fields and check your email address.','请填写必填项并检查电子邮箱格式。')
+  const consentError=t('Please accept the privacy terms to continue.','请阅读隐私说明并勾选同意后再提交。')
+  form.noValidate=true
+  form.addEventListener('input',()=>{$('sendMessage').textContent=''})
+  const invalid=t('Enter a model or OE number and a valid quantity. The list holds up to 100 products.','请填写型号或 OE 号和有效数量，最多添加 100 款产品。')
   const empty=t('Add at least one part first.','请先添加至少一款产品。')
   const quantityError=t('Quantity must be a whole number from 1 to 999,999.','数量须为 1 至 999999 的整数。')
   function totals(){
@@ -34,7 +29,7 @@
       name.append(title,code)
       const box=document.createElement('input')
       Object.assign(box,{type:'number',min:'1',max:'999999',value:i.qty,required:true})
-      box.setAttribute('aria-label',title.textContent+t(' quantity',' 数量'))
+      box.setAttribute('aria-label',t('Quantity','数量')+' · '+title.textContent)
       box.oninput=()=>{
         if(box.validity.valid && cart.quantity(index,Number(box.value)))totals()
         else $('cartMessage').textContent=quantityError
@@ -58,16 +53,17 @@
   if(!accepted)$('cartMessage').textContent=invalid
   window.addEventListener('storage',()=>render())
   window.addEventListener('pageshow',e=>{if(e.persisted)render()})
+  $('addPart').noValidate=true
   $('addPart').onsubmit=e=>{
     e.preventDefault()
-    if(!cart.add({model:$('part').value,oe:$('oe').value,qty:$('qty').value})){
+    if(!$('qty').validity.valid||!cart.add({model:$('part').value,oe:$('oe').value,qty:$('qty').value})){
       $('cartMessage').textContent=invalid;return
     }
     e.target.reset();render();$('part').focus()
   }
   function ready(){
     if(!cart.count()){$('cartMessage').textContent=empty;$('part').focus();return false}
-    for(const box of $('items').querySelectorAll('input'))if(!box.reportValidity())return false
+    for(const box of $('items').querySelectorAll('input'))if(!box.validity.valid){$('cartMessage').textContent=quantityError;box.focus();return false}
     return true
   }
   const draft=()=>[(window.bywopText||String)(t('Please quote the following parts.','您好，请为以下产品报价。')),
@@ -96,6 +92,10 @@
     }
   }
 
+  const noPhoto=$('photoFile').textContent
+  $('pickPhoto').onclick=()=>$('photo').click()
+  $('photo').onchange=()=>{$('photoFile').textContent=$('photo').files[0]?.name||noPhoto}
+  form.addEventListener('reset',()=>{$('photoFile').textContent=noPhoto})
   // Re-encode the photo so that EXIF location data and the original filename stay on the device.
   async function photo(file){
     if(!file)return null
@@ -118,6 +118,8 @@
     e.preventDefault()
     const submit=form.querySelector('button[type="submit"]')
     if(submit.disabled || !ready())return
+    const bad=form.querySelector(':invalid')
+    if(bad){$('sendMessage').textContent=bad.name==='consent'?consentError:formError;bad.focus();return}
     const items=cart.list()
     const body={...Object.fromEntries(new FormData(form)),items,requestId,consent:form.elements.consent.checked}
     submit.disabled=true
@@ -134,7 +136,7 @@
       const result=await r.json()
       if(!result.id)throw Error('receipt')
       $('sendMessage').textContent=''
-      $('receipt').textContent=t('Reference ','询盘编号 ')+result.id
+      $('receipt').textContent=t('Reference number','询盘编号')+' '+result.id
       $('account').hidden=!result.member
       $('confirmation').hidden=false
       $('confirmation').focus()
@@ -148,4 +150,3 @@
   }
 })()
 
-if(document.documentElement.lang.startsWith('zh'))document.getElementById('privacy').href='/privacy.html?lang=zh'

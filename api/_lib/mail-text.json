@@ -1,18 +1,22 @@
 {
-"zh":["确认绑定找回邮箱","重置密码","链接在 20 分钟内有效，只能使用一次。绑定邮箱时请先登录发起申请的账号。如果不是您本人申请，请忽略此邮件。"],
-"en":["Verify your recovery email","Reset your password","This single-use link expires in 20 minutes. For email verification, sign in to the requesting account first. Ignore this message if you did not request it."],
-"es":["Verifica tu correo de recuperación","Restablece tu contraseña","El enlace es de un solo uso y caduca en 20 minutos. Para verificar el correo, inicia sesión en la cuenta que lo solicitó. Si no lo solicitaste, ignora este mensaje."],
-"fr":["Confirmez votre adresse de récupération","Réinitialisez votre mot de passe","Ce lien à usage unique expire dans 20 minutes. Pour valider votre adresse, connectez-vous au compte concerné. Si vous n’êtes pas à l’origine de cette demande, ignorez ce message."],
-"de":["E-Mail-Adresse zur Kontowiederherstellung bestätigen","Passwort zurücksetzen","Dieser Link ist einmalig und 20 Minuten gültig. Zur Bestätigung der Adresse melden Sie sich zuerst beim betreffenden Konto an. Falls Sie dies nicht angefordert haben, ignorieren Sie diese Nachricht."],
-"pt":["Confirme seu e-mail de recuperação","Redefina sua senha","Este link de uso único expira em 20 minutos. Para confirmar o e-mail, entre na conta que fez a solicitação. Ignore a mensagem se não fez essa solicitação."],
-"ru":["Подтвердите адрес для восстановления","Сбросьте пароль","Одноразовая ссылка действует 20 минут. Для подтверждения адреса войдите в нужный аккаунт. Если вы не отправляли запрос, проигнорируйте это письмо."],
-"ja":["再設定用メールアドレスの確認","パスワードの再設定","リンクは20分間有効で、1回のみ使用できます。メールアドレスの確認時は申請したアカウントにログインしてください。心当たりがない場合はこのメールを破棄してください。"],
-"ko":["복구 이메일 확인","비밀번호 재설정","이 링크는 20분 동안 한 번만 사용할 수 있습니다. 이메일을 확인하려면 요청한 계정으로 먼저 로그인하세요. 요청하지 않았다면 이 메일을 무시하세요."],
-"ar":["تأكيد بريد استرداد الحساب","إعادة تعيين كلمة المرور","الرابط صالح لمرة واحدة خلال 20 دقيقة. لتأكيد البريد، سجّل الدخول أولاً إلى الحساب الذي طلب التأكيد. تجاهل هذه الرسالة إذا لم تطلبها."],
-"hi":["रिकवरी ईमेल की पुष्टि करें","पासवर्ड रीसेट करें","यह लिंक 20 मिनट में समाप्त हो जाएगा और केवल एक बार उपयोग किया जा सकता है। ईमेल की पुष्टि के लिए उसी खाते में लॉग इन करें जिससे अनुरोध किया था। यदि आपने अनुरोध नहीं किया है तो इस संदेश को अनदेखा करें।"],
-"it":["Verifica l’indirizzo di recupero","Reimposta la password","Il link è utilizzabile una sola volta e scade tra 20 minuti. Per verificare l’indirizzo, accedi all’account richiedente. Se non hai inviato la richiesta, ignora il messaggio."],
-"tr":["Kurtarma e-postanızı doğrulayın","Şifrenizi sıfırlayın","Tek kullanımlık bağlantı 20 dakika geçerlidir. E-postayı doğrulamak için isteği gönderen hesaba giriş yapın. İsteği siz göndermediyseniz bu mesajı dikkate almayın."],
-"vi":["Xác minh email khôi phục","Đặt lại mật khẩu","Liên kết chỉ dùng một lần và hết hạn sau 20 phút. Để xác minh email, hãy đăng nhập vào tài khoản đã yêu cầu. Nếu bạn không gửi yêu cầu, hãy bỏ qua thư này."],
-"th":["ยืนยันอีเมลกู้คืนบัญชี","รีเซ็ตรหัสผ่าน","ลิงก์นี้ใช้ได้ครั้งเดียวภายใน 20 นาที หากต้องการยืนยันอีเมล โปรดเข้าสู่ระบบบัญชีที่ส่งคำขอก่อน หากคุณไม่ได้ส่งคำขอ โปรดละเว้นอีเมลนี้"],
-"id":["Verifikasi email pemulihan","Atur ulang kata sandi","Tautan ini hanya dapat digunakan sekali dalam 20 menit. Untuk memverifikasi email, masuk ke akun yang mengajukan permintaan. Abaikan pesan ini jika Anda tidak mengajukannya."]
+  "zh": [
+    "确认绑定找回邮箱",
+    "重置密码",
+    "链接在 20 分钟内有效，只能使用一次。绑定邮箱时请先登录发起申请的账号。如果不是您本人申请，请忽略此邮件。"
+  ],
+  "en": [
+    "Verify your recovery email",
+    "Reset your password",
+    "This single-use link expires in 20 minutes. For email verification, sign in to the requesting account first. Ignore this message if you did not request it."
+  ],
+  "es": [
+    "Confirme su correo de recuperación",
+    "Restablezca su contraseña",
+    "Este enlace solo se puede usar una vez y vence en 20 minutos. Para confirmar el correo, inicie sesión en la cuenta que hizo la solicitud. Si no solicitó este cambio, ignore el mensaje."
+  ],
+  "pt": [
+    "Confirme seu e-mail de recuperação",
+    "Redefina sua senha",
+    "Este link de uso único expira em 20 minutos. Para confirmar o e-mail, entre na conta que fez a solicitação. Ignore a mensagem se não fez essa solicitação."
+  ]
 }

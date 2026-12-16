@@ -380,7 +380,7 @@ async function newsPage(req, res, q) {
     if (!row) {
       res.statusCode = 404
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
-      return res.end(head(`新闻不存在 - ${SITE}`, '该新闻不存在或已删除。', `${BASE}/news`, '', user) +
+      return res.send(head(`新闻不存在 - ${SITE}`, '该新闻不存在或已删除。', `${BASE}/news`, '', user) +
         `<div class="wrap"><h1>新闻不存在</h1><p class="lead"><a href="/news">← 返回企业新闻</a></p></div>${FOOTER.footer()}
 </body></html>`)
     }
@@ -565,7 +565,7 @@ async function servicePage(req, res, q) {
   })
   const page = head(
     `服务中心 · 常见问题 - ${SITE}`,
-    '玉环缤元机械有限公司 常见问题：OE 码订购准确性、机油泵适配确认、泵体与泵盖区分、起订量、样品与交期。',
+    '玉环缤元机械有限公司 常见问题：OE 号订购准确性、机油泵适配确认、泵体与泵盖区分、起订量、样品与交期。',
     `${BASE}/service`,
     `<script type="application/ld+json">${faqLd}</script>`,
     user
@@ -656,7 +656,7 @@ async function aboutPage(req, res) {
   const canonical = `${BASE}/about`
   const CREDIT_CODE = '91331021062007128R'
   const title = '关于缤元 - 玉环缤元机械有限公司'
-  const desc = '玉环缤元机械有限公司位于浙江省玉环市坎门街道科技工业园区，成立于 2013 年 1 月 23 日，专注汽车机油泵的研发、制造与销售。厂房面积 6500 平方米，员工 78 人以上，可查看生产设备、检测流程及企业资质文件。'
+  const desc = '玉环缤元机械有限公司位于浙江省玉环市坎门街道科技工业园区，成立于 2013 年 1 月 23 日，专注汽车机油泵的研发、制造与销售。厂房面积 6500 平方米，可查看生产设备、检测流程及企业资质文件。'
 
   const ld = JSON.stringify([
     {
@@ -701,7 +701,7 @@ async function aboutPage(req, res) {
           areaServed: 'Worldwide',
         },
       ],
-      knowsAbout: ['机油泵', '机油泵总成', '汽车机油泵', 'oil pump', 'oil pump assembly', 'OE 码适配查询'],
+      knowsAbout: ['机油泵', '机油泵总成', '汽车机油泵', 'oil pump', 'oil pump assembly', 'OE 号适配查询'],
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -735,13 +735,13 @@ async function aboutPage(req, res) {
 
 <div class="ab-stats">
   <div class="st"><b>2013</b><span data-i18n="st1">成立年份</span></div>
-  <div class="st"><b>${nCodes}</b><span data-i18n="st2">在库 OE 编码</span></div>
+  <div class="st"><b>${nCodes}</b><span data-i18n="st2">在库 OE 号</span></div>
   <div class="st"><b>372</b><span data-i18n="st3">覆盖车型</span></div>
   <div class="st"><b>6500㎡</b><span data-i18n="st4">厂房面积</span></div>
 </div>
 
 <h2 class="sec" id="profile" data-i18n="ab.profile">公司简介</h2>
-<p class="ab-text" data-i18n="aboutText1">玉环缤元机械有限公司坐落于浙江省玉环市，是一家专注机油泵生产的企业。公司集科研、设计、开发、生产、销售、服务于一体，拥有完整的产业链布局，凭借先进的科学技术、先进的生产与检测设备、科学的管理方法以及完善的售后服务，打造出一系列高品质机油泵产品。</p>
+<p class="ab-text" data-i18n="aboutText1">玉环缤元机械有限公司成立于 2013 年，位于浙江省玉环市。公司研发、制造和销售乘用车与轻型商用车机油泵，产品包括机油泵总成、泵体、泵盖和齿轮组件。</p>
 
 <div class="values">
   <div class="value"><div class="vn">01</div><h3 data-i18n="why1T">诚信为本</h3><p data-i18n="why1D">坚持诚信，以诚待客、待员工、待伙伴，构建信任。</p></div>
@@ -751,8 +751,8 @@ async function aboutPage(req, res) {
 </div>
 
 <h2 class="sec" id="ability" data-i18n="ab.ability">我们的优势</h2>
-<p class="ab-text" data-i18n="aboutText2">厂房面积 6500 平方米，员工 78 人以上，其中硕士 2 人、本科 10 人，10 年以上工程经验 13 人。从铸件入厂外观全检、零件尺寸检测、半成品与总成 100% 检验，到实验室油压、流量与容积效率测试，形成完整的质量控制链条。</p>
-<p class="ab-text" data-i18n="ab.ability2">在数据一侧，我们把 {n} 个 OE 编码与 {b} 个汽车品牌的适配关系整理成可检索的在线数据库，支持按 OE 码、车型、配件名称模糊查询，并提供 16 种语言界面，方便海外客户自助核对型号。</p>
+<p class="ab-text" data-i18n="aboutText2">厂房面积为 6,500 平方米。生产环节包括机加工和零件清洗，检验环节包括材料检测和尺寸测量。客户可提供 OE 号、车型和发动机代码，由我们核对适配信息。</p>
+<p class="ab-text" data-i18n="ab.ability2">目录收录了 ${nCodes} 个 OE 号，分为 ${nBrands} 个产品类别。您可以按 OE 号、车型或配件名称查询，再与我们核对适配信息。</p>
 
 ${require('./_lib/certificate').certificate(false,true)}
 <h2 class="sec" id="business" data-i18n="ab.business">工商登记信息</h2>
@@ -778,7 +778,7 @@ ${require('./_lib/certificate').certificate(false,true)}
 <p class="bd-note"><span data-i18n="ab.note1">以上信息依据国家企业信用信息公示系统公开数据整理，可对照核查：</span><a href="https://www.gsxt.gov.cn/" target="_blank" rel="noopener nofollow" data-i18n="ab.link.gsxt">国家企业信用信息公示系统</a><span data-i18n="ab.note2">。如登记信息发生变更，以登记机关最新公示为准。</span></p>
 
 <h2 class="sec" id="plan" data-i18n="ab.plan">下一步规划</h2>
-<p class="ab-text" data-i18n="ab.planText">公司将积极拓展海外市场，逐步引入更多产品型号并使用 OE 码核对准确。产品型号会更齐全，库存数量更合理规范，随时满足客户需求，让客户满意！</p>
+<p class="ab-text" data-i18n="ab.planText">我们将继续补充机油泵型号与 OE 号对照资料，便于国内外客户按车型和发动机信息核对产品。</p>
 
 <h2 class="sec" id="workshop" data-i18n="ab.workshop">车间实景</h2>
 <p class="lead" data-i18n="factorySub">清洗、材料检测与精密测量设备展示。</p>
@@ -786,9 +786,9 @@ ${require('./_lib/certificate').certificate(false,true)}
 
 </div>
 ${FOOTER.footer()}
-<script>window.ZJL_COUNTS={n:'${nCodes}',b:'${nBrands}'};</script>
-<script src="/i18n.js?v=20261213c"></script>
-<script src="/ui-i18n.js?v=20261213c"></script>
+
+
+
 </body></html>`
 
   // 语言下拉放进头部导航；body 标记标题词条
@@ -803,6 +803,7 @@ ${FOOTER.footer()}
 }
 
 module.exports = async function handler(req, res) {
+  if (req.method === "GET" && require("./_lib/public-page").prepare(req,res)) return
   const q0 = req.query || {}
   // 百度站长平台验证文件：/baidu_verify_XXXX.html，内容即文件名中的 XXXX
   if (q0.page === 'baidu') {
@@ -857,7 +858,7 @@ module.exports = async function handler(req, res) {
       const items = grouped.get(String(q.brand)) || []
       return res.status(200).send(JSON.stringify({
         brand: q.brand,
-        label: translateModel(String(q.brand), lang),
+        label: translateModel(String(q.brand),lang==='zh'?'zh':'en'),
         count: items.length,
         items: items.map(d => product(d, lang)),
       }))
@@ -869,7 +870,7 @@ module.exports = async function handler(req, res) {
       codes: codeCount(data),
       brandCount: grouped.size,
       brands: Array.from(grouped.entries()).map(([key, items]) => ({
-        brand: key, label: translateModel(key, lang), slug: slugOf(key), count: items.length,
+        brand: key, label: translateModel(key,lang==='zh'?'zh':'en'), slug: slugOf(key), count: items.length,
       })),
     }))
   }
@@ -886,7 +887,7 @@ module.exports = async function handler(req, res) {
         const targetSlug = LEGACY_SLUG_MAP.get(wanted)
         const page = Math.max(1, parseInt(q.page || '1', 10) || 1)
         res.statusCode = 301
-        res.setHeader('Location', `${BASE}/parts/${targetSlug}/` + (page === 1 ? '' : `page${page}/`))
+        res.setHeader('Location',require('../languages').link('/parts/'+targetSlug+'/'+(page===1?'':'page'+page+'/'),req.publicLang))
         res.setHeader('Cache-Control', 'public, max-age=3600')
         return res.end(`Redirecting to /parts/${targetSlug}/`)
       }
@@ -894,13 +895,7 @@ module.exports = async function handler(req, res) {
       if (!found) {
         res.statusCode = 404
         res.setHeader('Content-Type', 'text/html; charset=utf-8')
-        return res.end(head(
-          `分类不存在 - ${SITE}`,
-          '该品牌分类不存在或已合并，请从品牌总览重新选择。',
-          `${BASE}/parts/`
-        ) + `<div class="wrap"><h1>分类不存在</h1>
-<p class="lead">该品牌分类不存在或已合并。<a href="/parts">← 返回品牌列表</a></p></div>${FOOTER.footer()}
-</body></html>`)
+        return catalogError(res,en,'This category is unavailable.','该品牌分类不存在或已合并。')
       }
       key = found
     }
@@ -911,12 +906,10 @@ module.exports = async function handler(req, res) {
     if (page > pages) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400')
-      return res.status(404).send(head(
-        `页面不存在 - ${SITE}`, '该分页不存在。', `${BASE}/parts/${esc(q.slug || '')}/`, '', viewer
-      ) + `<div class="wrap"><p class="lead">该分页不存在。<a href="/parts/${esc(q.slug || '')}/">← 返回品牌分类</a></p></div>${FOOTER.footer()}\n</body></html>`)
+      return catalogError(res,en,'No such catalog page.','该分页不存在。')
     }
     const slug = slugOf(key)
-    const label = translateModel(key, lang)
+    const label = translateModel(key,lang==='zh'?'zh':'en')
     const base = prefix + '/parts/' + slug + '/'
     const href = i => base + (i === 1 ? '' : 'page' + i + '/')
     const pager = Array.from({ length: pages }, (_, i) => i + 1 === page ? '<span class="cur">' + page + '</span>' : '<a href="' + href(i+1) + '">' + (i+1) + '</a>').join('')
@@ -925,11 +918,11 @@ module.exports = async function handler(req, res) {
       return `<a class="sku" href="${prefix}/oe/${encodeURIComponent(item.slug)}/">
         ${item.img ? `<img loading="lazy" alt="" src="${esc(item.img)}">` : ''}
         <strong>${esc(item.model || item.oe)}</strong>
-        <span>OE ${esc(item.oes.slice(0,3).join(' · '))}</span>
-        <small>${esc(item.models.slice(0,2).join(' · '))}</small></a>`
+        <span translate="no" title="${esc(item.oes.join(' · '))}">${item.oes.length?'OE ':''}${esc(item.oes.slice(0,3).join(' · '))}</span>
+        <small translate="no" title="${esc(item.models.join(' · '))}">${esc(item.models.slice(0,2).join(' · '))}</small></a>`
     }).join('')
     const title = en ? label + ' oil pumps' : label + '机油泵'
-    const desc = en ? items.length + ' models · Check OE references and vehicle applications' : '共 ' + items.length + ' 个产品型号 · 可核对 OE 编码和适配车型'
+    const desc = en ? items.length + ' models · Check OE references and vehicle applications' : '共 ' + items.length + ' 个产品型号 · 可核对 OE 号和适配车型'
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.setHeader('Cache-Control', 'private, no-store')
     return res.status(200).send(head(title + ' | BYWOP', desc, BASE + href(page), '', viewer, null, lang) +
@@ -939,9 +932,9 @@ module.exports = async function handler(req, res) {
 
   const title = en ? 'Oil pumps by brand' : '按品牌选购机油泵'
   const desc = en ? `${data.length} product models · ${fmtNum(codeCount(data))} OE numbers · ${grouped.size} categories` :
-    `${data.length} 个产品型号 · ${fmtNum(codeCount(data))} 个独立 OE 编码 · ${grouped.size} 个分类`
+    `${data.length} 个产品型号 · ${fmtNum(codeCount(data))} 个独立 OE 号 · ${grouped.size} 个分类`
   const groups = Array.from(grouped, ([key, items]) => ({
-    url: prefix + '/parts/' + slugOf(key) + '/', label: translateModel(key, lang), count: items.length
+    url: prefix + '/parts/' + slugOf(key) + '/', label: translateModel(key,lang==='zh'?'zh':'en'), count: items.length
   }))
   const cards = groups.map(g => `<a class="brand-card" href="${g.url}"><strong>${esc(g.label)}</strong><span>${g.count} ${en ? 'models' : '款'} ↗</span></a>`).join('')
   const listLd = JSON.stringify({
@@ -955,8 +948,15 @@ module.exports = async function handler(req, res) {
     ${filterForm(en,'')}<div id="catalogDefault" class="brand-grid">${cards}</div></main>${FOOTER.footer(lang)}</body></html>`)
 }
 
+function catalogError(res,en,message,cn) {
+  const lang=en?'en':'zh', title=en?'Page not found':'页面不存在'
+  const body=en?message:cn,href=(en?'/en':'')+'/parts/'
+  return res.status(404).send(head(title+' | BYWOP',body,BASE+href,'<meta name="robots" content="noindex,follow">',null,null,lang)+
+    '<main class="wrap"><h1>'+title+'</h1><p class="lead">'+body+'</p><a href="'+href+'">← '+(en?'All brands':'全部品牌')+'</a></main>'+FOOTER.footer(lang)+'</body></html>')
+}
+
 function filterForm(en, key) {
-  const examples = en ? ['OE number or BY model','Vehicle, e.g. Astra','Engine code, year or displacement'] : ['OE 编号或 BY 型号','车型，如 Astra','发动机代号、年款或排量']
+  const examples = en ? ['OE number or BYWOP model','Vehicle, e.g. Astra','Engine code, year or displacement'] : ['OE 号或 BYWOP 型号','车型，如 Astra','发动机代号、年款或排量']
   return `<form class="catalog-filter" data-brand="${esc(key)}" role="search">
     ${examples.map((s,i) => `<input type="search" name="f${i}" placeholder="${s}" aria-label="${s}" maxlength="80">`).join('')}
     <button type="reset">${en ? 'Clear' : '重置'}</button></form>

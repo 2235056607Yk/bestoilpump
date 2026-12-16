@@ -101,7 +101,7 @@ function codesOf(d) {
 function buildModelIndex(data, lang) {
   const cached = modelIndexCache.get(lang)
   if (cached && Date.now() - cached.at < MODEL_INDEX_TTL && cached.data === data) return cached.rows
-  const MX_LANGS = ['zh', 'en', 'ru', 'ja', 'ko']
+  const MX_LANGS = ['zh', 'en', 'es', 'pt']
   const rows = data.map((d) => {
     const models = (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].m && d.tr[lang].m.length)
       ? d.tr[lang].m
@@ -285,11 +285,9 @@ module.exports = async function handler(req, res) {
       slug: d.s,
       exact: exactSlugs.has(d.s),
       matched: exactSlugs.has(d.s) ? '' : (crossHitTitle.get(d.s) || ''),
-      name: (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].n) || translatePart(d.n, lang),
+      name: translatePart(d.n, lang),
       position: (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].p) || translatePos(d.p, lang),
-      models: ((lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].m && d.tr[lang].m.length)
-        ? d.tr[lang].m
-        : (d.m || []).map((m) => translateModel(m, lang))),
+      models: d.m || [],
       cross: g ? g.codes : [],
       score: Math.round(score * 100) / 100,
       url: '/oe/' + d.s + '/',

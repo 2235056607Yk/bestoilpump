@@ -15,7 +15,8 @@ body{margin:0;background:#f4f5f7;color:#151b25;font-family:Arial,"Microsoft YaHe
 .rfq h3{margin:0;font-size:17px}
 .rfq label{display:block;color:#39495c;font-weight:600;font-size:13px;min-width:0}
 .rfq input,.rfq textarea{display:block;font:400 15px/1.4 inherit;font-family:inherit;font-size:15px;font-weight:400;color:#172034;border:1px solid #c7d0da;background:white;border-radius:7px;padding:11px 10px;width:100%;min-width:0;margin-top:6px}
-.rfq input[type=file]{font-size:13px}
+.rfq .photo-picker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:13px;overflow-wrap:anywhere}
+.rfq .photo-picker button{padding:7px 12px}
 .rfq textarea{resize:vertical}
 .rfq :focus-visible{outline:3px solid #557bb2;outline-offset:2px}
 .rfq button,.rfq a.rfq-outline{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;cursor:pointer;min-height:43px;padding:10px 15px;border-radius:7px;font:600 14px Arial,"Microsoft YaHei",sans-serif;text-decoration:none}

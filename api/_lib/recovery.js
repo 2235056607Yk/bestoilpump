@@ -32,8 +32,8 @@ async function issue(user,kind,email,lang){
   const hash=digest(token)
   const inserted=await db.sql("INSERT INTO bywop_recovery AS t (username,kind,email,token,stamp,expires) VALUES ($1,$2,$3,$4,$5,now()+interval '20 minutes') ON CONFLICT(username,kind) DO UPDATE SET email=$3,token=$4,stamp=$5,expires=EXCLUDED.expires WHERE t.expires<now()+interval '19 minutes' RETURNING username",[user.username,kind,email,hash,auth.credentialStamp(user)])
   if(!inserted.rows.length)return
-  const code=typeof lang==='string'&&/^(en|zh|es|fr|de|pt|ru|ja|ko|ar|hi|it|tr|vi|th|id)$/.test(lang)?lang:'en'
-  const link='https://www.bestoilpump.com/recovery.html?lang='+code+'&mode='+kind+'#'+token
+  const code=require('../../languages').key(lang)
+  const link='https://www.bestoilpump.com'+require('../../languages').link('/recovery.html?mode='+kind+'#'+token,code,true)
   const copy=require('./mail-text.json')[code]
   const subject=copy[kind==='bind'?0:1]
   try{

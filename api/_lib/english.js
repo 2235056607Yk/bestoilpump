@@ -24,9 +24,9 @@ module.exports=async function english(req,res,head,base){
     const faq=require('./faq')
     const answers=await faq.listAnswered()
     content=[
-      ["Can I order using an OE number?","We can identify a pump from the OEM number or vehicle identification number. Send the OE number, model year and engine displacement so we can confirm compatibility before accepting your order."],
-      ["What does a complete oil pump include?","The assembly includes a housing, cover, gears or rotors, pressure relief valve and oil seal. Parts can also be supplied separately. Check the parts list for your model."],
-      ["How are the pumps tested?","Every incoming casting is inspected for pinholes, cracks and missing material. We check dimensions against drawings and inspect the appearance and dimensions of unfinished parts and assemblies. Laboratory tests cover oil pressure, flow, suction time and volumetric efficiency."],
+      ["Can I order using an OE number?","We can identify the pump using the OE number or VIN. Send the OE number, model year and engine displacement so we can confirm fitment before accepting the order."],
+      ["What does a complete oil pump include?","Depending on the model, the assembly may include the housing, cover, gears or rotors, pressure relief valve and oil seal. Check the parts list for the exact contents and availability of individual components."],
+      ["How are the pumps tested?","We inspect castings for visible defects and check the dimensions and finish of parts and assemblies. Laboratory tests cover oil pressure, flow, suction time and volumetric efficiency."],
 
       ['How can I check which pump fits?','Start with the OE number on your original part. Check the vehicle, year and engine before ordering. If several models match, send a photo and the engine code so we can check.'],
       ['Do I need the assembly, housing or cover?','Compare the mounting points and part number with your original component. Tell us whether the gears and cover are needed.'],
@@ -40,7 +40,7 @@ module.exports=async function english(req,res,head,base){
       '<label>Email for follow-up (optional, kept private)<input name="contact" maxlength="120" type="email" autocomplete="email"></label>'+
       '<button type="submit">Submit question</button><span role="status"></span></form><script defer src="/support.js"></script>'+
       (answers.length?'<h2>Answered questions</h2><p class="lead">Shown in the original language.</p>'+answers.map(row=>
-       '<details class="info-faq"><summary>'+esc(row.question)+'</summary><p class="lead">'+esc(row.answer)+'</p></details>').join(''):'')
+       '<details class="info-faq" translate="no"><summary>'+esc(row.question)+'</summary><p class="lead">'+esc(row.answer)+'</p></details>').join(''):'')
   }else{
     title='Company news'
     description='Updates from BYWOP. Articles are presented in their original language.'
@@ -51,7 +51,7 @@ module.exports=async function english(req,res,head,base){
       else{
         path+='/'+id
         const blocks=article.blocks?.length?article.blocks:[{text:article.body}]
-        content='<article><h2>'+esc(article.title)+'</h2>'+blocks.map(b=>{
+        content='<article translate="no"><h2>'+esc(article.title)+'</h2>'+blocks.map(b=>{
           const img=/^\/news\/img-\d+(?:-\d+)?\.jpg(?:\?v=\d+)?$/.test(b.src||'')?'<img loading="lazy" style="max-width:100%" alt="'+esc(b.caption||'')+'" src="'+esc(b.src)+'">':''
           return img+'<p class="lead" style="white-space:pre-line">'+esc(news.plainText(b.text||'',50000))+'</p>'
         }).join('')+'</article>'
@@ -59,7 +59,7 @@ module.exports=async function english(req,res,head,base){
       content+='<a href="/en/news">← All news</a>'
     }else{
       const entries=await news.listNews(60,false).catch(()=>[])
-      content=entries.length?entries.map(x=>'<a class="info-faq" href="/en/news/'+Number(x.id)+'">'+esc(x.title)+' →</a>').join(''):'<p>There are currently no articles to display.</p>'
+      content=entries.length?entries.map(x=>'<a translate="no" class="info-faq" href="/en/news/'+Number(x.id)+'">'+esc(x.title)+' →</a>').join(''):'<p>There are currently no articles to display.</p>'
     }
   }
   res.setHeader('Content-Type','text/html; charset=utf-8')

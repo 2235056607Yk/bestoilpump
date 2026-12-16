@@ -18,9 +18,9 @@ function product(d, lang) {
   const tr = lang !== 'zh' && d.tr && d.tr[lang]
   return {
     oe: d.oe, slug: d.s, model: d.model || '', oes: codesOf(d), img: d.img || '',
-    cross: false, main: '', brand: translateModel(brandOf(d), lang),
-    name: tr?.n || translatePart(d.n, lang), position: tr?.p || translatePos(d.p, lang),
-    models: tr?.m?.length ? tr.m : (d.m || []).map(m => translateModel(m, lang)),
+    cross: false, main: '', brand: translateModel(brandOf(d),lang==='zh'?'zh':'en'),
+    name: translatePart(d.n, lang) || tr?.n, position: tr?.p || translatePos(d.p, lang),
+    models: d.m || [],
   }
 }
 module.exports = { codesOf, codeCount, product }

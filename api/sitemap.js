@@ -11,6 +11,12 @@ const db = require('./_lib/db')
 
 const BASE = 'https://www.bestoilpump.com'
 const CHUNK = 2000
+const {markets,link}=require('../languages')
+const langs=Object.keys(markets)
+function localized(path,lm,freq,priority,only){
+  const alternatives=langs.map(k=>'<xhtml:link rel="alternate" hreflang="'+ (markets[k].hreflang||markets[k].tag) +'" href="'+xmlEscape(BASE+link(path,k))+'"/>').join('')
+  return (only?[only]:langs).map(k=>urlEntry(BASE+link(path,k),lm,freq,priority,alternatives))
+}
 
 function slugOf(key) {
   return 'b' + crypto.createHash('md5').update(key).digest('hex').slice(0, 10)
@@ -54,7 +60,7 @@ module.exports = async function handler(req, res) {
   // 1) 索引文件
   if (part === 'index') {
     const data = await getData()
-    const totalChunks = Math.max(1, Math.ceil((data.length * 2) / CHUNK))
+    const totalChunks = Math.max(1, Math.ceil((data.length * langs.length) / CHUNK))
     const items = [
       `${BASE}/sitemap-pages.xml`,
       `${BASE}/sitemap-brands.xml`,
@@ -83,22 +89,9 @@ module.exports = async function handler(req, res) {
       }
     } catch (e) {}
     const lm = dataTs || null
-    rows.push(urlEntry(`${BASE}/`, lm, 'daily', '1.0',
-      `<xhtml:link rel="alternate" hreflang="zh-Hans" href="${BASE}/"/>` +
-      `<xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/"/>`))
-    rows.push(urlEntry(`${BASE}/en/`, lm, 'daily', '1.0',
-      `<xhtml:link rel="alternate" hreflang="zh-Hans" href="${BASE}/"/><xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/"/>`))
-    for(const page of ['parts/', 'about', 'service', 'news']) rows.push(urlEntry(BASE+'/en/'+page, lm, 'weekly', '0.8'))
-    rows.push(urlEntry(`${BASE}/parts/`, lm, 'weekly', '0.9'))
-    rows.push(urlEntry(`${BASE}/oe/`, lm, 'daily', '0.9',
-      `<xhtml:link rel="alternate" hreflang="zh-CN" href="${BASE}/oe/"/>` +
-      `<xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/oe/"/>`))
-    rows.push(urlEntry(`${BASE}/en/oe/`, lm, 'daily', '0.9',
-      `<xhtml:link rel="alternate" hreflang="zh-CN" href="${BASE}/oe/"/>` +
-      `<xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/oe/"/>`))
-    rows.push(urlEntry(`${BASE}/about`, lm, 'monthly', '0.8'))
-  rows.push(urlEntry(`${BASE}/service`, lm, 'monthly', '0.6'))
-    rows.push(urlEntry(`${BASE}/news`, lm, 'weekly', '0.7'))
+    for(const path of ['/','/about','/service','/news','/parts/','/oe/','/batch.html','/privacy.html']){
+      rows.push(...localized(path,lm,path==='/'?'daily':'weekly',path==='/'?'1.0':'0.8'))
+    }
     // 新闻详情
     try {
       if (db.enabled && db.enabled()) {
@@ -107,7 +100,7 @@ module.exports = async function handler(req, res) {
              FROM news WHERE published = true ORDER BY created_at DESC LIMIT 200`
         )
         for (const r of nr.rows || []) {
-          rows.push(urlEntry(`${BASE}/news/${r.id}`, r.ts || lm, 'monthly', '0.6'))
+          rows.push(...localized('/news/'+r.id,r.ts||lm,'monthly','0.6'))
         }
       }
     } catch (e) {}
@@ -115,15 +108,12 @@ module.exports = async function handler(req, res) {
     const brands = new Set()
     for (const d of data) brands.add(brandOf(d))
     for (const b of brands) {
-      rows.push(urlEntry(BASE+"/en/parts/"+slugOf(b)+"/",null,"weekly","0.7"))
-      rows.push(urlEntry(`${BASE}/parts/${slugOf(b)}/`, null, 'weekly', '0.7'))
+      rows.push(...localized('/parts/'+slugOf(b)+'/',null,'weekly','0.7'))
     }
   } else if (part === 'oe') {
-    // 明确构造中英 URL 对，再按 URL 切片；不能通过对象 indexOf 判定语言，
-    // 否则重复对象会让英文条目误写成第二个中文 URL。
     const all = []
     for (const d of data) {
-      all.push({ d, isEn: false }, { d, isEn: true })
+      for(const lang of langs)all.push({d,lang})
     }
     const start = (n - 1) * CHUNK
     if (start >= all.length) return res.status(404).send('no such sitemap')
@@ -132,11 +122,7 @@ module.exports = async function handler(req, res) {
     const lm = await lastmodMap(slugs)
     for (const item of slice) {
       const d = item.d
-      const zh = `${BASE}/oe/${d.s}/`
-      const en = `${BASE}/en/oe/${d.s}/`
-      const alts = `<xhtml:link rel="alternate" hreflang="zh-CN" href="${zh}"/>` +
-                   `<xhtml:link rel="alternate" hreflang="en" href="${en}"/>`
-      rows.push(urlEntry(item.isEn ? en : zh, lm.get(d.s) || null, 'monthly', '0.8', alts))
+      rows.push(...localized('/oe/'+d.s+'/',lm.get(d.s)||null,'monthly','0.8',item.lang))
     }
   } else {
     return res.status(404).send('unknown sitemap part')

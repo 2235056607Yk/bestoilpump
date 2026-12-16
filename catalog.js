@@ -1,8 +1,7 @@
 'use strict'
 ;(() => {
   const $ = id => document.getElementById(id)
-  const en = document.documentElement.lang === 'en'
-  const lang = en ? 'en' : 'zh'
+  const {lang,markets}=window.BYWOPLanguages, en=lang!=='zh'
   const dialog = $('pumpPhoto')
   if (dialog) {
     const image = $('zoomPump').querySelector('img')
@@ -34,7 +33,7 @@
   function card(item) {
     const link = create('a','')
     link.className = 'sku'
-    link.href = (en ? '/en' : '') + '/oe/' + encodeURIComponent(item.slug) + '/'
+    link.href = markets[lang].prefix + '/oe/' + encodeURIComponent(item.slug) + '/'
     if (item.img) {
       const img = new Image()
       img.loading = 'lazy'
@@ -42,7 +41,10 @@
       img.src = item.img
       link.append(img)
     }
-    link.append(create('strong', item.model || item.oe),create('span','OE '+item.oes.slice(0,3).join(' · ')),create('small',item.models.slice(0,2).join(' · ')))
+    const codes=create('span',item.oes.length?'OE '+item.oes.slice(0,3).join(' · '):'')
+    const fits=create('small',item.models.slice(0,2).join(' · '))
+    codes.title=item.oes.join(' · ');fits.title=item.models.join(' · ')
+    link.append(create('strong',item.model || item.oe),codes,fits)
     return link
   }
   async function filter() {
@@ -56,9 +58,9 @@
     const number = key(part), terms = words(vehicle+' '+spec)
     results.replaceChildren()
     initial.hidden = Boolean(number || terms.length)
-    status.textContent = ''
+    status.textContent = window.bywopText('')
     if (!initial.hidden) return
-    status.textContent = en ? 'Loading…' : '加载中…'
+    status.textContent = window.bywopText(en ? 'Loading…' : '加载中…')
     try {
       if (!data) data = fetch('/api/parts?'+params).then(r => {if (!r.ok) throw Error();return r.json()})
       const {items} = await data
@@ -66,11 +68,11 @@
       const eligible = items.filter(x => !terms.length || x.models.some(m => terms.every(t => (x.brand+' '+m).toLowerCase().includes(t))))
       const exact = number ? eligible.filter(x => [x.model,...x.oes].some(c => key(c)===number)) : []
       const matches = exact.length ? exact : eligible.filter(x => !number || [x.model,...x.oes].some(c => key(c).startsWith(number)))
-      status.textContent = matches.length ? matches.length + (en ? ' models' : ' 款产品') : (en ? 'No matching records. Check the OE number or ask us to verify the fit.' : '没有匹配记录。请检查 OE 编号，或联系我们核对适配。')
+      status.textContent = window.bywopText(matches.length ? matches.length + (en ? ' models' : ' 款产品') : (en ? 'No matching records. Check the OE number or ask us to verify the fit.' : '没有匹配记录。请检查 OE 编号，或联系我们核对适配。'))
       results.replaceChildren(...matches.map(card))
     } catch {
       data = null
-      if (seq === request) status.textContent = en ? 'Could not load the catalog. Try again.' : '目录加载失败，请重试。'
+      if (seq === request) status.textContent = window.bywopText(en ? 'Could not load the catalog. Try again.' : '目录加载失败，请重试。')
     }
   }
   form.oninput = filter

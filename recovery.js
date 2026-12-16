@@ -1,16 +1,15 @@
 (()=>{
  const $=id=>document.getElementById(id),u=new URL(location.href)
- const lang=window.bywopLang||u.searchParams.get('lang')||'zh'
- const t=(z,e)=>lang==='zh'?z:e
+ const lang=window.bywopLang, t=window.bywopLabel
  const token=u.hash.slice(1),mode=u.searchParams.get('mode')
  const bind=mode==='bind',reset=mode==='reset',link=bind||reset
- document.documentElement.lang=lang
+
  const invalid=t('链接无效或已过期，请重新申请。','This link is invalid or expired. Request a new one.')
  const unavailable=t('暂时不能发送邮件，请联系销售。','Email delivery is not available. Please contact sales for assistance.')
  $('title').textContent=bind?t('验证邮箱','Verify your email'):reset?t('重置密码','Reset password'):t('找回密码','Password recovery')
  document.title=$('title').textContent+' · BYWOP'
  $('login').textContent=t('返回登录','Back to login')
- $('login').href='/login?lang='+lang
+ $('login').href=window.BYWOPLanguages.url('/login')
  $('intro').textContent=bind?t('请先登录发起申请的账号。','You must sign in to the account that requested this link.'):reset?'':t('输入账号和已验证的邮箱地址。','Enter your account name and verified email address.')
  const labels=[t('账号','Username'),t('邮箱地址','Email address'),t('新密码（8–128 位）','New password (8–128 characters)'),t('确认新密码','Confirm new password')]
  document.querySelectorAll('fieldset label').forEach((el,i)=>el.textContent=labels[i])
@@ -35,7 +34,7 @@
      }
      $('msg').textContent=bind?t('邮箱已验证，今后可用于找回密码。','Email verified. You can now use it to reset your password.'):reset?t('密码已更新，请使用新密码登录。','Password updated. Log in with your new password.'):t('如果账号和邮箱匹配，将发送 20 分钟内有效的链接。请同时检查垃圾邮件。','If the details match, a link valid for 20 minutes will be sent. Check your spam folder.')
      $('recover').reset();$('recover').hidden=true;$('intro').hidden=true
-     if(link)history.replaceState(null,'','/recovery.html?lang='+lang)
+     if(link)history.replaceState(null,'',window.BYWOPLanguages.url('/recovery.html'))
    }catch{$('msg').textContent=unavailable}finally{btn.disabled=false}
  }
 })()

@@ -3,7 +3,7 @@
 // /en/oe/:slug        -> ?slug=xxx&lang=en
 // /oe/、/oe/page2/    -> ?list=1&lang=zh&page=2
 const { getData } = require('./_lib/oedata');
-const { codeCount, product } = require('./_lib/catalog');
+const { codeCount, product, codesOf } = require('./_lib/catalog');
 const crossLib = require('./_lib/cross');
 const FOOTER = require('./_lib/footer');
 const NAV = require('./_lib/siteheader');
@@ -158,11 +158,11 @@ function notFoundHtml(slug, lang) {
 ${NAV.header(en)}
 <main class="nf-wrap">
   <div class="nf-code">404</div>
-  <h1>${esc(en ? 'This OE number or page was not found' : '没有找到该 OE 码或页面')}</h1>
+  <h1>${esc(en ? 'This OE number or page was not found' : '没有找到该 OE 号或页面')}</h1>
   <p class="nf-sub">${esc(slug ? (en ? 'Requested: ' : '你访问的是：') + '/' + slug : (en ? 'The link may be broken or the part has been merged.' : '链接可能已失效，或该编码已被合并。'))}</p>
 
   <form class="nf-search" action="/" method="get" role="search">
-    <input type="search" name="q" placeholder="${esc(en ? 'Search OE number / model / oil pump' : '搜索 OE 码 / 车型 / 机油泵')}" aria-label="search">
+    <input type="search" name="q" placeholder="${esc(en ? 'Search by OE number, model or part name' : '搜索 OE 号 / 车型 / 机油泵')}" aria-label="search">
     <button type="submit">${esc(en ? 'Search' : '搜索')}</button>
   </form>
 
@@ -234,11 +234,11 @@ function siteFooter(en) {
   return FOOTER.footer(en ? 'en' : 'zh');
 }
 
-function detailHtml(d, lang, crossCodesIn) {
+function detailHtml(d, lang, crossCodesIn, market) {
   const en = lang === 'en';
   const model = d.model || d.oe || d.s;
-  const oe = d.oe || model;
-  const oes = (Array.isArray(d.oes) && d.oes.length) ? d.oes : (oe ? [oe] : []);
+  const oes = codesOf(d);
+  const oe = d.oe || oes[0] || '';
   const item = product(d, lang);
   const name = item.name || (en ? 'Oil pump' : '机油泵');
   const pos = item.position;
@@ -251,14 +251,13 @@ function detailHtml(d, lang, crossCodesIn) {
     ? `${model} · ${name}` + (pos ? ` (${pos})` : '')
     : `型号 ${model} ${name}` + (pos ? `（${pos}）` : '');
   const title = en
-    ? `${model} ${name} | OE ${oe} | ${SITE_EN}`
-    : `${model} ${name} ${pos} 适配车型 - ${SITE}`;
+    ? `${model} ${name}${oe?' | OE '+oe:''} | ${SITE_EN}`
+    : `${model} ${name}${pos?' '+pos:''}${oe?' | OE '+oe:''} 适配车型 - ${SITE}`;
   const desc = en
-    ? `Model ${model} ${name}${pos ? ', position: ' + pos : ''}. OE numbers: ${oes.join(', ')}. Fits: ${models.join('; ')}.`
-    : `型号 ${model}，配件名称：${name}${pos ? '，安装位置：' + pos : ''}，OE 码：${oes.join('、')}。${models.map((m) => '适配' + m).join('；')}。${SITE} 机油泵适配查询。`;
-  const waText = en
-    ? `Hello, I would like to ask the price for model ${model} (${name}${pos ? ' ' + pos : ''}), OE ${oes.join(', ')}.`
-    : `您好，我想询价 型号 ${model}（${name}${pos ? ' ' + pos : ''}），OE 码 ${oes.join('、')}。`;
+    ? `Model ${model} ${name}${pos ? ', position: ' + pos : ''}. OE numbers: ${oes.join(', ')||'—'}. Fits: ${models.join('; ')}.`
+    : `型号 ${model}，配件名称：${name}${pos ? '，安装位置：' + pos : ''}，OE 号：${oes.join('、')||'—'}。${models.map((m) => '适配' + m).join('；')}。${SITE} 机油泵适配查询。`;
+  const greeting = {zh:'您好，请为以下型号报价',en:'Please quote the following model',es:'Solicito una cotización para el modelo',pt:'Gostaria de uma cotação para o modelo'};
+  const waText = (greeting[market]||greeting.en)+' '+model+(oes.length?' · OE '+oes.join(', '):'');
   const waHref = `https://wa.me/8613656694057?text=${encodeURIComponent(waText)}`;
   const url = `${BASE}/${en ? 'en/' : ''}oe/${d.s}/`;
   const alt = `${BASE}/${en ? '' : 'en/'}oe/${d.s}/`;
@@ -309,7 +308,7 @@ function detailHtml(d, lang, crossCodesIn) {
 ${pos ? `<tr><th>Position</th><td>${esc(pos)}</td></tr>` : ''}
 <tr><th>Fits</th><td><ul class="fit">${models.map((m) => `<li>${esc(m)}</li>`).join('') || '—'}</ul></td></tr>`
     : `<tr><th>型号</th><td><strong>${esc(model)}</strong></td></tr>
-<tr><th>OE 码</th><td><div class="cross-list">${oeChips || '—'}</div></td></tr>
+<tr><th>OE 号</th><td><div class="cross-list">${oeChips || '—'}</div></td></tr>
 <tr><th>配件名称</th><td>${esc(name)}</td></tr>
 ${pos ? `<tr><th>安装位置</th><td>${esc(pos)}</td></tr>` : ''}
 <tr><th>适配车型</th><td><ul class="fit">${models.map((m) => `<li>${esc(m)}</li>`).join('') || '—'}</ul></td></tr>`;
@@ -320,13 +319,13 @@ ${pos ? `<tr><th>安装位置</th><td>${esc(pos)}</td></tr>` : ''}
 <html lang="${en ? 'en' : 'zh-CN'}"><head>
 <meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" /><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" /><link rel="icon" type="image/png" sizes="144x144" href="/favicon-144.png" /><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" /><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc.slice(0, 160))}">
+<meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
 <link rel="alternate" hreflang="zh-CN" href="${esc(en ? alt : url)}">
 <link rel="alternate" hreflang="en" href="${esc(en ? url : alt)}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(h1)}">
-<meta property="og:description" content="${esc(desc.slice(0, 160))}">
+<meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script type="application/ld+json">${JSON.stringify({
@@ -334,14 +333,14 @@ ${pos ? `<tr><th>安装位置</th><td>${esc(pos)}</td></tr>` : ''}
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: en ? SITE_EN : SITE, item: BASE + '/' },
-        { '@type': 'ListItem', position: 2, name: en ? 'Models & OE numbers' : '型号与 OE 码总览', item: BASE + (en ? '/en/oe/' : '/oe/') },
+        { '@type': 'ListItem', position: 2, name: en ? 'Models & OE numbers' : '型号与 OE 号总览', item: BASE + (en ? '/en/oe/' : '/oe/') },
         { '@type': 'ListItem', position: 3, name: oe, item: url },
       ],
     })}</script>
 <style>${CSS}
 ${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/site-motion.css"><link rel="stylesheet" href="/catalog.css"><script defer src="/catalog.js"></script><script defer src="/site-motion.js"></script></head><body class="detail-layout">
 ${NAV.header(en, '<span class="navauth" id="navAuth"><a href="/login">' + (en ? 'Log in' : '登录') + '</a><a href="/register">' + (en ? 'Sign up' : '注册') + '</a></span>', '/' + (en ? '' : 'en/') + 'oe/' + esc(d.s) + '/')}
-<div class="crumb"><a href="/${en ? 'en/' : ''}oe/">${esc(en ? 'Models & OE numbers' : '型号与 OE 码总览')}</a> › ${esc(model)}</div>
+<div class="crumb"><a href="/${en ? 'en/' : ''}oe/">${esc(en ? 'Models & OE numbers' : '型号与 OE 号总览')}</a> › ${esc(model)}</div>
 <h1>${esc(h1)}</h1>
 <div class="detail-wrap"><div class="card oe-card">
 ${img ? `<div class="gallery"><button type="button" class="oe-media" id="zoomPump" aria-label="${en?'Enlarge image':'放大产品图片'}"><img class="oe-img" src="${esc(img)}" alt="${esc(model)} ${esc(name)}" fetchpriority="high"><span>⤢</span></button>
@@ -351,8 +350,8 @@ ${images.length > 1 ? '<div class="angles">' + images.map((src,i) => `<button ty
   <a class="tool-btn primary-quote" href="${esc(quote)}">${en?'Add to quote':'加入询价单'}</a>
   <a class="tool-btn" href="${esc(favorite)}">${en?'Save product':'收藏产品'}</a>
   <button type="button" class="tool-btn" id="printSheet">${en?'Print / Save PDF':'打印 / 保存 PDF'}</button>
-  <button type="button" class="tool-btn" data-copy="${esc(model)}">${esc(en ? 'Copy model' : '复制型号')}</button>
-  <button type="button" class="tool-btn" data-copy="${esc(oe)}">${esc(en ? 'Copy OE number' : '复制 OE 码')}</button>
+  <button type="button" class="tool-btn" data-copy-model data-copy="${esc(model)}">${esc(en ? 'Copy model' : '复制型号')}</button>
+  ${oe ? `<button type="button" class="tool-btn" data-copy="${esc(oe)}">${esc(en ? 'Copy OE number' : '复制 OE 号')}</button>` : ""}
   <a class="tool-btn wa" href="${esc(waHref)}" target="_blank" rel="noopener">${esc(en ? 'Ask price on WhatsApp' : 'WhatsApp 询价')}</a>
 </div>
 <table>${rows}</table><div class="note">${note}</div></div></div></div>
@@ -360,7 +359,7 @@ ${crossCodes.length ? `<h2>${esc(en ? 'Cross-reference OE numbers' : '交叉码 
 <div class="print-contact">BYWOP · camilla@bywop.cn · ${esc(url)}</div>
 ${related.length ? `<section class="related"><h2>${en?'More models in this category':'同分类其他产品'}</h2><div class="sku-grid">${related.map(x => `<a class="sku" href="/${en?'en/':''}oe/${encodeURIComponent(x.s)}/"><img alt="" loading="lazy" src="${esc(x.img)}"><strong>${esc(x.model || x.oe)}</strong><span>OE ${esc(x.oe)}</span></a>`).join('')}</div></section>` : ''}
 ${siteFooter(en)}
-<div class="copy-toast" id="cpToast">${esc(en ? 'OE number copied' : '已复制 OE 码')}</div>
+<div class="copy-toast" id="cpToast">${esc(en ? 'OE number copied' : '已复制 OE 号')}</div>
 <script>
 (function () {
   var toast = document.getElementById('cpToast');
@@ -375,7 +374,7 @@ ${siteFooter(en)}
   Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
     btn.addEventListener('click', function () {
       var text = btn.getAttribute('data-copy') || '';
-      var done = function () { show(); };
+      var done = function () { show(btn.hasAttribute('data-copy-model') ? window.bywopLabel('已复制型号','Model copied') : window.bywopLabel('已复制 OE 号','OE number copied')); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, function () { fallback(text); });
       } else { fallback(text); }
@@ -383,7 +382,7 @@ ${siteFooter(en)}
         var ta = document.createElement('textarea');
         ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); show(); } catch (e) { window.prompt('Copy', t); }
+        try { document.execCommand('copy'); done(); } catch (e) { window.prompt(window.bywopLabel('复制','Copy'), t); }
         document.body.removeChild(ta);
       }
     });
@@ -400,7 +399,7 @@ ${siteFooter(en)}
     var open = extra.hidden;
     extra.hidden = !open;
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    btn.textContent = document.documentElement.lang.startsWith('zh') ? (open?'收起 ▴':'展开全部 ▾') : (open?'Show less ▴':'Show all ▾');
+    btn.textContent = window.bywopLabel(open?'收起 ▴':'展开全部 ▾',open?'Show less ▴':'Show all ▾');
   });
 })();
 </script>
@@ -440,24 +439,24 @@ function listHtml(lang, page) {
   const chunk = data.slice((p - 1) * PER, p * PER);
   const totalOe = codeCount(data);
   const rows = chunk.map((d) => {
-    const oes = (Array.isArray(d.oes) && d.oes.length) ? d.oes : (d.oe ? [d.oe] : []);
-    const fits = (d.m || []).map((m) => translateModel(m, lang));
-    return `<tr><td><a href="/${en ? 'en/' : ''}oe/${esc(d.s)}/">${esc(d.model || d.oe || d.s)}</a></td><td>${esc(oes.slice(0, 4).join(' / '))}${oes.length > 4 ? ' +' + (oes.length - 4) : ''}</td><td>${esc(fits.slice(0, 2).join('；'))}${fits.length > 2 ? ' …' : ''}</td></tr>`;
+    const oes = codesOf(d);
+    const fits = d.m || [];
+    return `<tr><td translate="no"><a href="/${en ? 'en/' : ''}oe/${esc(d.s)}/">${esc(d.model || d.oe || d.s)}</a></td><td translate="no">${esc(oes.join(" / ")||"—")}</td><td translate="no">${esc(fits.join(en?"; ":"；"))}</td></tr>`;
   }).join('');
   let pager = '';
   for (let i = 1; i <= pages; i++) {
     const href = `/${en ? 'en/' : ''}oe/` + (i === 1 ? '' : `page${i}/`);
     pager += i === p ? `<span class="cur">${i}</span>` : `<a href="${href}">${i}</a>`;
   }
-  const title = en ? `Models & OE Numbers List - ${SITE_EN}` : `型号与 OE 码总览 - ${SITE}`;
-  const h1 = en ? 'Models & OE Numbers List' : '型号与 OE 码总览';
+  const title = en ? `Models & OE Numbers List - ${SITE_EN}` : `型号与 OE 号总览 - ${SITE}`;
+  const h1 = en ? 'Models & OE Numbers List' : '型号与 OE 号总览';
   const canon = `${BASE}/${en ? 'en/' : ''}oe/` + (p === 1 ? '' : `page${p}/`);
   const th = en ? '<tr><th>Model</th><th>OE numbers</th><th>Fits</th></tr>'
-                : '<tr><th>型号</th><th>OE 码</th><th>适配车型</th></tr>';
+                : '<tr><th>型号</th><th>OE 号</th><th>适配车型</th></tr>';
   return `<!doctype html><html lang="${en ? 'en' : 'zh-CN'}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" /><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" /><link rel="icon" type="image/png" sizes="144x144" href="/favicon-144.png" /><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
 <title>${esc(title)}</title>
-<meta name="description" content="${en ? 'Browse ' + total + ' oil pump models with OE numbers and fitted vehicles.' : '共 ' + total + ' 个型号、' + totalOe + ' 个 OE 编码，含产品图片、型号与适配车型。'}">
+<meta name="description" content="${en ? 'Browse ' + total + ' oil pump models with OE numbers and fitted vehicles.' : '共 ' + total + ' 个型号、' + totalOe + ' 个 OE 号，含产品图片、型号与适配车型。'}">
 <link rel="canonical" href="${esc(canon)}">
 <link rel="alternate" hreflang="zh-CN" href="${BASE}/oe/">
 <link rel="alternate" hreflang="en" href="${BASE}/en/oe/">
@@ -468,12 +467,12 @@ ${FOOTER.CSS}</style><script type="application/ld+json">${JSON.stringify({
   itemListElement: chunk.map((d, i) => ({
     '@type': 'ListItem', position: i + 1,
     url: BASE + (en ? '/en/oe/' : '/oe/') + d.s + '/',
-    name: (d.model || d.oe) + ' ' + (d.n || ''),
+    name: (d.model || d.oe) + ' ' + translatePart(d.n, lang),
   })),
 })}</script><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/site-motion.css"><link rel="stylesheet" href="/catalog.css"><script defer src="/catalog.js"></script><script defer src="/site-motion.js"></script></head><body>
 ${NAV.header(en, '<span class="navauth" id="navAuth"><a href="/login">' + (en ? 'Log in' : '登录') + '</a><a href="/register">' + (en ? 'Sign up' : '注册') + '</a></span>', (en ? '/oe/' : '/en/oe/') + (p > 1 ? 'page' + p + '/' : ''))}
 <h1>${esc(h1)}</h1>
-<p style="color:#8b8b94;font-size:13px">${en ? total + ' models · ' + totalOe + ' OE numbers' : '共 ' + total + ' 个型号 · ' + totalOe + ' 个 OE 编码'}</p>
+<p style="color:#8b8b94;font-size:13px">${en ? total + ' models · ' + totalOe + ' OE numbers' : '共 ' + total + ' 个型号 · ' + totalOe + ' 个 OE 号'}</p>
 <div class="tbl"><table class="list"><thead>${th}</thead><tbody>${rows}</tbody></table></div>
 <div class="pager">${pager}</div>
 ${siteFooter(en)}<script>
@@ -522,9 +521,10 @@ async function ensure() {
 }
 
 module.exports = async function handler(req, res) {
+  if (req.method === "GET" && require("./_lib/public-page").prepare(req,res)) return
   await ensure();
   const q = req.query || {};
-  const lang = (q.lang === 'en' || String(req.url || '').startsWith('/en/')) ? 'en' : 'zh';
+  const lang = q.lang === 'en' ? 'en' : 'zh';
 
   if (q.list === '1' || q.list === '') {
     const page = parseInt(q.page || '1', 10) || 1;
@@ -550,7 +550,7 @@ module.exports = async function handler(req, res) {
         const rec = byOeNorm.get(crossLib.norm(m.oe));
         if (rec && rec.s !== slug) {
           res.statusCode = 301;
-          res.setHeader('Location', `${BASE}/${lang === 'en' ? 'en/' : ''}oe/${rec.s}/`);
+          res.setHeader('Location', require('../languages').link('/oe/'+rec.s+'/',req.publicLang));
           res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800');
           res.end();
           return;
@@ -567,7 +567,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800');
   let crossCodes = [];
   try { crossCodes = await crossLib.crossOf(d.oe); } catch (e) { crossCodes = []; }
-  res.status(200).send(detailHtml(d, lang, crossCodes));
+  res.status(200).send(detailHtml(d, lang, crossCodes, req.publicLang));
 };
 
 

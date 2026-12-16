@@ -51,7 +51,7 @@ function certificate(en,detail=false){
       </div>
     </div>
     <div class="cert-viewport" tabindex="0" dir="ltr"><div class="cert-page"><img alt="${name}" width="1665" height="1125" loading="lazy" src="${image}"></div></div>
-  </dialog><script defer src="/certificate.js"></script>`
+  </dialog><script defer src="/certificate.js"></script>` + require('./honors')(en,detail)
 }
 module.exports={certificate,publicFaq}
 

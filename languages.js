@@ -1,0 +1,55 @@
+// Used by the HTML renderer, sitemap and language picker.
+;(function(root){
+  const markets={
+    zh:{tag:'zh-CN',name:'简体中文',prefix:''},
+    en:{tag:'en',name:'English',prefix:'/en'},
+    es:{tag:'es-419',hreflang:'es',name:'Español (Latinoamérica)',prefix:'/es-419'},
+    pt:{tag:'pt-BR',name:'Português (Brasil)',prefix:'/pt-BR'}
+  }
+  const key=value=>{
+    const k=String(value||'').trim().toLowerCase().split(/[-_]/)[0]
+    return Object.hasOwn(markets,k)?k:'en'
+  }
+  const prefix=/^\/(en|zh-CN|es-419|pt-BR)(?=\/|$)/i
+  function pathOf(path){
+    path=path.replace(prefix,'')||'/'
+    if(/^\/(?:app|index|home|home-en|zh)\.html$/.test(path))return '/'
+    return path.replace(/^\/login\.html$/,'/login')
+  }
+  function link(raw,lang,explicit=false){
+    if(!/^\/(?!\/)/.test(raw))return raw
+    const u=new URL(raw,'https://www.bestoilpump.com')
+    const path=pathOf(u.pathname)
+    if(!/^\/(?:(?:parts|oe|news|about|service|login|register|search)(?:\/.*)?|(?:account|privacy|batch|quote|recovery)\.html)?$/.test(path)||/^\/news\/img-/.test(path))return raw
+    u.pathname=markets[key(lang)].prefix+path
+    u.searchParams.delete('locale')
+    u.searchParams.delete('lang')
+    if(explicit&&lang==='zh')u.searchParams.set('lang','zh-CN')
+    return u.pathname+u.search+u.hash
+  }
+  const api={markets,key,pathOf,link}
+  if(typeof module!=='undefined'){module.exports=api;return}
+  const current=new URL(location.href)
+  const selected=current.searchParams.get('locale')||current.searchParams.get('lang')
+  const route=current.pathname.match(prefix)?.[1]
+  let saved
+  try{saved=localStorage.getItem('zjl_lang')}catch{}
+  const detected=(navigator.languages||[navigator.language]).find(l=>/^(zh|en|es|pt)(?:-|$)/i.test(l))
+  const lang=key(selected||route||saved||detected||'en')
+  function remember(k){try{localStorage.setItem('zjl_lang',markets[k].tag)}catch{}}
+  if(selected||route)remember(lang)
+  const relative=()=>location.pathname+location.search+location.hash
+  if(lang!==key(document.documentElement.lang)||key(route||'zh')!==lang||(selected&&!['zh-CN','zh'].includes(selected))){
+    const dest=link(relative(),lang,true)
+    if(dest!==relative())location.replace(dest)
+  }
+  root.bywopLang=lang
+  root.BYWOPLanguages={...api,lang,
+    url:path=>link(path,lang,lang==='zh'&&/^\/(quote|batch|account|privacy|recovery)\.html/.test(path)),
+    change(k){
+      const next=key(k)
+      remember(next)
+      location.assign(link(relative(),next,true))
+    }}
+})(globalThis)
+

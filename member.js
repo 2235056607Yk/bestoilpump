@@ -2,16 +2,8 @@
   'use strict'
   const $ = id => document.getElementById(id)
   const url = new URL(location.href)
-  let lang = url.searchParams.get('lang')
-  try { lang = lang || localStorage.getItem('zjl_lang') } catch (_) {}
-  const zh = /^zh/i.test(lang || navigator.language)
-  const t = (cn, en) => zh ? cn : en
+  const lang=window.bywopLang,zh=lang==='zh',t=window.bywopLabel
   const unavailable = t('暂时无法读取数据，请刷新重试。', 'Cannot load your data. Please refresh and try again.')
-  if (!zh) {
-    document.documentElement.lang = 'en'
-    document.title = 'My account · BYWOP'
-    document.querySelectorAll('[data-en]').forEach(node => { node.textContent = node.dataset.en })
-  }
   const status = {
     new: t('待处理','New'), processing: t('已联系','Contacted'), quoted: t('已报价','Quoted'),
     following: t('跟进中','In progress'), won: t('已成交','Ordered'), closed: t('已关闭','Closed')
@@ -24,11 +16,11 @@
   }
   function link(text, href) {
     const el = element('a', text)
-    el.href = href
+    el.href = window.BYWOPLanguages.url(href)
     return el
   }
   function signIn() {
-    location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search + location.hash))
+    location.replace(window.BYWOPLanguages.url('/login')+'?next=' + encodeURIComponent(location.pathname + location.search + location.hash))
   }
   function notice(text, success = false, id = 'accountNotice') {
     $(id).classList.toggle('ok', success)
@@ -76,7 +68,7 @@
     if (!items.length) area.append(element('p', t('最近的 30 条查询会保存在这里。','Your last 30 searches will appear here.')))
     items.forEach(query => {
       const row = element('div', null, 'list-row')
-      row.append(link(query, (zh?'/?q=':'/en/?lang='+(window.bywopLang||'en')+'&q=') + encodeURIComponent(query)), element('span', '↗'))
+      row.append(link(query, '/?q=' + encodeURIComponent(query)), element('span', '↗'))
       area.append(row)
     })
   }
@@ -88,7 +80,7 @@
       if (!data.quotes.length) area.append(element('p', t('登录后提交的询盘会出现在这里。','Inquiries submitted while signed in will appear here.')))
       data.quotes.forEach(quote => {
         const row = element('div', null, 'list-row')
-        row.append(element('strong', quote.id), element('time', new Date(quote.createdAt).toLocaleDateString(zh ? 'zh-CN' : 'en-GB')),
+        row.append(element('strong', quote.id), element('time', new Date(quote.createdAt).toLocaleDateString(document.documentElement.lang)),
           element('small', status[quote.status] || quote.status), element('p', quote.items.map(item => (item.model || item.oe) + ' × ' + item.qty).join(' · ')))
         area.append(row)
       })
@@ -138,7 +130,7 @@
   buttonAction($('refreshQuotes'), loadQuotes)
   buttonAction($('signout'), async () => {
     await api('/api/logout', {})
-    location.replace('/')
+    location.replace(window.BYWOPLanguages.url('/'))
   })
   $('bindMail').addEventListener('submit',async event=>{
     event.preventDefault()

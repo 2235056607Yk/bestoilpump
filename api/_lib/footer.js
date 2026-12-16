@@ -51,7 +51,7 @@ const CSS = `
 `
 
 const EN = {
-  slogan: 'Oil pumps · housings & covers · gear sets · OE fitment search & supply',
+  slogan: 'Oil pumps, housings, covers and gear sets · Check fitment by OE number',
   addr: 'Science and Technology Industrial Park, Kanmen Street, Yuhuan City, Zhejiang, China',
   wechat: 'WeChat: scan the QR code on the right',
   nav: ['OE search', 'About us', 'Service center', 'Company news'],
@@ -91,7 +91,7 @@ function footer(language) {
       </div>
       <div class="zlf-col"><h4 data-i18n="ft.support">产品与支持</h4><div class="bar"></div>
         <a href="${path}/parts" data-i18n="ft.byBrand">按品牌浏览</a>
-        <a href="${path}/oe/" data-i18n="ft.oeList">OE 码总览</a>
+        <a href="${path}/oe/" data-i18n="ft.oeList">OE 号总览</a>
         <a href="${path}/service" data-i18n="ft.faq">常见问题</a>
         <a href="${path}/service#ask" data-i18n="ft.ask">在线提问</a>
       </div>
