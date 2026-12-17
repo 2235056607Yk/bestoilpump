@@ -70,13 +70,52 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   load('/api/parts?json=1&lang='+lang).then(d=>{
     number($('models'),d.models);number($('codes'),d.codes)
+    // Catalog IDs and unmodified PNGs from the BYWOP brand manifest.
+    const logos = new Map(Object.entries({
+      bc77696caad: ["toyota"],
+      b3aeba1c385: ["hyundai","kia"],
+      ba1ecc08ed9: ["mitsubishi"],
+      bc3f70203da: ["volkswagen"],
+      b9ca549e7a2: ["buick","gm"],
+      b048253bd53: ["nissan"],
+      bd3f636d0c0: ["mazda"],
+      b4555c7e16f: ["renault","peugeot"],
+      b8888bd5e4f: ["isuzu"],
+      b895a57fe6b: ["ford"],
+      b8a52660e1b: ["suzuki"],
+      bd578eec9f9: ["audi"],
+      b64485b478f: ["daihatsu"],
+      b4557bb5b8e: ["roewe"],
+      b3b01fa6d21: ["honda"]
+    }))
+    const grid = $('brands')
+    const cards = []
+    const normalize = value => value.toLowerCase().replace(/[\s/／]+/g,'')
+    for(const {slug,brand,label,count} of d.brands){
+      const marks = logos.get(slug)
+      if(!marks)continue
+      const name = zh && slug==='b9ca549e7a2' ? '别克／通用' :
+        (label || brand).replace(/\s*\/\s*/g,zh?'／':' / ')
+      const link = document.createElement('a')
+      link.href = prefix+'/parts/'+encodeURIComponent(slug)+'/'
+      const pictures = marks.map(id=>
+        '<span class="brand-mark"><img class="mark-'+id+'" src="/images/brands/'+id+'.png" alt="" width="480" height="300" loading="lazy" decoding="async"></span>'
+      ).join('')
+      link.innerHTML = '<span class="brand-logos">'+pictures+'</span>'+
+        '<span class="brand-label">'+esc(name)+'<b>'+esc(count)+'</b></span>'
+      cards.push({link,keywords:[brand,label,name,...marks].filter(Boolean).map(normalize)})
+    }
     function brands(){
-      const term=$('filter').value.trim().toLowerCase()
-      $('brands').innerHTML=d.brands.filter(b=>(b.brand+' '+b.label).toLowerCase().includes(term)).map(b=>
-        '<a href="'+prefix+'/parts/'+encodeURIComponent(b.slug)+'/">'+esc(b.label==='Other'||b.label==='Indonesia'?window.bywopText(b.label):b.label||b.brand)+'<b>'+esc(b.count)+'</b></a>').join('')||t('未找到品牌','No matching brand')
+      const term=normalize($('filter').value)
+      const visible=cards.filter(card=>card.keywords.some(key=>key.includes(term)))
+      grid.replaceChildren(...visible.map(card=>card.link))
+      if(!visible.length)grid.textContent=t('未找到品牌','No matching brand')
     }
     $('filter').oninput=brands;brands()
-  }).catch(()=>{$('filter').hidden=true})
+  }).catch(()=>{
+    $('filter').closest('.brand-search').hidden=true
+    $('brands').textContent=labels.loadFail
+  })
   if(zh)load('/api/parts?page=news&json=1&latest=1').then(({latest})=>{
     if(latest)Object.assign($('latest'),{href:'/news/'+encodeURIComponent(latest.id),hidden:false,textContent:latest.title})
   }).catch(()=>{})

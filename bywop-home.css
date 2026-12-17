@@ -56,13 +56,48 @@ h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;margin:12px 0 0;line-hei
 .card strong{font-size:22px}
 .card .row{border-top:1px solid #e0e4e9;padding-top:18px;gap:8px;flex-wrap:wrap}
 .card p{color:#525e6d;font-size:14px;margin:8px 0 0}
-.brand-title{margin:40px 0 18px;flex-wrap:wrap}
-.brand-title h3{font-size:22px;margin:0}
-#filter{background:white;border:1px solid #d6dce2;padding:9px 14px;border-radius:7px;max-width:100%}
-#brands{display:flex;gap:9px;flex-wrap:wrap}
-#brands a{font-size:14px;color:#293a48;padding:8px 15px;border:1px solid #dce2e8;border-radius:6px;background:white}
-#brands a:hover{color:#b2072b;border-color:currentColor}
-#brands b{margin-inline-start:10px;font-size:12px;color:#6a7480}
+#vehicle-brands{scroll-margin-top:18px;margin-top:44px}
+.brand-title{margin-bottom:18px;flex-wrap:wrap;gap:14px}
+.brand-title h3{font-size:23px;margin:0;line-height:1.25}
+.brand-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d6dce2;border-radius:8px;color:#647284;padding:0 14px;width:255px;max-width:100%}
+#filter{color:#182535;width:100%;min-width:0;height:42px;outline:none}
+.brand-search:focus-within,#brands a:focus-visible{outline:2px solid #bb0b30;outline-offset:2px}
+#brands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+#brands:not(:has(a)){display:block;color:#516173}
+#brands a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:#fff;border:1px solid #dfe4ea;border-radius:11px;padding:20px 8px 16px;color:#19283a}
+#brands a:hover,#brands a:focus-visible{color:#b2072b;border-color:#bd1234;box-shadow:0 4px 12px #1a293c0c}
+.brand-logos{width:100%;height:60px;display:flex;align-items:center;justify-content:center;gap:9px;overflow:hidden}
+.brand-mark{display:grid;place-items:center;position:relative;width:126px;max-width:100%;height:100%;overflow:hidden}
+.brand-mark:not(:only-child){width:74px;min-width:0}
+.brand-mark img{position:absolute;width:100%;height:100%;object-fit:contain;max-width:none}
+/* The transparent margins in the supplied files vary. Scale the entire image uniformly. */
+.brand-mark .mark-audi,.brand-mark .mark-hyundai,.brand-mark .mark-daihatsu{width:100%;height:auto}
+.brand-mark .mark-gm,.brand-mark .mark-peugeot,.brand-mark .mark-renault{width:117%;height:98%}
+.brand-mark .mark-kia{width:158%;height:auto}
+.brand-mark .mark-buick{width:245%;height:auto}
+.brand-mark .mark-isuzu{width:114%;height:auto}
+.brand-mark .mark-ford{width:255%;height:auto}
+.brand-mark .mark-honda{height:216%;width:auto}
+.brand-label{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 8px;font-size:15px;line-height:1.4;font-weight:600}
+.brand-label b{font:500 12px/1.6 Arial,sans-serif;min-width:22px;background:#f0f3f6;border-radius:5px;color:#546376;padding-inline:5px}
+.brand-note{margin:15px 0 0;color:#5b6878;font-size:13px;line-height:1.55}
+@media(max-width:1000px){
+  #brands{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  #vehicle-brands{margin-top:30px}
+  .brand-title{gap:12px;margin-bottom:12px}
+  .brand-title h3{font-size:21px}
+  .brand-search{width:100%}
+  #brands{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #brands a{gap:10px;padding:16px 6px 13px}
+  #brands a:last-child:nth-child(odd):not(:only-child){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
+  .brand-logos{height:52px;gap:6px}
+  .brand-mark{width:105px}
+  .brand-mark:not(:only-child){width:63px}
+  .brand-label{font-size:14px;gap:3px 5px}
+  .brand-note{font-size:12px}
+}
 #factorySection{background:#17212c;color:white;border-radius:14px;overflow:hidden}
 .factory{display:grid;grid-template-columns:1.2fr 1fr}
 .scene{overflow:hidden;position:relative;cursor:zoom-in;text-align:start}
