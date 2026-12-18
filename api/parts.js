@@ -9,6 +9,7 @@
 const crypto = require('crypto')
 const { getData } = require('./_lib/oedata')
 const { codeCount, product, catalogItems } = require('./_lib/catalog')
+const buyerSearch = require('./_lib/buyer-search')
 const faq = require('./_lib/faq')
 const FOOTER = require('./_lib/footer')
 const NAV = require('./_lib/siteheader')
@@ -267,11 +268,11 @@ function contactCard() {
 </aside>`;
 }
 
-function head(title, desc, canonical, extraHead, user, ldJson, lang) {
+function head(title, desc, canonical, extraHead, user, ldJson, lang, catalog = false) {
   const en = lang === 'en'
   const path = canonical.slice(BASE.length).replace(/^\/en\//, '/')
   const other = (en ? '' : '/en') + path
-  return `<!doctype html><html lang="${en ? 'en' : 'zh-CN'}"><head>
+  return `<!doctype html><html lang="${en ? 'en' : 'zh-CN'}"${catalog && !en ? ' data-catalog-lang="zh"' : ''}><head>
 <meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" /><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" /><link rel="icon" type="image/png" sizes="144x144" href="/favicon-144.png" /><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" /><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="shortcut icon" href="/favicon.ico"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -921,11 +922,14 @@ module.exports = async function handler(req, res) {
     const base = prefix + '/parts/' + slug + '/'
     const href = i => base + (i === 1 ? '' : 'page' + i + '/')
     const pager = Array.from({ length: pages }, (_, i) => i + 1 === page ? '<span class="cur">' + page + '</span>' : '<a href="' + href(i+1) + '">' + (i+1) + '</a>').join('')
+    let hasReviewedApplication = false
     const rows = items.slice((page - 1) * PER, page * PER).map(d => {
       const item = product(d, req.publicLang || lang)
+      const focus = buyerSearch.application(d, item, req.publicLang || lang)
+      if (focus) hasReviewedApplication = true
       return `<a class="sku" href="${prefix}/oe/${encodeURIComponent(item.slug)}/">
         ${item.img ? `<img loading="lazy" alt="" src="${esc(item.img)}">` : ''}
-        <strong>${esc(item.displayModel || item.oe)}</strong>
+        <strong>${esc(item.displayModel || item.oe)}</strong>${focus ? ' <span translate="no">' + esc(focus.phrase) + '</span>' : ''}
         <span translate="no" title="${esc(item.oes.join(' · '))}">${item.oes.length?'OE ':''}${esc(item.oes.slice(0,3).join(' · '))}</span>
         <small translate="no" title="${esc(item.models.join(' · '))}">${esc(item.models.slice(0,2).join(' · '))}</small>${item.note ? '<small translate="no">'+esc(item.note)+'</small>' : ''}</a>`
     }).join('')
@@ -933,7 +937,7 @@ module.exports = async function handler(req, res) {
     const desc = en ? items.length + ' models · Check OE references and vehicle applications' : '共 ' + items.length + ' 个产品型号 · 可核对 OE 号和适配车型'
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.setHeader('Cache-Control', 'private, no-store')
-    return res.status(200).send(head(title + ' | BYWOP', desc, BASE + href(page), '', viewer, null, lang) +
+    return res.status(200).send(head(title + ' | BYWOP', desc, BASE + href(page), '', viewer, null, lang, hasReviewedApplication) +
       `<main class="wrap catalog-wrap"><a href="${prefix}/parts/">← ${en ? 'All brands' : '全部品牌'}</a><h1>${esc(title)}</h1><p class="lead">${desc}</p>
       ${filterForm(en, key)}<div id="catalogDefault"><div class="sku-grid">${rows}</div><div class="pager">${pager}</div></div></main>${FOOTER.footer(lang)}</body></html>`)
   }
@@ -951,7 +955,7 @@ module.exports = async function handler(req, res) {
   }).replace(/</g, '\\u003c')
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   res.setHeader('Cache-Control', 'private, no-store')
-  return res.status(200).send(head(title+' | BYWOP',desc,BASE+prefix+'/parts/',`<script type="application/ld+json">${listLd}</script>`,viewer,null,lang) +
+  return res.status(200).send(head(title+' | BYWOP',desc,BASE+prefix+'/parts/',`<script type="application/ld+json">${listLd}</script>`,viewer,null,lang,true) +
     `<main class="wrap catalog-wrap"><h1>${title}</h1><p class="lead">${desc}</p>
     ${filterForm(en,'')}<div id="catalogDefault" class="brand-grid">${cards}</div></main>${FOOTER.footer(lang)}</body></html>`)
 }

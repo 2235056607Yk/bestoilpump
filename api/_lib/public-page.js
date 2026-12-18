@@ -88,6 +88,17 @@ function render(html,lang,view){
       node.childNodes[0].value=require('./catalog').codeCount(require('./oedata').snapshot()).toLocaleString(id)
     }
     const classes=(get(node,'class')||'').split(/\s+/)
+    if(classes.includes('zlf-links')){
+      const support={
+        zh:'网站搭建技术支持：',en:'Website development support: ',
+        es:'Soporte técnico del sitio web: ',pt:'Suporte técnico do site: '
+      }[lang]
+      const phone='13906544073'
+      const credit=parseFragment('<div class="zlf-web-support" translate="no" data-nosnippet>'+
+        support+'<a href="tel:+86'+phone+'">'+phone+'</a></div>').childNodes[0]
+      credit.parentNode=node
+      node.childNodes.push(credit)
+    }
     const protect=protectedText||get(node,'translate')==='no'||classes.some(k=>['fit','cross-list','cross-code'].includes(k))
     if(node.tagName==='a'&&get(node,'href')){
       const url=get(node,'href')

@@ -34,9 +34,12 @@
   const route=current.pathname.match(prefix)?.[1]
   let saved
   try{saved=localStorage.getItem('zjl_lang')}catch{}
-  const lang=key(selected||route||saved||'en')
+  // Unprefixed catalog pages marked by the server have a Chinese canonical.
+  // Keep the English homepage default and honor explicit choices.
+  const catalogLang=document.documentElement.dataset.catalogLang
+  const lang=key(selected||route||saved||catalogLang||'en')
   function remember(k){try{localStorage.setItem('zjl_lang',markets[k].tag)}catch{}}
-  if(selected||route)remember(lang)
+  if(selected||route||(!saved&&catalogLang))remember(lang)
   const relative=()=>location.pathname+location.search+location.hash
   if(lang!==key(document.documentElement.lang)||key(route||'zh')!==lang||(selected&&!['zh-CN','zh'].includes(selected))){
     const dest=link(relative(),lang,true)

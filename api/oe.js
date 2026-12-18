@@ -5,6 +5,7 @@
 const { getData } = require('./_lib/oedata');
 const { codeCount, product, codesOf, crossReferences, OE_PAGE_SIZE: PER } = require('./_lib/catalog');
 const crossLib = require('./_lib/cross');
+const buyerSearch = require('./_lib/buyer-search');
 const FOOTER = require('./_lib/footer');
 const NAV = require('./_lib/siteheader');
 const { translatePart, translatePos, translateModel, norm: normLang } = require('./_lib/i18n');
@@ -254,17 +255,19 @@ function detailHtml(d, lang, crossCodesIn, market) {
   const img = images[0] || '';
   const quote = '/quote.html?' + new URLSearchParams({model:id, oe, lang});
   const favorite = '/account.html?' + new URLSearchParams({favorite:id, lang});
-  const h1 = en
+  const focus = buyerSearch.application(d, item, market);
+  const pair = focus && buyerSearch.sharedGear(d, byOeNorm.get(crossLib.norm(oe)) || [], market);
+  const h1 = focus ? focus.h1 : en
     ? `${model} · ${name}` + (pos ? ` (${pos})` : '')
     : `型号 ${model} ${name}` + (pos ? `（${pos}）` : '');
-  const title = en
+  const title = focus ? focus.title : en
     ? `${model} ${name}${oe?' | OE '+oe:''} | ${SITE_EN}`
     : `${model} ${name}${pos?' '+pos:''}${oe?' | OE '+oe:''} 适配车型 - ${SITE}`;
   const labels = {
     zh:['型号','OE 号','适配车型'], en:['Model','OE numbers','Vehicle applications'],
     es:['Modelo','Números OE','Aplicaciones'], pt:['Modelo','Números OE','Aplicações']
   }[market];
-  const desc = [
+  const desc = focus ? focus.summary + (pair ? ' ' + pair.text + ' ' + pair.linkLabel + pair.end : '') : [
     labels[0]+' '+model+' · '+name, pos,
     oes.length ? labels[1]+' '+oes.join(', ') : missingOE[market],
     models.length ? labels[2]+' · '+models.join(' / ') : missingFit[market],
@@ -337,7 +340,7 @@ ${pos ? `<tr><th>安装位置</th><td>${esc(pos)}</td></tr>` : ''}
     pt:'Antes de fazer o pedido, confirme a aplicação pelo VIN ou pelo catálogo eletrônico de peças da montadora (EPC).'
   }[market];
   return `<!doctype html>
-<html lang="${en ? 'en' : 'zh-CN'}"><head>
+<html lang="${en ? 'en' : 'zh-CN'}"${focus && !en ? ' data-catalog-lang="zh"' : ''}><head>
 <meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" /><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" /><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" /><link rel="icon" type="image/png" sizes="144x144" href="/favicon-144.png" /><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" /><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -363,6 +366,7 @@ ${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"><link rel="styles
 ${NAV.header(en, '<span class="navauth" id="navAuth"><a href="/login">' + (en ? 'Log in' : '登录') + '</a><a href="/register">' + (en ? 'Sign up' : '注册') + '</a></span>', '/' + (en ? '' : 'en/') + 'oe/' + esc(d.s) + '/')}
 <div class="crumb"><a href="/${en ? 'en/' : ''}oe/">${esc(en ? 'Models & OE numbers' : '型号与 OE 号总览')}</a> › ${esc(model)}</div>
 <h1>${esc(h1)}</h1>
+${focus ? `<p class="application-summary" translate="no">${esc(focus.summary)}${pair ? ' ' + esc(pair.text) + ' <a href="/oe/' + esc(pair.slug) + '/">' + esc(pair.linkLabel) + '</a>' + pair.end : ''}</p>` : ''}
 <div class="detail-wrap"><div class="card oe-card">
 ${img ? `<div class="gallery"><button type="button" class="oe-media" id="zoomPump" aria-label="${en?'Enlarge image':'放大产品图片'}"><img class="oe-img" src="${esc(img)}" alt="${esc(model)} ${esc(name)}" fetchpriority="high"><span>⤢</span></button>
 ${images.length > 1 ? '<div class="angles">' + images.map((src,i) => `<button type="button" data-angle="${esc(src)}" aria-pressed="${i===0}"><img alt="${esc(model)} · ${i+1}" src="${esc(src)}"></button>`).join('')+'</div>' : ''}
