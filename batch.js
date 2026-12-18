@@ -44,42 +44,71 @@
       if(!r.ok)throw Error()
       const {items}=await r.json()
       if(id!==version)return
-      const index=new Map()
-      for(const item of items)for(const k of new Set([item.model,...item.oes].map(key).filter(Boolean))){
-        if(!index.has(k))index.set(k,[])
-        index.get(k).push(item)
+      const index=new Map(),crossIndex=new Map()
+      function register(target,item,codes,normalize){
+        for(const k of new Set(codes.map(normalize).filter(Boolean))){
+          if(!target.has(k))target.set(k,[])
+          target.get(k).push(item)
+        }
+      }
+      for(const item of items){
+        register(index,item,[item.model,...item.oes],key)
+        if(Array.isArray(item.cross))register(crossIndex,item,item.cross,BYWOPQuote.crossKey)
       }
       $('rows').replaceChildren()
-      let count=0
+      const headers=Array.from($('rows').closest('table').querySelectorAll('th'),th=>th.textContent)
+      let single=0, multiple=0, missing=0
       for(const [input,qty] of rows){
-        const hits=index.get(key(input))||[]
-        if(hits.length)count++
+        const direct=index.get(key(input))
+        const hits=direct||crossIndex.get(BYWOPQuote.crossKey(input))||[]
+        const cross=!direct&&hits.length>0
+        // Count submitted lines, not the number of candidate products rendered below.
+        if(hits.length===1)single++
+        else if(hits.length>1)multiple++
+        else missing++
         for(const item of hits.length?hits:[null]){
           const tr=$('rows').insertRow(),check=document.createElement('input')
-          check.type='checkbox';check.checked=hits.length===1;check.disabled=!item;check.setAttribute('aria-label',input)
+          const model=item?.displayModel||item?.model||''
+          check.type='checkbox';check.checked=hits.length===1&&!cross&&!item.note;check.disabled=!item;check.setAttribute('aria-label',[input,model].filter(Boolean).join(' · '))
           tr.insertCell().append(check)
-          const state=hits.length===0?t('未匹配','No match'):hits.length===1?t('已匹配','Matched'):t('多款待确认','Review')
-          const oe=item?.oes.find(x=>key(x)===key(input))||item?.oe||''
-          const data=[input,state,item?.model||'',oe,qty]
+          const state=!item?t('未匹配','No match'):hits.length>1?t('多款待确认','Review'):
+            cross||item.note?t('编号命中，适配待确认','Match found. Check fitment.'):t('已匹配','Matched')
+          const oe=cross?input:item?.oes.find(x=>key(x)===key(input))||item?.oe||''
+          const applications=[item?.models.join(' / '),item?.note].filter(Boolean).join(' · ')
+          const data=[input,state,model,oe,qty,item?.oe||'',applications]
           data.forEach((v,i)=>{
             const cell=tr.insertCell()
             if(i===2&&item){
               const a=document.createElement('a')
-              a.href=window.BYWOPLanguages.url('/oe/')+encodeURIComponent(item.slug)+'/'
+              const href=window.BYWOPLanguages.url('/oe/')+encodeURIComponent(item.slug)+'/'
+              const ref=hits.length>1||input!==item.oe&&input!==item.model?input:''
+              a.href=BYWOPQuote.detail(href,ref,hits.length>1,qty)
               a.textContent=v||item.oe;cell.append(a)
-            }else cell.textContent=v
+            }else{
+              cell.textContent=v
+              if(i===6)cell.className='applications'
+              if(i===1 && (hits.length>1||cross||item?.note)){
+                const ask=document.createElement('a')
+                ask.href=BYWOPQuote.ask(input,qty)
+                ask.textContent=t('请帮我核对适配','Ask us to check fitment')+' →'
+                cell.append(document.createElement('br'),ask)
+              }
+            }
           })
-          matched.push({data,check})
+          Array.from(tr.cells).forEach((cell,index)=>{cell.dataset.label=headers[index]})
+          matched.push({data,check,item})
         }
       }
       $('output').hidden=false
-      say(t('匹配成功 '+count+' / '+rows.length+' 行',count+' of '+rows.length+' rows matched'))
+      const tally=(label,n)=>label+(en?' ('+n+')':' '+n)
+      say([tally(t('输入行数','Input rows'),rows.length),tally(t('唯一匹配','One match'),single),
+        tally(t('多款待确认','Multiple matches'),multiple),tally(t('未匹配','No matches'),missing)].join(' · '))
     }catch{say(t('目录暂时不可用，请重试。','Catalog unavailable. Please retry.'))}
   }
   $('add').onclick=()=>{
     let added=0
-    const selected=matched.filter(x=>x.check.checked)
-    for(const {data} of selected)if(BYWOPQuote.add({model:data[2],oe:data[3],qty:Number(data[4])}))added++
+    const selected=matched.filter(x=>x.item&&x.check.checked)
+    for(const {data,item} of selected)if(BYWOPQuote.add({fromCatalog:true,model:item.model,oe:item.oe,refs:[data[0]],qty:Number(data[4])}))added++
     say(t('已处理 '+added+' / '+selected.length+' 项。相同型号保留较大数量，询价单最多 100 款。',added+' / '+selected.length+' processed. Duplicate models keep the higher quantity. Limit 100 models.'))
   }
   function file(rows,type){
@@ -93,6 +122,7 @@
   function exportRows(){
     const tr=window.bywopText||String
     const headers=en?['Input','Result','Model','OE','Quantity'].map(tr):['输入编号','结果','型号','OE','数量']
+    headers.push(t('主 OE','Primary OE'),t('适配车型','Vehicle applications'))
     return [headers,...matched.map(m=>m.data.map((value,i)=>i===1?tr(value):value))]
   }
   $('save').onclick=()=>file(exportRows(),'xlsx')

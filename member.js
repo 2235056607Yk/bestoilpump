@@ -81,7 +81,7 @@
       data.quotes.forEach(quote => {
         const row = element('div', null, 'list-row')
         row.append(element('strong', quote.id), element('time', new Date(quote.createdAt).toLocaleDateString(document.documentElement.lang)),
-          element('small', status[quote.status] || quote.status), element('p', quote.items.map(item => (item.model || item.oe) + ' × ' + item.qty).join(' · ')))
+          element('small', status[quote.status] || quote.status), element('p', quote.items.map(item => [item.model,window.BYWOPQuote?.describe(item)||item.oe].filter(Boolean).join(' · ') + ' × ' + item.qty).join(' · ')))
         area.append(row)
       })
     } catch (_) { area.textContent = unavailable }

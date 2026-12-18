@@ -13,8 +13,9 @@
   const empty=t('Add at least one part first.','请先添加至少一款产品。')
   const quantityError=t('Quantity must be a whole number from 1 to 999,999.','数量须为 1 至 999999 的整数。')
   function totals(){
-    const list=cart.list()
-    $('totals').textContent=t(list.length+' products · '+list.reduce((n,i)=>n+i.qty,0)+' pcs',list.length+' 款 · '+list.reduce((n,i)=>n+i.qty,0)+' 件')
+    const list=cart.list(),pieces=list.reduce((n,i)=>n+i.qty,0)
+    $('totals').textContent=list.length+' '+t(list.length===1?'item':'items','款')+
+      ' · '+pieces+' '+t(pieces===1?'pc':'pcs','件')
     $('empty').hidden=!!list.length
     $('cartMessage').textContent=cart.persistent()?'':t('Storage is unavailable. This list lasts until you leave the page.','浏览器存储不可用，离开本页后清单将丢失。')
   }
@@ -24,8 +25,8 @@
       const row=document.createElement('div')
       row.className='rfq-item'
       const name=document.createElement('div'), title=document.createElement('b'),code=document.createElement('small')
-      title.textContent=i.model || 'OE '+i.oe
-      if(i.model && i.oe)code.textContent='OE '+i.oe
+      title.textContent=cart.modelLabel(i.model) || (i.review?t('Please check fitment','请核对适配'):'OE '+i.oe)
+      if(i.model || i.review)code.textContent=i.review?t('Your reference','输入编号')+' '+i.oe:cart.describe(i)
       name.append(title,code)
       const box=document.createElement('input')
       Object.assign(box,{type:'number',min:'1',max:'999999',value:i.qty,required:true})
@@ -44,9 +45,9 @@
     totals()
   }
   const prefilling=params.has('model') || params.has('oe')
-  const accepted=!prefilling || cart.add({model:params.get('model'),oe:params.get('oe'),qty:params.get('qty')||1})
+  const accepted=!prefilling || cart.add({fromCatalog:true,model:params.get('model'),oe:params.get('oe'),refs:params.getAll('ref'),review:params.get('review')==='1',qty:params.get('qty')||1})
   if(prefilling && accepted){
-    for(const k of ['model','oe','qty'])params.delete(k)
+    for(const k of ['model','oe','qty','ref','review'])params.delete(k)
     history.replaceState(null,'',location.pathname+(params.size?'?'+params:''))
   }
   render()
@@ -67,7 +68,7 @@
     return true
   }
   const draft=()=>[(window.bywopText||String)(t('Please quote the following parts.','您好，请为以下产品报价。')),
-    ...cart.list().map(i=>[i.model,i.oe?'OE '+i.oe:'','× '+i.qty].filter(Boolean).join('  '))].join('\n')
+    ...cart.list().map(i=>[cart.modelLabel(i.model),cart.describe(i),'× '+i.qty].filter(Boolean).join('  '))].join('\n')
   async function copy(){
     if(!ready())return
     try{

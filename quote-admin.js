@@ -41,10 +41,10 @@
     body.append(el('p','muted','询盘编号 '+q.id),el('p','',[c.name,c.company,c.country,c.email,c.phone].filter(Boolean).join('  ·  ')))
     const table=el('table')
     const head=el('tr');table.append(head)
-    for(const label of ['型号','OE 编码','数量'])head.append(el('th','',label))
+    for(const label of ['型号','OE 编码','买家输入编号','数量'])head.append(el('th','',label))
     for(const i of q.items){
       const tr=el('tr');table.append(tr)
-      for(const value of [i.model||'—',i.oe||'—',i.qty])tr.append(el('td','',value))
+      for(const value of [i.review?'待核对适配':i.model||'—',i.oe||'—',i.refs?.join(' / ')||i.oe||'—',i.qty])tr.append(el('td','',value))
     }
     body.append(table)
     if(c.notes){

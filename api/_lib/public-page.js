@@ -34,7 +34,7 @@ function render(html,lang,view){
   const title=head.childNodes.find(n=>n.tagName==='title')
   const canonical=head.childNodes.find(n=>get(n,'rel')==='canonical')
   const page=views[view]?.[0]||pathOf(new URL(get(canonical,'href')||'/',BASE).pathname)
-  const zh=lang==='zh', t=translator(messages[lang]), local=raw=>link(raw,lang)
+  const zh=lang==='zh', t=translator(messages[lang],lang), local=raw=>link(raw,lang)
   const absolute=raw=>raw.startsWith(BASE+'/')?BASE+local(raw.slice(BASE.length)):raw
   const auth=view==='login'||view==='register'
   function label(s){
@@ -80,6 +80,13 @@ function render(html,lang,view){
       return
     }
     if(['style','code'].includes(node.tagName))return
+    // Only format the marked statistics, never OE, year or engine identifiers.
+    if(view==='app' && get(node,'data-area')){
+      node.childNodes[0].value=Number(get(node,'data-area')).toLocaleString(id)+' m²'
+    }
+    if(view==='app' && get(node,'id')==='codes'){
+      node.childNodes[0].value=require('./catalog').codeCount(require('./oedata').snapshot()).toLocaleString(id)
+    }
     const classes=(get(node,'class')||'').split(/\s+/)
     const protect=protectedText||get(node,'translate')==='no'||classes.some(k=>['fit','cross-list','cross-code'].includes(k))
     if(node.tagName==='a'&&get(node,'href')){

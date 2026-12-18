@@ -52,7 +52,7 @@ const CSS = `
 
 const EN = {
   slogan: 'Oil pumps, housings, covers and gear sets · Check fitment by OE number',
-  addr: 'Science and Technology Industrial Park, Kanmen Street, Yuhuan City, Zhejiang, China',
+  addr: 'Science and Technology Industrial Park, Kanmen, Yuhuan, Zhejiang, China',
   wechat: 'WeChat: scan the QR code on the right',
   nav: ['OE search', 'About us', 'Service center', 'Company news'],
   support: 'Products & support',

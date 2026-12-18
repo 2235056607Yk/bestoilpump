@@ -54,3 +54,6 @@
 .localized .stats .wrap{gap:16px 0}
 .localized .hero h1{font-size:clamp(26px,7.5vw,34px)}
 }
+
+.fit-review{background:#fff6e7;color:#653909;border-inline-start:3px solid #be750f;padding:12px 16px;font:500 15px/1.55 Arial,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.fit-review a{display:inline-block;color:#a60a2c;font-weight:700;text-decoration:underline;text-underline-offset:3px}

@@ -5,7 +5,7 @@
 
 const { getData } = require('./_lib/oedata')
 const cross = require('./_lib/cross')
-const { norm: normLang, translatePart, translatePos, translateModel } = require('./_lib/i18n')
+const { norm: normLang, translatePart, translatePos } = require('./_lib/i18n')
 
 const LIMIT = 50
 const MODEL_INDEX_TTL = 120 * 1000
@@ -93,28 +93,24 @@ function similarity(q, target) {
   return Math.max(tokenScore, levScore, dice)
 }
 
-function codesOf(d) {
-  if (Array.isArray(d.oes) && d.oes.length) return d.oes
-  return d.oe ? [d.oe] : []
-}
+const { codesOf, product, crossReferences } = require('./_lib/catalog')
+const { applications } = require('./_lib/fitment')
 
 function buildModelIndex(data, lang) {
   const cached = modelIndexCache.get(lang)
   if (cached && Date.now() - cached.at < MODEL_INDEX_TTL && cached.data === data) return cached.rows
   const MX_LANGS = ['zh', 'en', 'es', 'pt']
   const rows = data.map((d) => {
-    const models = (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].m && d.tr[lang].m.length)
-      ? d.tr[lang].m
-      : (d.m || []).map((m) => translateModel(m, lang))
-    const set = new Set()
+    const models = applications(d,lang)
+    const set = new Set((d.m || []).map(normText).filter(Boolean))
     for (const m of models) {
       const t = normText(m)
       if (t) set.add(t)
     }
     // 各语言的车型写法（品牌名按语言本地化），让任意语言的车型查询都能命中
-    for (const m of (d.m || [])) {
-      for (const l of MX_LANGS) {
-        const t = normText(translateModel(m, l))
+    for (const l of MX_LANGS) {
+      for (const m of applications(d,l)) {
+        const t = normText(m)
         if (t) set.add(t)
       }
     }
@@ -275,20 +271,13 @@ module.exports = async function handler(req, res) {
     total: results.length,
     exact: top.length && exactSlugs.has(top[0].d.s) ? top[0].d.oe : '',
     results: top.map(({ d, score }) => {
-      const g = crossMap.get(cross.norm(d.oe))
-      const codes = codesOf(d)
+      const item = product(d,lang)
       return {
-      oe: d.oe || codes[0] || '',
-      oes: codes,
-      model: d.model || '',
-      img: d.img || '',
-      slug: d.s,
+      ...item,
+      oe: item.oe || item.oes[0] || '',
       exact: exactSlugs.has(d.s),
       matched: exactSlugs.has(d.s) ? '' : (crossHitTitle.get(d.s) || ''),
-      name: translatePart(d.n, lang),
-      position: (lang !== 'zh' && d.tr && d.tr[lang] && d.tr[lang].p) || translatePos(d.p, lang),
-      models: d.m || [],
-      cross: g ? g.codes : [],
+      cross: crossReferences(item.oes,crossMap),
       score: Math.round(score * 100) / 100,
       url: '/oe/' + d.s + '/',
       url_en: '/en/oe/' + d.s + '/',

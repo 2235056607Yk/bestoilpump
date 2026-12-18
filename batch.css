@@ -1,1 +1,19 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#152030;font:16px/1.55 Arial,"Microsoft YaHei",sans-serif}main{max-width:1100px;margin:50px auto;padding:0 22px}main a{color:#ad1231;text-decoration:none;font-weight:bold}h1{font-size:clamp(30px,5vw,48px);line-height:1.14;margin:24px 0 12px;letter-spacing:-.025em}p{color:#536277}section{background:white;border:1px solid #e0e5ea;border-radius:14px;padding:26px}.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}main button{cursor:pointer;color:#172236;background:white;border:1px solid #c9d0db;border-radius:7px;padding:12px 17px;font:600 15px Arial}main button:hover{border-color:#bd1135}main button:disabled{opacity:.6;cursor:wait}.primary{color:white;background:#c8102e;border-color:#c8102e}textarea{display:block;width:100%;background:#f8f9fb;border:1px solid #d1d7df;border-radius:8px;padding:14px;font:16px/1.6 Consolas,monospace;margin:9px 0 18px;resize:vertical;color:inherit}.hint{font-size:14px;margin:15px 0 0}.scroller{overflow:auto}table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}td,th{padding:12px 8px;border-bottom:1px solid #e4e8ed;text-align:left;white-space:nowrap}th{background:#f3f6fa}td img{width:52px;height:42px;object-fit:contain;vertical-align:middle;margin-right:8px}input[type=checkbox]{width:18px;height:18px;accent-color:#bd1135}#status{font-weight:bold;color:#a5122f}@media(max-width:600px){main{margin:24px auto;padding:0 14px}section{padding:16px}.tools{gap:8px}main button{font-size:14px;padding:11px 12px}}
+
+#rows .applications{min-width:180px;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+#rows td:nth-child(3) a{font-size:13px}
+#rows input[type=checkbox]{cursor:pointer}
+
+@media(max-width:760px){
+  .scroller thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .scroller :is(table,tbody,tr){display:block}
+  #rows tr{border:1px solid #dce2e8;border-radius:10px;padding:10px 12px;margin-top:12px}
+  #rows tr:has(input:checked){border-color:#c8102e}
+  #rows td{display:grid;grid-template-columns:34% minmax(0,1fr);gap:3px 10px;white-space:normal;overflow-wrap:anywhere;align-items:center;padding:7px 0;border:0}
+  #rows td::before{content:attr(data-label);font-size:12px;color:#526174}
+  #rows td br{display:none}
+  #rows td:nth-child(3) a{grid-column:2}
+  #rows td:first-child{border-bottom:1px solid #e4e8ed}
+  #rows input[type=checkbox]{width:22px;height:22px;margin:4px 0}
+  #rows .applications{min-width:0}
+}

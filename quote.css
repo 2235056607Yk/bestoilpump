@@ -52,3 +52,9 @@ body{margin:0;background:#f4f5f7;color:#151b25;font-family:Arial,"Microsoft YaHe
 .rfq-alt button{flex-grow:1}
 .rfq h2{font-size:19px}
 }
+
+@media(max-width:600px){
+  .rfq-item{display:grid;grid-template-columns:1fr auto}
+  .rfq-item div{grid-column:1/-1}
+  .rfq-item input,.rfq-item button{min-height:44px}
+}

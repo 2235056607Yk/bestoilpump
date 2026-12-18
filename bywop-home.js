@@ -166,7 +166,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     document.addEventListener('bywop:quote',syncCard)
     syncCard()
   }
+  const isCode=(it,kw)=>cart.reference(kw) && (it.matched || (it.exact && [it.model,...it.oes].some(c=>key(c)===key(kw))))
+  const key=s=>String(s||'').toUpperCase().replace(/[\s_\-–—/]+/g,'')
   const query=kw=>'/api/search?lang='+lang+'&q='+encodeURIComponent(kw)
+  if(matchMedia('(max-width:540px)').matches)q.placeholder=t('OE 号、型号或车型','OE, model or vehicle')
   let active=-1,timer,ac,searchCall
   function hide(){
     clearTimeout(timer);ac?.abort();active=-1;list.hidden=true
@@ -181,7 +184,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       try{
         const {results}=await load(query(kw)+'&suggest=1',ac.signal)
         if(!results.length||kw!==q.value.trim()||document.activeElement!==q)return
-        list.innerHTML=results.slice(0,6).map((it,i)=>'<button id="hint'+i+'" tabindex="-1" type="button" role="option" aria-selected="false" data-value="'+esc(it.model||it.oe)+'"><img alt="" src="'+img(it)+'"><span><b>'+esc(it.model)+'</b> · '+esc(it.oe)+'<small>'+esc((it.models||[]).slice(0,2).join(' · '))+'</small></span></button>').join('')
+        list.innerHTML=results.slice(0,6).map((it,i)=>'<button id="hint'+i+'" tabindex="-1" type="button" role="option" aria-selected="false" data-value="'+esc(isCode(it,kw)||it.displayModel&&it.displayModel!==it.model?kw:it.model||it.oe)+'"><img alt="" src="'+img(it)+'"><span><b>'+esc(it.displayModel||it.model)+'</b>'+(it.oe?' · '+esc(it.oe):'')+'<small>'+esc((it.models||[]).slice(0,2).join(' · '))+'</small></span></button>').join('')
         list.hidden=false;q.setAttribute('aria-expanded','true')
       }catch{}
     },260)
@@ -201,11 +204,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('pointerdown',e=>{if(!form.contains(e.target))hide()})
   form.addEventListener('focusout',e=>{if(e.relatedTarget&&!form.contains(e.relatedTarget))hide()})
   list.onclick=e=>{const b=e.target.closest('button');if(b){q.value=b.dataset.value;form.requestSubmit()}}
-  function row(it,i){
-    const href=productUrl(it), model=it.model||it.oe
+  function row(it,i,ref,review){
+    const href=esc(cart.detail(productUrl(it),ref,review)), model=it.model||it.oe
+    const confirm=review||it.note||it.matched
+    const action=confirm?'<a class="btn" href="'+href+'">'+t('核对此型号','Review this model')+' →</a>':
+      '<button class="btn" data-index="'+i+'">'+t('加入询价单','Add to quote')+'</button><a class="arrow" href="'+href+'">'+esc(ui('view'))+' →</a>'
+    const reference=ref?'<div>'+t('输入编号','Your reference')+' <b>'+esc(ref)+'</b></div>':''
     const codes=[...new Set([it.oe,...(it.oes||[]),...(it.cross||[])].filter(Boolean))]
-    return '<article class="match"><a href="'+href+'"><img src="'+img(it)+'" loading="lazy" alt="'+esc(model)+'"></a><div><h3><a href="'+href+'">'+esc(model)+'</a> '+(it.exact?'<small>'+t('精确匹配','Exact match')+'</small>':'')+'</h3>'+(it.oe?'<b>OE '+esc(it.oe)+'</b>':'')+'<p>'+esc(it.name)+' · '+esc((it.models||[]).join(' / '))+'</p>'+
-      (codes.length>1?'<details><summary>'+t('查看参考编号','OE references')+' ('+codes.length+')</summary>'+esc(codes.join(' · '))+'</details>':'')+'</div><div class="actions"><button class="btn" data-index="'+i+'">'+t('加入询价单','Add to quote')+'</button><a class="arrow" href="'+href+'">'+esc(ui('view'))+' →</a><a href="'+prefix+'/account.html?favorite='+encodeURIComponent(model)+'">☆ '+t('收藏','Save')+'</a></div></article>'
+    const label=esc(it.displayModel||model)
+    return '<article class="match"><a href="'+href+'"><img src="'+img(it)+'" loading="lazy" alt="'+label+'"></a><div><h3><a href="'+href+'">'+label+'</a> '+(it.exact||it.matched?'<small>'+(confirm?t('编号命中，适配待确认','Match found. Check fitment.'):t('精确匹配','Exact match'))+'</small>':'')+'</h3>'+reference+(it.oe?'<b>'+t('主 OE','Primary OE')+' '+esc(it.oe)+'</b>':'')+'<p>'+esc([it.name,(it.models||[]).join(' / ')].filter(Boolean).join(' · '))+'</p>'+
+      (it.note?'<p>'+esc(it.note)+'</p>':'')+
+      (codes.length>1?'<details><summary>'+t('查看参考编号','OE references')+' ('+codes.length+')</summary>'+esc(codes.join(' · '))+'</details>':'')+'</div><div class="actions">'+action+'<a href="'+prefix+'/account.html?favorite='+encodeURIComponent(model)+'">☆ '+t('收藏','Save')+'</a></div></article>'
   }
   function sync(kw){
     const u=new URL(location.href)
@@ -220,11 +229,16 @@ document.addEventListener('DOMContentLoaded',()=>{
     sync(kw);$('results').hidden=false;out.textContent=ui('searching')
     try{
       const {results}=await load(query(kw),searchCall.signal)
-      out.innerHTML=results.map(row).join('')||'<p style="color:#28364a">'+esc(t('没有匹配的产品。','No products found'))+' <a class="arrow" href="'+prefix+'/quote.html?oe='+encodeURIComponent(kw)+'">'+t('联系核对','Ask us to check')+' →</a></p>'
+      const review=results.filter(it=>isCode(it,kw)).length>1
+      const refs=results.map(it=>isCode(it,kw)&&(review||kw!==it.oe&&kw!==it.model)?kw:'')
+      out.classList.toggle('comparing',review)
+      out.innerHTML=results.map((it,i)=>row(it,i,refs[i],review)).join('')||'<p style="color:#28364a">'+esc(t('没有匹配的产品。','No products found'))+' <a class="arrow" href="'+esc(cart.ask(kw))+'">'+t('联系核对','Ask us to check')+' →</a></p>'
+      if(review)out.prepend(cart.notice(kw))
       out.onclick=e=>{
         const button=e.target.closest('[data-index]');if(!button)return
         const item=results[button.dataset.index]
-        if(window.BYWOPQuote?.add({model:item.model,oe:item.oe,qty:1})){
+        const ref=refs[button.dataset.index]
+        if(cart.add({fromCatalog:true,model:item.model,oe:item.oe,refs:ref?[ref]:[],qty:1})){
           button.textContent=t('已加入 ✓','Added ✓');button.disabled=true
         }else location.href=prefix+'/quote.html'
       }

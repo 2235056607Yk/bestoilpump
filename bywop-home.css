@@ -230,3 +230,11 @@ p{font-size:14px}.search{margin:20px 0 12px;padding:5px 5px 5px 12px;gap:8px;fon
 }
 
 .zlf{margin-top:0}.zlf .zlf-brand{align-items:flex-start;flex-direction:column}.zlf .zlf-wrap,.zlf .zlf-bottom{width:min(1190px,90%);padding-inline:0;max-width:none}
+
+.comparing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.comparing .fit-review{grid-column:1/-1}
+.comparing .match{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:0}
+.comparing .match small{color:#8a4906}
+.comparing .actions{margin-top:auto}
+@media(max-width:720px){.comparing{grid-template-columns:minmax(0,1fr)}}
+

@@ -2,6 +2,7 @@
 
 // 企业新闻：标题 + 自由排版内容块（文字/图片，可设对齐与宽度）
 const db = require('./db')
+const { link } = require('../../languages')
 
 async function ensureTable() {
   await db.sql(`CREATE TABLE IF NOT EXISTS news (
@@ -199,7 +200,23 @@ function plainText(html, n) {
   return t.length > n ? t.slice(0, n) + '…' : t
 }
 
+// The generic catalog breadcrumb splits titles on spaces and points at /parts/.
+// Article pages need the complete localized headline and the news index.
+function articleSchema(row, base, lang) {
+  const index = base + link('/news', lang)
+  const url = index + '/' + row.id
+  return JSON.stringify([
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'BYWOP', item: base + link('/', lang) },
+      { '@type': 'ListItem', position: 2, name: lang === 'zh' ? '企业新闻' : 'Company news', item: index },
+      { '@type': 'ListItem', position: 3, name: row.title, item: url }
+    ] },
+    { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: row.title,
+      url, datePublished: row.created_at }
+  ]).replace(/</g, '\\u003c')
+}
+
 module.exports = {
   ensureTable, addNews, listNews, getNews, latestNews, deleteNews,
-  getImage, getNewsWithIndexedImages, plainText, normalizeBlocks, blocksToText,
+  getImage, getNewsWithIndexedImages, plainText, normalizeBlocks, blocksToText, articleSchema,
 }

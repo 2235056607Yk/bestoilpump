@@ -68,7 +68,11 @@ function parseRequest(b) {
     if (!item || typeof item !== 'object') throw new Invalid()
     const model = field(item.model,64), oe = field(item.oe,80), qty = item.qty
     if (!Number.isInteger(qty) || qty < 1 || qty > 999999 || !(model || oe)) throw new Invalid()
-    return { model,oe,qty }
+    const refs=item.refs===undefined?[]:item.refs
+    if (!Array.isArray(refs) || refs.length>200 ||
+        refs.some(s=>typeof s!=='string'||s.length>80||!/^[a-z0-9][a-z0-9 ._/-]*$/i.test(s))) throw new Invalid()
+    if (item.review!==undefined && (typeof item.review!=='boolean'||!oe)) throw new Invalid()
+    return {model,oe,qty,...(refs.length?{refs:[...new Set(refs)]}:{}),...(item.review?{review:true}:{})}
   })
   const requestId = field(b.requestId,64,true)
   if (!/^[a-f0-9-]{32,64}$/i.test(requestId)) throw new Invalid()

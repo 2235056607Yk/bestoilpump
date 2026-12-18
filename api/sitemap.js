@@ -7,6 +7,8 @@
 const crypto = require('crypto')
 const { getData } = require('./_lib/oedata')
 const { brandOf } = require('./_lib/brand')
+const { OE_PAGE_SIZE } = require('./_lib/catalog')
+const launch = require('./_lib/launch-news')('zh')
 const db = require('./_lib/db')
 
 const BASE = 'https://www.bestoilpump.com'
@@ -92,15 +94,20 @@ module.exports = async function handler(req, res) {
     for(const path of ['/','/about','/service','/news','/parts/','/oe/','/batch.html','/privacy.html']){
       rows.push(...localized(path,lm,path==='/'?'daily':'weekly',path==='/'?'1.0':'0.8'))
     }
-    // 新闻详情
+    // Match the OE list's page count, including when the catalog grows or shrinks.
+    for (let page = 2; page <= Math.ceil(data.length / OE_PAGE_SIZE); page++) {
+      rows.push(...localized('/oe/page'+page+'/', lm, 'weekly', '0.7'))
+    }
+    // The published launch article is served from a file, even without a database.
+    rows.push(...localized('/news/'+launch.id, null, 'monthly', '0.6'))
     try {
       if (db.enabled && db.enabled()) {
         const nr = await db.sql(
-          `SELECT id, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS ts
+          `SELECT id, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS ts
              FROM news WHERE published = true ORDER BY created_at DESC LIMIT 200`
         )
         for (const r of nr.rows || []) {
-          rows.push(...localized('/news/'+r.id,r.ts||lm,'monthly','0.6'))
+          if (Number(r.id) !== launch.id) rows.push(...localized('/news/'+r.id,r.ts||null,'monthly','0.6'))
         }
       }
     } catch (e) {}

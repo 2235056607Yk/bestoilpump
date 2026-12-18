@@ -8,7 +8,7 @@
 
 const crypto = require('crypto')
 const { getData } = require('./_lib/oedata')
-const { codeCount, product } = require('./_lib/catalog')
+const { codeCount, product, catalogItems } = require('./_lib/catalog')
 const faq = require('./_lib/faq')
 const FOOTER = require('./_lib/footer')
 const NAV = require('./_lib/siteheader')
@@ -427,7 +427,7 @@ async function newsPage(req, res, q) {
       const txt = String(b.text || '').replace(/\n/g, '<br>')
       return `<div class="nb nb-text" style="${style2}">${txt}</div>`
     }).join('\n')
-    const html = head(`${row.title} - 企业新闻 - ${SITE}`, news.plainText(row.body, 150), `${BASE}/news/${row.id}`, '', user) +
+    const html = head(`${row.title} - 企业新闻 - ${SITE}`, news.plainText(blocks.find(b => b.text)?.text || row.body, 200), `${BASE}/news/${row.id}`, '', user, news.articleSchema(row, BASE, 'zh')) +
       `<div class="wrap">
 <div class="crumb2"><a href="/news">企业新闻</a> › ${esc(row.title)}</div>
 <h1>${esc(row.title)}</h1>
@@ -449,10 +449,10 @@ ${x.image_type ? `<span class="ni-thumb"><img src="/news/img-${x.id}-0.jpg" alt=
 <span class="ni-main"><b>${esc(x.title)}</b><em>${esc(news.plainText(x.body, 110))}</em></span>
 <span class="ni-date">${esc(String(x.created_at).slice(0, 10))}</span></a>`).join('')
     : '<p class="lead">暂无新闻，敬请期待。</p>'
-  const html = head(`企业新闻 - ${SITE}`, '玉环缤元机械有限公司 企业新闻与动态：新品发布、产能与产线、认证与展会信息。', `${BASE}/news`, '', user) +
+  const html = head(`企业新闻 - ${SITE}`, '玉环缤元机械有限公司企业新闻与动态。', `${BASE}/news`, '', user) +
     `<div class="wrap">
 <h1>企业新闻</h1>
-<p class="lead">公司动态、新品与产线信息。</p>
+<p class="lead">缤元机械最新动态。</p>
 <div class="news-list">${cards}</div>
 ${staff ? '<p class="lead" style="margin-top:16px">你已登录（B 级以上），可到 <a href="/admin#news">管理员操作台 → 新闻发布</a> 发布或删除新闻。</p>' : ''}
 
@@ -860,7 +860,7 @@ module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store')
 
     if (q.catalog === '1') {
-      return res.status(200).send(JSON.stringify({ items: data.map(d => product(d, lang)) }))
+      return res.status(200).send(JSON.stringify({ items: await catalogItems(data,lang) }))
     }
     if (q.brand) {
       const items = grouped.get(String(q.brand)) || []
@@ -868,7 +868,7 @@ module.exports = async function handler(req, res) {
         brand: q.brand,
         label: translateModel(String(q.brand),lang==='zh'?'zh':'en'),
         count: items.length,
-        items: items.map(d => product(d, lang)),
+        items: await catalogItems(items,lang),
       }))
     }
 
@@ -922,12 +922,12 @@ module.exports = async function handler(req, res) {
     const href = i => base + (i === 1 ? '' : 'page' + i + '/')
     const pager = Array.from({ length: pages }, (_, i) => i + 1 === page ? '<span class="cur">' + page + '</span>' : '<a href="' + href(i+1) + '">' + (i+1) + '</a>').join('')
     const rows = items.slice((page - 1) * PER, page * PER).map(d => {
-      const item = product(d, lang)
+      const item = product(d, req.publicLang || lang)
       return `<a class="sku" href="${prefix}/oe/${encodeURIComponent(item.slug)}/">
         ${item.img ? `<img loading="lazy" alt="" src="${esc(item.img)}">` : ''}
-        <strong>${esc(item.model || item.oe)}</strong>
+        <strong>${esc(item.displayModel || item.oe)}</strong>
         <span translate="no" title="${esc(item.oes.join(' · '))}">${item.oes.length?'OE ':''}${esc(item.oes.slice(0,3).join(' · '))}</span>
-        <small translate="no" title="${esc(item.models.join(' · '))}">${esc(item.models.slice(0,2).join(' · '))}</small></a>`
+        <small translate="no" title="${esc(item.models.join(' · '))}">${esc(item.models.slice(0,2).join(' · '))}</small>${item.note ? '<small translate="no">'+esc(item.note)+'</small>' : ''}</a>`
     }).join('')
     const title = en ? label + ' oil pumps' : label + '机油泵'
     const desc = en ? items.length + ' models · Check OE references and vehicle applications' : '共 ' + items.length + ' 个产品型号 · 可核对 OE 号和适配车型'

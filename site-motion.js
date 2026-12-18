@@ -46,18 +46,18 @@
   }, { threshold: .3 });
   function count(el, retries) {
     const final = el.textContent.trim();
-    const match = final.match(/^([\d,]+)(.*)$/);
+    const match = final.match(/^([\d,.]+)(.*)$/);
     if (!match) {
       if (retries < 20) setTimeout(() => count(el, retries + 1), 200);
       return;
     }
-    const target = Number(match[1].replace(/,/g, ''));
+    const target = Number(match[1].replace(/[,.]/g, ''));
     const suffix = match[2];
     const start = performance.now();
     function frame(now) {
       const progress = Math.min(1, (now - start) / 950);
       const value = Math.round(target * (1 - Math.pow(1 - progress, 3)));
-      el.textContent = progress === 1 ? final : value.toLocaleString('en-US') + suffix;
+      el.textContent = progress === 1 ? final : value.toLocaleString(document.documentElement.lang || 'en') + suffix;
       if (progress < 1) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

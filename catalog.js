@@ -17,6 +17,34 @@
     }
   }
   if ($('printSheet')) $('printSheet').onclick = () => window.print()
+  const quote=document.querySelector('.oe-tools .primary-quote')
+  if(quote)document.addEventListener('DOMContentLoaded',()=>{
+    const cart=window.BYWOPQuote,params=new URLSearchParams(location.search),input=params.get('ref')
+    const t=window.bywopLabel,dest=new URL(quote.href),box=document.createElement('div')
+    const qty=params.get('qty')
+    if(/^[1-9]\d{0,5}$/.test(qty)){
+      dest.searchParams.set('qty',qty)
+      quote.href=dest.href
+      quote.append(' × '+qty)
+    }
+    if(!cart.reference(input))return
+    dest.searchParams.set('ref',input)
+    quote.href=dest.href
+    box.className='ref-summary'
+    const oe=dest.searchParams.get('oe')
+    box.textContent=t('输入编号','Your reference')+' '+input+(oe?' · '+t('主 OE','Primary OE')+' '+oe:'')
+    if(params.get('review')==='1'){
+      box.append(cart.notice(input,dest.searchParams.get('qty')||1))
+      quote.textContent=t('确认选用并加入询价单','Select and add to quote')+' · '+cart.modelLabel(dest.searchParams.get('model'))+(dest.searchParams.has('qty')?' × '+qty:'')
+    }
+    quote.parentNode.before(box)
+    const wa=document.querySelector('.oe-tools .wa')
+    if(wa){
+      const u=new URL(wa.href)
+      u.searchParams.set('text',u.searchParams.get('text')+' · '+box.firstChild.textContent)
+      wa.href=u.href
+    }
+  })
   const form = document.querySelector('.catalog-filter')
   if (!form) return
   const status = $('catalogStatus'), results = $('catalogResults'), initial = $('catalogDefault')
@@ -30,10 +58,10 @@
   for (const el of inputs) el.value = url.searchParams.get(el.name) || ''
   let data, request = 0
   const create = (tag,text) => {const el=document.createElement(tag);el.textContent=text;return el}
-  function card(item) {
+  function card(item,ref,review,cross) {
     const link = create('a','')
     link.className = 'sku'
-    link.href = markets[lang].prefix + '/oe/' + encodeURIComponent(item.slug) + '/'
+    link.href = window.BYWOPQuote.detail(markets[lang].prefix + '/oe/' + encodeURIComponent(item.slug) + '/',ref,review)
     if (item.img) {
       const img = new Image()
       img.loading = 'lazy'
@@ -44,7 +72,9 @@
     const codes=create('span',item.oes.length?'OE '+item.oes.slice(0,3).join(' · '):'')
     const fits=create('small',item.models.slice(0,2).join(' · '))
     codes.title=item.oes.join(' · ');fits.title=item.models.join(' · ')
-    link.append(create('strong',item.model || item.oe),codes,fits)
+    link.append(create('strong',item.displayModel || item.model || item.oe),codes,fits)
+    if(cross)link.append(create('small',window.bywopLabel('编号命中，适配待确认','Match found. Check fitment.')))
+    if(item.note)link.append(create('small',item.note))
     return link
   }
   async function filter() {
@@ -65,11 +95,19 @@
       if (!data) data = fetch('/api/parts?'+params).then(r => {if (!r.ok) throw Error();return r.json()})
       const {items} = await data
       if (seq !== request) return
-      const eligible = items.filter(x => !terms.length || x.models.some(m => terms.every(t => (x.brand+' '+m).toLowerCase().includes(t))))
-      const exact = number ? eligible.filter(x => [x.model,...x.oes].some(c => key(c)===number)) : []
-      const matches = exact.length ? exact : eligible.filter(x => !number || [x.model,...x.oes].some(c => key(c).startsWith(number)))
-      status.textContent = window.bywopText(matches.length ? matches.length + (en ? ' models' : ' 款产品') : (en ? 'No matching records. Check the OE number or ask us to verify the fit.' : '没有匹配记录。请检查 OE 编号，或联系我们核对适配。'))
-      results.replaceChildren(...matches.map(card))
+      const {crossKey}=window.BYWOPQuote
+      const direct=number?items.filter(x=>[x.model,...x.oes].some(c=>key(c)===number)):[]
+      const cross=number&&!direct.length?items.filter(x=>Array.isArray(x.cross)&&x.cross.some(c=>crossKey(c)===crossKey(part))):[]
+      const exact=direct.length?direct:cross
+      const candidates=exact.length?exact:items.filter(x=>!number||[x.model,...x.oes].some(c=>key(c).startsWith(number)))
+      const matches=candidates.filter(x=>!terms.length||x.models.some(m=>terms.every(t=>(x.brand+' '+m).toLowerCase().includes(t))))
+      status.textContent = matches.length
+        ? matches.length+' '+window.bywopLabel('款产品',matches.length===1?'Model':'Models').toLowerCase()
+        : window.bywopLabel('没有匹配记录。请检查 OE 编号，或联系我们核对适配。','No matching records. Check the OE number or ask us to verify the fit.')
+      const review=exact.length>1&&matches.length>0
+      const input=part.trim()
+      results.replaceChildren(...matches.map(x=>card(x,exact.length&&(review||input!==x.model&&input!==x.oe)?input:'',review,cross.length>0)))
+      if(review)status.append(window.BYWOPQuote.notice(input))
     } catch {
       data = null
       if (seq === request) status.textContent = window.bywopText(en ? 'Could not load the catalog. Try again.' : '目录加载失败，请重试。')
