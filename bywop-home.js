@@ -12,8 +12,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   const productUrl=row=>prefix+'/oe/'+encodeURIComponent(row.slug)+'/'
   const img=row=>/^\/images\/[\w./-]+$/.test(row.img||'')?row.img:'/images/oe/placeholder.svg'
   $('filter').placeholder=t('搜索品牌…','Search brand…')
-  const feature=$('feature'), slides=[feature,...document.querySelectorAll('.cards a')].map(a=>({
-    src:a.querySelector('img').src,title:a.querySelector('strong').textContent,oe:a.querySelector('em,.code').textContent,href:a.href
+  const feature=$('feature'), slides=[feature,...document.querySelectorAll('.cards .card')].map(a=>({
+    src:a.querySelector('img').src,title:a.querySelector('strong,h3').textContent,
+    oe:a.querySelector('em,.code').textContent,href:a.href||a.querySelector('.card-detail').href
   }))
   let slide=0,paused=reduce
   function show(i){
@@ -69,7 +70,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     return r.json()
   }
   load('/api/parts?json=1&lang='+lang).then(d=>{
-    number($('models'),d.models);number($('codes'),d.codes)
+    number($('codes'),d.codes)
     // Catalog IDs and unmodified PNGs from the BYWOP brand manifest.
     const logos = new Map(Object.entries({
       bc77696caad: ["toyota"],
@@ -105,11 +106,24 @@ document.addEventListener('DOMContentLoaded',()=>{
         '<span class="brand-label">'+esc(name)+'<b>'+esc(count)+'</b></span>'
       cards.push({link,keywords:[brand,label,name,...marks].filter(Boolean).map(normalize)})
     }
+    const toggle=$('brandToggle')
+    let expanded=false
     function brands(){
       const term=normalize($('filter').value)
       const visible=cards.filter(card=>card.keywords.some(key=>key.includes(term)))
       grid.replaceChildren(...visible.map(card=>card.link))
       if(!visible.length)grid.textContent=t('未找到品牌','No matching brand')
+      grid.classList.toggle('collapsed',!term&&!expanded)
+      toggle.hidden=!!term||!visible.length
+      toggle.setAttribute('aria-expanded',String(expanded))
+      toggle.textContent=expanded?t('收起品牌','Collapse brands'):t('展开全部品牌','Show all brands')+' ('+cards.length+')'
+    }
+    toggle.onclick=e=>{
+      const firstHidden=cards.find(card=>!card.link.getClientRects().length)
+      expanded=!expanded
+      brands()
+      if(!expanded)$('vehicle-brands').scrollIntoView({block:'start'})
+      else if(e.detail===0)firstHidden?.link.focus()
     }
     $('filter').oninput=brands;brands()
   }).catch(()=>{
@@ -120,6 +134,38 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(latest)Object.assign($('latest'),{href:'/news/'+encodeURIComponent(latest.id),hidden:false,textContent:latest.title})
   }).catch(()=>{})
   const form=$('searchForm'),q=$('q'),list=$('suggestions'),out=$('matches')
+  const cart=window.BYWOPQuote
+  for(const card of document.querySelectorAll('.cards .card')){
+    const model=card.querySelector('h3').textContent
+    const code=card.querySelector('.code b'),oe=code.textContent
+    const copy=card.querySelector('.copy-oe'),status=card.querySelector('[role=status]')
+    let timer
+    copy.hidden=false
+    copy.onclick=async()=>{
+      clearTimeout(timer)
+      try{
+        await navigator.clipboard.writeText(oe)
+        status.textContent=t('OE 号已复制','OE number copied')
+      }catch{
+        const selection=window.getSelection()
+        selection.selectAllChildren(code)
+        status.textContent=t('请选中并复制 OE 号','Select and copy the OE number')
+      }
+      timer=setTimeout(()=>status.textContent='',2400)
+    }
+    const add=card.querySelector('.card-add'),quote=card.querySelector('.card-quote')
+    function syncCard(){
+      const inQuote=cart.list().some(item=>!item.review&&item.model===model)
+      add.hidden=inQuote
+      quote.hidden=!inQuote
+    }
+    add.onclick=()=>{
+      if(!cart.add({fromCatalog:true,model,oe,qty:1}))location.href=quote.href
+      else quote.focus({preventScroll:true})
+    }
+    document.addEventListener('bywop:quote',syncCard)
+    syncCard()
+  }
   const query=kw=>'/api/search?lang='+lang+'&q='+encodeURIComponent(kw)
   let active=-1,timer,ac,searchCall
   function hide(){
