@@ -34,8 +34,7 @@
   const route=current.pathname.match(prefix)?.[1]
   let saved
   try{saved=localStorage.getItem('zjl_lang')}catch{}
-  const detected=(navigator.languages||[navigator.language]).find(l=>/^(zh|en|es|pt)(?:-|$)/i.test(l))
-  const lang=key(selected||route||saved||detected||'en')
+  const lang=key(selected||route||saved||'en')
   function remember(k){try{localStorage.setItem('zjl_lang',markets[k].tag)}catch{}}
   if(selected||route)remember(lang)
   const relative=()=>location.pathname+location.search+location.hash
