@@ -298,6 +298,7 @@ ${isStaffRole(user.role) ? '<a class="btn" href="/admin">后台</a>' : ''}
 
 // ---------- 企业新闻：列表 / 详情 / 配图 / 发布（B 级以上） ----------
 async function newsPage(req, res, q) {
+  const launch = require('./_lib/launch-news')('zh')
   const method = String(req.method || 'GET').toUpperCase()
   const user = await currentUser(req).catch(() => null)
   const staff = !!(user && isStaffRole(user.role))
@@ -307,6 +308,10 @@ async function newsPage(req, res, q) {
     const raw = String(q.img)
     const m = raw.match(/^(\d+)(?:-(\d+))?$/)
     if (!m) { res.statusCode = 404; return res.end('no image') }
+    if (m[1] === String(launch.id) && (!m[2] || m[2] === '0')) {
+      res.setHeader('Location', '/images/factory-v2/panorama-1200.jpg')
+      return res.status(302).end()
+    }
     const row = await news.getImage(m[1], m[2] || 0)
     if (!row || !row.image) { res.statusCode = 404; return res.end('no image') }
     const buf = Buffer.from(row.image, 'base64')
@@ -345,6 +350,8 @@ async function newsPage(req, res, q) {
   // 未配置数据库时不让整页 500：新闻为空列表，页面仍可访问
   let list = []
   try { list = await news.listNews(60, false) } catch (e) { list = [] }
+  // This editorial article is file-based. Keep it out of the database management list.
+  if (q.json !== '1' || q.latest === '1') list = launch.includeIn(list)
 
   // JSON（首页取最新一条 / 后台列表）
   if (q.json === '1') {
@@ -353,6 +360,7 @@ async function newsPage(req, res, q) {
     let latest = null
     if (q.latest === '1') {
       try { latest = await news.latestNews() } catch (e) { latest = null }
+      if (!latest || Date.parse(latest.created_at) < Date.parse(launch.created_at)) latest = launch
     }
     return res.status(200).send(JSON.stringify({
       ok: true,
@@ -376,7 +384,7 @@ async function newsPage(req, res, q) {
   const id = parseInt(q.id || '0', 10) || 0
   if (id) {
     let row = null
-    try { row = await news.getNewsWithIndexedImages(id) } catch (e) { row = null }
+    try { row = id === launch.id ? launch : await news.getNewsWithIndexedImages(id) } catch (e) { row = null }
     if (!row) {
       res.statusCode = 404
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
@@ -437,7 +445,7 @@ async function newsPage(req, res, q) {
   // 列表
   const cards = list.length
     ? list.map((x) => `<a class="news-item" href="/news/${x.id}">
-${x.image_type ? `<span class="ni-thumb"><img src="/news/img-${x.id}-0.jpg" alt="${esc(x.title)}" loading="lazy"></span>` : '<span class="ni-thumb ni-empty">新闻</span>'}
+${x.image_type ? `<span class="ni-thumb"><img src="/news/img-${x.id}-0.jpg" alt="${esc(x === launch ? launch.caption : x.title)}" loading="lazy"></span>` : '<span class="ni-thumb ni-empty">新闻</span>'}
 <span class="ni-main"><b>${esc(x.title)}</b><em>${esc(news.plainText(x.body, 110))}</em></span>
 <span class="ni-date">${esc(String(x.created_at).slice(0, 10))}</span></a>`).join('')
     : '<p class="lead">暂无新闻，敬请期待。</p>'

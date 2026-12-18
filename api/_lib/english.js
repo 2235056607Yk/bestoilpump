@@ -43,23 +43,29 @@ module.exports=async function english(req,res,head,base){
        '<details class="info-faq" translate="no"><summary>'+esc(row.question)+'</summary><p class="lead">'+esc(row.answer)+'</p></details>').join(''):'')
   }else{
     title='Company news'
+    const launch=require('./launch-news')(req.publicLang)
     description='Updates from BYWOP. Articles are presented in their original language.'
     if(q.id){
       const id=Number(q.id)
-      const article=Number.isSafeInteger(id)&&id>0?await news.getNewsWithIndexedImages(id).catch(()=>null):null
+      const article=id===launch.id?launch:Number.isSafeInteger(id)&&id>0?await news.getNewsWithIndexedImages(id).catch(()=>null):null
       if(!article){status=404;content='<p>Article unavailable.</p>'}
       else{
         path+='/'+id
         const blocks=article.blocks?.length?article.blocks:[{text:article.body}]
-        content='<article translate="no"><h2>'+esc(article.title)+'</h2>'+blocks.map(b=>{
+        content='<article translate="no"><h2>'+esc(article.title)+'</h2>'+
+          (article===launch?'<p><time>'+launch.created_at.slice(0,10)+'</time> · BYWOP</p>':'')+blocks.map(b=>{
           const img=/^\/news\/img-\d+(?:-\d+)?\.jpg(?:\?v=\d+)?$/.test(b.src||'')?'<img loading="lazy" style="max-width:100%" alt="'+esc(b.caption||'')+'" src="'+esc(b.src)+'">':''
           return img+'<p class="lead" style="white-space:pre-line">'+esc(news.plainText(b.text||'',50000))+'</p>'
         }).join('')+'</article>'
       }
       content+='<a href="/en/news">← All news</a>'
     }else{
-      const entries=await news.listNews(60,false).catch(()=>[])
-      content=entries.length?entries.map(x=>'<a translate="no" class="info-faq" href="/en/news/'+Number(x.id)+'">'+esc(x.title)+' →</a>').join(''):'<p>There are currently no articles to display.</p>'
+      const entries=launch.includeIn(await news.listNews(60,false).catch(()=>[]))
+      content=entries.length?entries.map(x=>x===launch?
+        '<a translate="no" class="info-faq" style="display:flex;align-items:center;gap:14px" href="/en/news/'+launch.id+'">'+
+        '<img width="96" height="72" src="'+launch.blocks[0].src+'" alt="'+esc(launch.caption)+'">'+
+        '<span><time>'+launch.created_at.slice(0,10)+'</time><br><b>'+esc(launch.title)+'</b> →</span></a>':
+        '<a translate="no" class="info-faq" href="/en/news/'+Number(x.id)+'">'+esc(x.title)+' →</a>').join(''):'<p>There are currently no articles to display.</p>'
     }
   }
   res.setHeader('Content-Type','text/html; charset=utf-8')
