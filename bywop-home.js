@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   },...JSON.parse(feature.dataset.slides||'[]').map(item=>({
     src:img(item),title:item.model,oe:'OE '+item.oe,href:productUrl(item)
   }))]
-  let slide=0,paused=reduce
+  let slide=0,paused=reduce,slideTimer
   function show(i){
     slide=(i+slides.length)%slides.length
     const item=slides[slide]
@@ -32,11 +32,24 @@ document.addEventListener('DOMContentLoaded',()=>{
     paused=value;$('pause').textContent=value?'▷':'Ⅱ'
     $('pause').setAttribute('aria-label',value?t('播放轮播','Play carousel'):t('暂停轮播','Pause carousel'))
   }
+  const nextPhoto=new Image()
+  nextPhoto.fetchPriority='low'
+  function schedule(){
+    clearInterval(slideTimer)
+    if(paused || document.hidden || slides.length<2)return
+    nextPhoto.src=slides[(slide+1)%slides.length].src
+    slideTimer=setInterval(()=>{
+      if(feature.matches(':focus-visible') || $('showcase').getBoundingClientRect().bottom<=0)return
+      show(slide+1)
+      nextPhoto.src=slides[(slide+1)%slides.length].src
+    },3000)
+  }
   pause(paused)
-  $('pause').onclick=()=>pause(!paused)
-  $('prev').onclick=()=>{pause(true);show(slide-1)}
-  $('next').onclick=()=>{pause(true);show(slide+1)}
-  setInterval(()=>{if(!paused&&!document.hidden&&!$('showcase').matches(':hover,:focus-within')&&$('showcase').getBoundingClientRect().bottom>0)show(slide+1)},6500)
+  schedule()
+  $('pause').onclick=()=>{pause(!paused);schedule()}
+  $('prev').onclick=()=>{show(slide-1);schedule()}
+  $('next').onclick=()=>{show(slide+1);schedule()}
+  document.addEventListener('visibilitychange',schedule)
   if(!reduce && window.IntersectionObserver){
     const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
       if(e.isIntersecting){e.target.classList.add('shown');observer.unobserve(e.target)}
