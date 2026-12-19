@@ -84,6 +84,15 @@ function render(html,lang,view){
     if(view==='app' && get(node,'data-area')){
       node.childNodes[0].value=Number(get(node,'data-area')).toLocaleString(id)+' m²'
     }
+    if(view==='app' && get(node,'id')==='feature'){
+      // The first slide (BY-1030) is in the HTML. Keep the rest independent of the catalog cards.
+      const slugs=['by-1011','by-1172','by-1309','by-1532','by-1601','by1602','by-1607',
+        'by-1608','by-1610','by-1611','by-1618','by-1078','by-1007']
+      const catalog=new Map(require('./oedata').snapshot().map(item=>[item.s,item]))
+      const slides=slugs.map(slug=>catalog.get(slug)).filter(item=>item?.img && !item.img.endsWith('/placeholder.svg'))
+        .map(({s,model,oe,img})=>({slug:s,model,oe,img}))
+      set(node,'data-slides',safeJson(slides))
+    }
     if(view==='app' && get(node,'id')==='codes'){
       node.childNodes[0].value=require('./catalog').codeCount(require('./oedata').snapshot()).toLocaleString(id)
     }

@@ -12,10 +12,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   const productUrl=row=>prefix+'/oe/'+encodeURIComponent(row.slug)+'/'
   const img=row=>/^\/images\/[\w./-]+$/.test(row.img||'')?row.img:'/images/oe/placeholder.svg'
   $('filter').placeholder=t('搜索品牌…','Search brand…')
-  const feature=$('feature'), slides=[feature,...document.querySelectorAll('.cards .card')].map(a=>({
-    src:a.querySelector('img').src,title:a.querySelector('strong,h3').textContent,
-    oe:a.querySelector('em,.code').textContent,href:a.href||a.querySelector('.card-detail').href
-  }))
+  const feature=$('feature')
+  const slides=[{
+    src:feature.querySelector('img').src,title:feature.querySelector('strong').textContent,
+    oe:feature.querySelector('em').textContent,href:feature.href
+  },...JSON.parse(feature.dataset.slides||'[]').map(item=>({
+    src:img(item),title:item.model,oe:'OE '+item.oe,href:productUrl(item)
+  }))]
   let slide=0,paused=reduce
   function show(i){
     slide=(i+slides.length)%slides.length
