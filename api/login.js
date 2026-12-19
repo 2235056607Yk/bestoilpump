@@ -55,6 +55,7 @@ module.exports = async function handler(req, res) {
     return fail(res, 401, 'credentials', '账号或密码错误')
   }
 
+  if (body.portal === true && !require('./_lib/auth').isStaffRole(user.role)) return fail(res,403,'forbidden','请使用管理员账号')
   setCookie(res, createSession(user, remember), remember ? REMEMBER_SECONDS : 0)
   return json(res, 200, { ok: true, user: publicUser(user) })
 }

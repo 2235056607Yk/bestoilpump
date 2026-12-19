@@ -75,12 +75,13 @@ function slugify(oe) {
 }
 
 module.exports = async function handler(req, res) {
-  data = await getAllOe()
+  if(req.query?.daily==='google')return require('../_lib/daily-report')(req,res)
   const sessionUser = await currentUser(req)
   if (!sessionUser) return json(res, 401, { error: '请先登录' })
   if (!isStaffRole(sessionUser.role)) return json(res, 403, { error: '没有管理权限' })
 
 
+  data = await getAllOe()
   // 索引提交队列（仅 A 级）
   if (req.query && String(req.query.queue) === '1') {
     if (!isAdminRole(sessionUser.role)) return json(res, 403, { error: '只有 A 级可以查看索引队列' })

@@ -20,7 +20,9 @@
   const factory=link(entry+'#factorySection','生产制造','Manufacturing')
   const about=link(prefix+'/about','公司介绍','Company profile')+link(prefix+'/about#qualifications','企业资质','Quality credentials')+link(prefix+'/news','企业新闻','News')+link(entry+'#contact','联系我们','Contact')
   const support=link(prefix+'/service','服务支持','Support')
-  const account='<div class="bn-identity">'+link('/login?lang='+lang,'登录','Log in')+link('/register?lang='+lang,'注册账号','Sign up')+'</div>'
+  const adminText={zh:'管理员后台',en:'Admin Portal',es:'Administración',pt:'Painel administrativo'}[lang]
+  const portal='<a class="bn-portal" href="/admin?lang='+markets[lang].tag+'">'+adminText+'</a>'
+  const account='<div class="bn-identity">'+link('/login?lang='+lang,'登录','Log in')+link('/register?lang='+lang,'注册账号','Sign up')+portal+'</div>'
   const group=(label,items,cls='')=>'<details class="'+cls+'"><summary>'+label+' <span aria-hidden="true">⌄</span></summary><div class="bn-drop">'+items+'</div></details>'
   const options=Object.entries(markets).map(([k,v])=>'<option value="'+v.tag+'" '+(k===lang?'selected':'')+'>'+v.name+'</option>').join('')
   bar.innerHTML='<div class="bn-row"><a class="bn-logo" href="'+entry+'"><img alt="BYWOP" src="/brand-wordmark-light.png" width="154" height="31"></a><nav>'+
@@ -40,8 +42,12 @@
     window.bywopUser=user
     bar.querySelector('.bn-user').setAttribute('translate','no')
     bar.querySelector('.bn-user').textContent=user.username
+    if(user.admin){
+      bar.classList.add('bn-staff')
+      bar.querySelector('.bn-quote').insertAdjacentHTML('afterend',portal)
+    }
     bar.querySelectorAll('.bn-identity').forEach(el=>{
-      el.innerHTML=link('/account.html?lang='+lang,'个人中心','My account')+(user.admin?link('/admin','管理后台','Admin'):'')+'<button type="button">'+tr('退出登录','Log out')+'</button>'
+      el.innerHTML=link('/account.html?lang='+lang,'个人中心','My account')+(user.admin&&el.closest('.bn-account')?'':portal)+'<button type="button">'+tr('退出登录','Log out')+'</button>'
       el.querySelector('button').onclick=async()=>{const r=await fetch('/api/logout',{method:'POST'});if(r.ok)location.replace(entry)}
     })
   }).catch(()=>{})

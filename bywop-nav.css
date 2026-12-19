@@ -58,7 +58,30 @@
 .fit-review{background:#fff6e7;color:#653909;border-inline-start:3px solid #be750f;padding:12px 16px;font:500 15px/1.55 Arial,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 .fit-review a{display:inline-block;color:#a60a2c;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
-.zlf .zlf-web-support{flex:0 0 100%;align-self:flex-end;text-align:right;margin-bottom:9px;color:#b9b9c2;font-size:13px}
-.zlf .zlf-web-support a{color:#f2f2f3;text-decoration:none;white-space:nowrap}
+.zlf .zlf-web-support{flex:0 0 100%;align-self:flex-end;text-align:right;margin-bottom:9px;color:#b9b9c2;font-size:16px}
+.zlf .zlf-web-support a{font-size:inherit;color:#f2f2f3;text-decoration:none;white-space:nowrap}
 .zlf .zlf-web-support a:is(:hover,:focus-visible){color:#ff7183;text-decoration:underline}
 @media(max-width:820px){.zlf .zlf-web-support{text-align:left;margin:0}}
+
+#bywop-nav .bn-identity .bn-portal{display:flex;justify-content:flex-start;min-height:36px}
+#bywop-nav .bn-end>.bn-portal{padding:10px 13px;min-height:44px;gap:7px;border:1px solid #626b77;border-radius:6px;font-size:14px;white-space:nowrap}
+#bywop-nav .bn-end>.bn-portal:hover{background:#202834;color:white;border-color:#aab4bf}
+#bywop-nav.bn-staff .bn-row{width:min(1350px,95%)}
+#bywop-nav.bn-staff .bn-end{gap:13px}
+#bywop-nav.bn-staff nav{gap:18px}
+@media(max-width:1220px){
+ #bywop-nav.bn-staff .bn-logo img{width:115px}
+ #bywop-nav.bn-staff nav,#bywop-nav.bn-staff .bn-end{gap:10px}
+ #bywop-nav.bn-staff .bn-row{gap:9px;font-size:13px}
+ #bywop-nav.bn-staff .bn-quote,#bywop-nav.bn-staff .bn-end>.bn-portal{padding:10px;font-size:13px}
+ #bywop-nav.bn-staff .bn-user{max-width:80px}
+}
+@media(max-width:1100px){
+ #bywop-nav.bn-staff nav,#bywop-nav.bn-staff .bn-account{display:none}
+ #bywop-nav.bn-staff .bn-mobile{display:block!important}
+}
+@media(max-width:970px){#bywop-nav .bn-end>.bn-portal{display:none}}
+@media(max-width:540px){
+ #bywop-nav.bn-staff .bn-logo img{width:clamp(88px,29vw,115px)}
+ #bywop-nav.bn-staff .bn-end{gap:8px}
+}

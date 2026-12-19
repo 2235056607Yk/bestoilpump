@@ -812,6 +812,7 @@ ${FOOTER.footer()}
 }
 
 module.exports = async function handler(req, res) {
+  if(req.query?.view==='admin')return require('./_lib/admin-page')(req,res)
   if (req.method === "GET" && require("./_lib/public-page").prepare(req,res)) return
   const q0 = req.query || {}
   // 百度站长平台验证文件：/baidu_verify_XXXX.html，内容即文件名中的 XXXX

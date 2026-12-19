@@ -183,12 +183,15 @@
       "destination": "/api/sitemap?part=brands"
     },
     {
+      "source": "/admin.html", "destination": "/api/parts?view=admin"
+    },
+    {
       "source": "/admin",
-      "destination": "/admin.html"
+      "destination": "/api/parts?view=admin"
     },
     {
       "source": "/admin/",
-      "destination": "/admin.html"
+      "destination": "/api/parts?view=admin"
     },
     {
       "source": "/parts",

@@ -171,6 +171,7 @@ function verify(user, password) {
 }
 
 module.exports = {
+  kvCmd,
   useNeon,
   kvEnabled,
   kvGetUser,

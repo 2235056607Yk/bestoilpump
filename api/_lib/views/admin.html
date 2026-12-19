@@ -100,6 +100,8 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   @media(max-width:700px){.nb-ctl{gap:4px}}
 </style>
 <script src="/ui-i18n.js"></script>
+<link rel="stylesheet" href="/google-daily.css">
+<script defer src="/google-daily.js"></script>
 </head>
 <body>
 <header>
@@ -115,11 +117,12 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   <div class="err" id="err"></div>
 
   <div class="tabs">
+    <button class="tab" type="button" id="googleDaily" data-tab="daily" hidden>Google 每日报表</button>
     <button class="tab on" data-tab="data">数据管理</button>
     <button class="tab" data-tab="users">用户与等级</button>
     <button class="tab" data-tab="quotes" id="quoteTab" hidden>客户询盘</button>
     <button class="tab" data-tab="help">权限说明</button>
-    <button class="tab" data-tab="index" id="tabIndexBtn">Google索引提交</button>
+    <button class="tab" data-tab="index" id="tabIndexBtn">Google 手动队列</button>
     <button class="tab" data-tab="bing" id="tabBingBtn">Bing索引提交</button>
     <button class="tab" data-tab="google-crawled" id="tabGoogleCrawledBtn">Google已抓取 / 已收录</button>
     <button class="tab" data-tab="google-inspection" id="tabGoogleInspectionBtn">Google检测诊断</button>
@@ -128,6 +131,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   </div>
 
   <!-- 数据管理 -->
+  <section id="tab-daily" hidden></section>
   <section id="tab-data">
     <div class="panel">
       <form id="addForm" class="grid" style="align-items:end">
@@ -228,7 +232,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   <section id="tab-index" hidden>
     <div class="panel">
       <h2 style="font-size:15px;margin:0 0 6px">Google 索引提交队列</h2>
-      <p class="muted" style="margin:0 0 12px">这里只记录“已向 Google 发送通知”，<b>不代表 Google 已抓取或已收录</b>。Google Indexing API 主要支持职位与直播页，普通配件页的实际收录请看「Google检测诊断」标签。</p>
+      <p class="muted" style="margin:0 0 12px">本页显示原有队列的操作记录。请在「Google 每日报表」中查看每日检查结果和站点地图提交情况。</p>
       <p class="muted" id="idxStat"></p>
       <div id="idxList"></div>
     </div>
@@ -309,7 +313,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     b.addEventListener('click', function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.remove('on'); });
       b.classList.add('on');
-      ['data','users','quotes','help','index','bing','google-crawled','google-inspection','bing-indexed','news'].forEach(function (k) { $('tab-' + k).hidden = (k !== b.getAttribute('data-tab')); });
+      ['daily','data','users','quotes','help','index','bing','google-crawled','google-inspection','bing-indexed','news'].forEach(function (k) { $('tab-' + k).hidden = (k !== b.getAttribute('data-tab')); });
       if (b.getAttribute('data-tab') === 'users') loadUsers();
       if (b.getAttribute('data-tab') === 'index') loadIndexQueue();
       if (b.getAttribute('data-tab') === 'bing') loadBingQueue();
@@ -531,7 +535,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(x.d.error || '加载失败') + '</p>'; return; }
         var s = x.d.stats || {}, rows = x.d.rows || [];
         stat.textContent = '已检测 ' + (s.checked || 0) + ' 条｜已抓取 ' + (s.crawled || 0) + ' 条｜已收录（PASS）' + (s.indexed || 0) + ' 条｜Google 未发现 ' + (s.unknown || 0) + ' 条｜检测错误 ' + (s.errors || 0) + ' 条' + (s.latest_check ? '｜最近检查 ' + String(s.latest_check).replace('T', ' ').slice(0,19) : '');
-        if (!rows.length) { box.innerHTML = '<p class="muted">尚无检测记录。下一次自动检查会写入每个 URL 的真实状态。</p>'; return; }
+        if (!rows.length) { box.innerHTML = '<p class="muted">此处暂无历史检测记录。每日任务结果请查看「Google 每日报表」。</p>'; return; }
         function badge(text, bad) { return '<span style="display:inline-block;padding:2px 7px;border-radius:5px;font-size:12px;color:' + (bad ? '#ffb4b4' : '#bde7c4') + ';background:' + (bad ? '#522332' : '#1d4935') + '">' + esc(text || '—') + '</span>'; }
         box.innerHTML = '<table><thead><tr><th>OE 码</th><th>Google 状态</th><th>抓取 / 检测时间</th></tr></thead><tbody>' + rows.map(function (it) {
           var unknown = it.coverage_state === 'URL is unknown to Google';
@@ -1031,6 +1035,10 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
       $('who').textContent = d.user.username + ' · ' + d.user.roleLabel;
       $('quoteTab').hidden = !d.user.admin;
       if (!d.user.admin) { err('该账号没有后台权限（需要 A1/A2/B1）'); }
+      if(['console','owner'].includes(d.user.role)){
+        $('googleDaily').hidden=false;
+        $('googleDaily').click();
+      }
       loadData();
     })
     .catch(function () { location.href = '/login'; });
