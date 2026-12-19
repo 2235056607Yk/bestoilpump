@@ -81,6 +81,15 @@ module.exports = async function handler(req, res) {
   if (!isStaffRole(sessionUser.role)) return json(res, 403, { error: '没有管理权限' })
 
 
+  if(req.query?.usage==='deepseek'){
+    res.setHeader('Cache-Control','private, no-store')
+    if(sessionUser.role!=='console')return json(res,403,{error:'仅限 A1'})
+    if(req.method!=='GET')return json(res,405,{error:'GET only'})
+    try{
+      const report=await require('../_lib/ai-usage').report(req.query.month)
+      return report?json(res,200,report):json(res,400,{error:'月份格式错误'})
+    }catch{return json(res,503,{error:'用量记录暂时无法读取'})}
+  }
   data = await getAllOe()
   // 索引提交队列（仅 A 级）
   if (req.query && String(req.query.queue) === '1') {
@@ -141,7 +150,7 @@ module.exports = async function handler(req, res) {
       list = all.filter((d) => {
         const oe = String(d.oe || '').toLowerCase();
         const n = oe.replace(/[\s\-/]+/g, '')
-        return n === nq || n.indexOf(nq) === 0 || oe.indexOf(q) >= 0 ||
+        return String(d.model||"").toLowerCase().includes(q) || (d.oes||[]).some(c=>c.toLowerCase().includes(q)) || n === nq || n.indexOf(nq) === 0 || oe.indexOf(q) >= 0 ||
           String(d.n || '').toLowerCase().indexOf(q) >= 0 ||
           String(d.p || '').toLowerCase().indexOf(q) >= 0 ||
           (d.m || []).join(' ').toLowerCase().indexOf(q) >= 0
@@ -150,7 +159,7 @@ module.exports = async function handler(req, res) {
     const total = list.length
     const start = (page - 1) * PER
     const items = list.slice(start, start + PER).map((d) => ({
-      slug: d.s, oe: d.oe, name: d.n, position: d.p, models: d.m || [],
+      slug: d.s, model:d.model, oe: d.oe, name: d.n, position: d.p, models: d.m || [],
     }))
     return json(res, 200, {
       total, page, per: PER, pages: Math.max(1, Math.ceil(total / PER)),

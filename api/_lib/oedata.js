@@ -99,6 +99,13 @@ async function getData(force) {
   if (!force && cache && now - cacheAt < TTL) return cache
 
   const neon = await fromNeon()
+  const list = merge(neon,await loadOverrides())
+  cache = list
+  cacheAt = now
+  return cache
+}
+
+function merge(neon,ov){
   // Neon 可能只有后台新增的少量行，且表中不含快照的图片、型号和副编码。
   // 按 slug 合并；数据库停用标记和后台覆盖记录均优先于快照。
   const merged = new Map(snapshot().map(d => [d.s, d]))
@@ -109,13 +116,9 @@ async function getData(force) {
     }
     merged.set(row.slug, { ...merged.get(row.slug), ...fromRow(row) })
   }
-  const ov = await loadOverrides()
   for (const d of ov.added || []) if (d.s) merged.set(d.s, { ...merged.get(d.s), ...d })
   for (const slug of ov.deleted || []) merged.delete(slug)
-  const list = Array.from(merged.values())
-  cache = list
-  cacheAt = now
-  return cache
+  return Array.from(merged.values())
 }
 
 function invalidate() {
@@ -123,4 +126,4 @@ function invalidate() {
   cacheAt = 0
 }
 
-module.exports = { getData, invalidate, loadOverrides, snapshot }
+module.exports = { merge, getData, invalidate, loadOverrides, snapshot }

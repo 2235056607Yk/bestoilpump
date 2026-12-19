@@ -18,7 +18,7 @@ function allow(req, res, action, limit) {
     buckets.set(key, bucket)
   }
   if (++bucket.count <= limit) return true
-  res.setHeader('Retry-After', String(Math.ceil((bucket.until - now) / 1000)))
+  res?.setHeader('Retry-After', String(Math.ceil((bucket.until - now) / 1000)))
   return false
 }
 module.exports = { allow }

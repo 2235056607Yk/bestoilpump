@@ -40,7 +40,7 @@ function extract(buf, entry) {
   const start = off + 30 + nameLen + extraLen
   const data = buf.slice(start, start + entry.compSize)
   if (entry.method === 0) return data
-  if (entry.method === 8) return zlib.inflateRawSync(data)
+  if (entry.method === 8) return zlib.inflateRawSync(data,{maxOutputLength:12*1024*1024})
   throw new Error('不支持的压缩方式: ' + entry.method)
 }
 
@@ -48,7 +48,7 @@ function unescapeXml(s) {
   return String(s || '')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (m, d) => String.fromCharCode(parseInt(d, 10)))
+    .replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(parseInt(d, 10)))
     .replace(/&amp;/g, '&')
 }
 
@@ -80,7 +80,10 @@ function parseSheet(xml, shared) {
   const rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g
   let rm
   while ((rm = rowRe.exec(xml))) {
+    if(rows.length>=2050)throw Error("行数过多，请拆分工作表")
     const cells = []
+    cells.line=Number(rm[0].match(/^<row\b[^>]*\br="(\d+)"/)?.[1])||rows.length+1
+    cells.numeric=[]
     const cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g
     let cm
     while ((cm = cellRe.exec(rm[1]))) {
@@ -90,10 +93,11 @@ function parseSheet(xml, shared) {
       const typeM = attrs.match(/t="([^"]+)"/)
       const idx = refM ? colToIndex(refM[1]) : cells.length
       const type = typeM ? typeM[1] : 'n'
+      if(idx<0||idx>255||!Number.isInteger(idx))throw Error("列数超出范围")
+      if(/<f\b/.test(inner)||type==="e")cells.unsafe=true
       let val = ''
       if (type === 'inlineStr') {
-        const t = inner.match(/<t\b[^>]*>([\s\S]*?)<\/t>/)
-        val = t ? unescapeXml(t[1]) : ''
+        val=Array.from(inner.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g),m=>unescapeXml(m[1])).join("")
       } else {
         const v = inner.match(/<v\b[^>]*>([\s\S]*?)<\/v>/)
         if (v) {
@@ -101,6 +105,7 @@ function parseSheet(xml, shared) {
           else val = unescapeXml(v[1])
         }
       }
+      if(type==="n"&&val)cells.numeric.push(idx)
       while (cells.length < idx) cells.push('')
       cells[idx] = String(val)
     }

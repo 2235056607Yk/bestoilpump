@@ -528,8 +528,9 @@ ${siteFooter(en)}<script>
 
 async function ensure() {
   const now = Date.now();
-  if (!data.length || now - dataAt > DATA_TTL) {
-    data = await getData();
+  const current = await getData();
+  if (current !== data || !data.length || now - dataAt > DATA_TTL) {
+    data = current;
     dataAt = now;
     index = new Map();
     byKey = new Map();

@@ -175,10 +175,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     clearTimeout(timer);ac?.abort();active=-1;list.hidden=true
     q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')
   }
+  const ai=window.bywopAI?.(form,q,lang,hide)
   q.oninput=()=>{
     hide()
     const kw=q.value.trim()
-    if(kw.length<2)return
+    if(ai?.active()||kw.length<2)return
     timer=setTimeout(async()=>{
       ac=new AbortController()
       try{
@@ -226,13 +227,19 @@ document.addEventListener('DOMContentLoaded',()=>{
     e.preventDefault();hide()
     const kw=q.value.trim();if(!kw)return
     searchCall?.abort();searchCall=new AbortController()
-    sync(kw);$('results').hidden=false;out.textContent=ui('searching')
+    const smart=ai?.active()
+    sync(smart?"":kw);$('results').hidden=false;out.textContent=ui('searching')
     try{
-      const {results}=await load(query(kw),searchCall.signal)
+      const {results,ai:state}=smart?await ai.search(kw,searchCall.signal):await load(query(kw),searchCall.signal)
       const review=results.filter(it=>isCode(it,kw)).length>1
       const refs=results.map(it=>isCode(it,kw)&&(review||kw!==it.oe&&kw!==it.model)?kw:'')
       out.classList.toggle('comparing',review)
       out.innerHTML=results.map((it,i)=>row(it,i,refs[i],review)).join('')||'<p style="color:#28364a">'+esc(t('没有匹配的产品。','No products found'))+' <a class="arrow" href="'+esc(cart.ask(kw))+'">'+t('联系核对','Ask us to check')+' →</a></p>'
+      if(smart&&ai.label(state)){
+        const note=document.createElement("p");note.setAttribute("role","status");note.textContent=ai.label(state);note.style.color="#28364a"
+        if(!results.length)out.replaceChildren()
+        out.prepend(note)
+      }
       if(review)out.prepend(cart.notice(kw))
       out.onclick=e=>{
         const button=e.target.closest('[data-index]');if(!button)return
@@ -242,7 +249,7 @@ document.addEventListener('DOMContentLoaded',()=>{
           button.textContent=t('已加入 ✓','Added ✓');button.disabled=true
         }else location.href=prefix+'/quote.html'
       }
-      Promise.resolve(window.bywopSession).then(()=>{if(window.bywopUser)fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'history',query:kw})}).catch(()=>{})})
+      if(!smart)Promise.resolve(window.bywopSession).then(()=>{if(window.bywopUser)fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'history',query:kw})}).catch(()=>{})})
     }catch(err){if(err.name==='AbortError')return;out.textContent=ui('loadFail')}
     $('results').scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'})
   }

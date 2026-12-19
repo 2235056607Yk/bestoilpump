@@ -101,6 +101,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
 </style>
 <script src="/ui-i18n.js"></script>
 <link rel="stylesheet" href="/google-daily.css">
+<script defer src="/ai-usage.js"></script>
 <script defer src="/google-daily.js"></script>
 </head>
 <body>
@@ -117,6 +118,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   <div class="err" id="err"></div>
 
   <div class="tabs">
+    <button class="tab" type="button" id="aiUsage" data-tab="usage" hidden>DeepSeek 用量与费用</button>
     <button class="tab" type="button" id="googleDaily" data-tab="daily" hidden>Google 每日报表</button>
     <button class="tab on" data-tab="data">数据管理</button>
     <button class="tab" data-tab="users">用户与等级</button>
@@ -131,6 +133,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   </div>
 
   <!-- 数据管理 -->
+  <section class="panel" id="tab-usage" hidden><h2>DeepSeek 用量与费用</h2><label>统计月份 <input type="month" id="aiMonth"></label> <button type="button" class="btn small" id="aiRefresh">刷新</button><p class="muted">仅统计本站 AI 选型。按北京时间及调用时的 DeepSeek Flash 公开价格估算人民币费用。单价依次为缓存命中、未命中、输出。节假日及实际扣费以官方账单为准。无用量回执的调用未计入金额。</p><div id="aiReport" aria-live="polite"></div></section>
   <section id="tab-daily" hidden></section>
   <section id="tab-data">
     <div class="panel">
@@ -146,13 +149,14 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     <div class="panel">
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
         <form id="searchForm" style="display:flex;gap:8px">
-          <input type="search" id="q" placeholder="OE 码 / 配件名称 / 车型">
+          <input type="search" id="q" placeholder="产品型号 / OE 码 / 配件名称 / 车型">
           <button class="btn primary" type="submit">搜索</button>
         </form>
-        <div class="drop-box" id="dropBox" title="xlsx">
-        <div class="t" data-ui="dropTitle">拖入 xlsx 文件 · AI 自动更新</div>
-        <div class="h" data-ui="dropHint">支持 .xlsx；自动查重，只新增库里没有的型号</div>
-        <div class="res" id="dropRes"></div>
+        <a class="btn small" href="/BYWOP-import.xlsx" download="BYWOP-型号导入模板.xlsx">下载 XLSX 模板</a>
+        <div class="drop-box" role="button" tabindex="0" id="dropBox" title="xlsx">
+        <div class="t" >拖入 XLSX · 自动新增或更新型号</div>
+        <div class="h" >首张工作表，按产品型号匹配。新型号需填主 OE、配件名称、适配车型。编号请用文本格式。空白保留原值，交叉码追加。</div>
+        <div class="res" id="dropRes" aria-live="polite"></div>
         <div class="trans" id="transBox" hidden>
           <div class="bar"><span id="transBar"></span></div>
           <div class="tl" id="transText"></div>
@@ -163,7 +167,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
       
         <span class="muted" id="stat"></span>
       </div><table>
-        <thead><tr><th style="width:190px">OE 码</th><th style="width:100px">配件名称</th><th style="width:120px">安装位置</th><th>适配车型</th><th style="width:90px">操作</th></tr></thead>
+        <thead><tr><th style="width:190px">型号 / OE 码</th><th style="width:100px">配件名称</th><th style="width:120px">安装位置</th><th>适配车型</th><th style="width:90px">操作</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <div class="pager" id="pager"></div>
@@ -313,7 +317,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     b.addEventListener('click', function () {
       Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.remove('on'); });
       b.classList.add('on');
-      ['daily','data','users','quotes','help','index','bing','google-crawled','google-inspection','bing-indexed','news'].forEach(function (k) { $('tab-' + k).hidden = (k !== b.getAttribute('data-tab')); });
+      ['usage','daily','data','users','quotes','help','index','bing','google-crawled','google-inspection','bing-indexed','news'].forEach(function (k) { $('tab-' + k).hidden = (k !== b.getAttribute('data-tab')); });
       if (b.getAttribute('data-tab') === 'users') loadUsers();
       if (b.getAttribute('data-tab') === 'index') loadIndexQueue();
       if (b.getAttribute('data-tab') === 'bing') loadBingQueue();
@@ -335,7 +339,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         kvReady = x.d.kv; canEdit = x.d.canEdit;
         $('stat').textContent = '共 ' + x.d.total + ' 条 · 第 ' + x.d.page + '/' + x.d.pages + ' 页' + (kvReady ? '' : ' · 写操作待开通 KV');
         $('rows').innerHTML = x.d.items.map(function (it) {
-          return '<tr><td>' + esc(it.oe) + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.position) + '</td>' +
+          return '<tr><td>' + esc(it.model||'') + '<br>' + esc(it.oe) + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.position) + '</td>' +
             '<td class="fit">' + (it.models || []).map(function (m) { return esc('适配' + m); }).join('<br>') + '</td>' +
             '<td>' + (canEdit ? '<button class="btn danger" data-slug="' + esc(it.slug) + '">删除</button>' : '—') + '</td></tr>';
         }).join('') || '<tr><td colspan="5" class="muted">没有记录</td></tr>';
@@ -373,6 +377,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
       });
   });
 
+  document.addEventListener('bywop:import',loadData);
   $('searchForm').addEventListener('submit', function (e) { e.preventDefault(); q = $('q').value.trim(); page = 1; loadData(); });
 
 
@@ -1033,6 +1038,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     .then(function (d) {
       if (!d || !d.user) { location.href = '/login'; return; }
       $('who').textContent = d.user.username + ' · ' + d.user.roleLabel;
+      $('aiUsage').hidden=d.user.role!=='console';
       $('quoteTab').hidden = !d.user.admin;
       if (!d.user.admin) { err('该账号没有后台权限（需要 A1/A2/B1）'); }
       if(['console','owner'].includes(d.user.role)){
@@ -1070,14 +1076,18 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
       resEl.className = 'res' + (isErr ? ' err' : '');
     }
 
+    var uploading=false;
     function send(file) {
-      if (!file) return;
+      if (!file || uploading) return;
       if (!/\.xlsx$/i.test(file.name)) {
         say(t('uploadFail') + ' .xlsx only', true);
         return;
       }
-      say(t('uploading'));
+      if(file.size>3*1024*1024){say('单次文件上限为 3 MB，请拆分表格。',true);return;}
+      uploading=true;
+      say('正在核对型号并写入…');
       var reader = new FileReader();
+      reader.onerror=reader.onabort=function(){uploading=false;say('文件读取失败，请重新选择。',true);};
       reader.onload = function () {
         var b64 = String(reader.result || '').split(',')[1] || '';
         fetch('/api/admin/oe-upload', {
@@ -1088,19 +1098,18 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
           .then(function (x) {
             if (!x.ok) { say(t('uploadFail') + (x.d && x.d.error ? x.d.error : ''), true); return; }
-            var _msg = t('uploadDone', { n: x.d.added, m: x.d.skipped });
-            if (x.d && typeof x.d.brandMatched === 'number') _msg += '\n自动归入品牌 ' + x.d.brandMatched + ' 条';
-            if (x.d && x.d.brandCreated && x.d.brandCreated.length) _msg += '；新建品牌：' + x.d.brandCreated.join('、');
-            say(_msg);
-            if (window.loadList) { try { loadList(); } catch (e) {} }
-            if (x.d && x.d.pending > 0) startQueue();
+            var d=x.d;
+            say(['新增 '+d.added+' · 更新 '+d.updated+' · 跳过 '+d.skipped].concat(d.errors||[]).join('\n'),!!d.errors.length);
+            document.dispatchEvent(new Event('bywop:import'));
           })
-          .catch(function (e) { say(t('uploadFail') + e.message, true); });
+          .catch(function () { say('未收到导入回执，请刷新核对。', true); })
+          .finally(function(){uploading=false;});
       };
       reader.readAsDataURL(file);
     }
 
-    box.addEventListener('click', function () { fileInput.click(); });
+    box.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();}});
+    box.addEventListener('click', function (e) { if(e.target!==fileInput)fileInput.click(); });
     fileInput.addEventListener('change', function () {
       if (fileInput.files && fileInput.files[0]) send(fileInput.files[0]);
       fileInput.value = '';
@@ -1112,6 +1121,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
       box.addEventListener(ev, function (e) { e.preventDefault(); box.classList.remove('over'); });
     });
     box.addEventListener('drop', function (e) {
+      if(e.dataTransfer.files.length!==1){say('每次请拖入一份 XLSX 文件。',true);return;}
       var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       send(f);
     });

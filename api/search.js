@@ -129,8 +129,18 @@ function looksLikeOe(q) {
 }
 
 module.exports = async function handler(req, res) {
-  const rawQ = (req.query && req.query.q) ? String(req.query.q) : ''
-  const lang = normLang(req.query && req.query.lang)
+  const ai = req.method==='POST'
+  let body
+  if(ai){
+    if(!/^application\/json\b/i.test(req.headers['content-type']||'') ||
+      req.headers['sec-fetch-site']==='cross-site' ||
+      (req.headers.origin && !['https://'+req.headers.host,'http://127.0.0.1:'+req.socket.localPort].includes(req.headers.origin)))return res.status(403).send('{}')
+    if(+req.headers['content-length']>2048)return res.status(413).send('{}')
+    body=await require('./_lib/auth').readJson(req)
+    if(body?.ai!==true||typeof body.q!=='string'||body.q.length>120||!body.q.trim())return res.status(400).send('{}')
+  }
+  const rawQ = ai ? body.q : (req.query && req.query.q) ? String(req.query.q) : ''
+  const lang = normLang(ai ? body.lang : req.query && req.query.lang)
   const q = rawQ.trim().slice(0, 120)
   const data = await getData()
 
@@ -151,7 +161,10 @@ module.exports = async function handler(req, res) {
   const exactSlugs = new Set()
   const crossHitTitle = new Map()
 
-  if (q) {
+  const inference = ai && await require('./_lib/ai-search').lookup(req,q,data)
+  if(inference){
+    for(const d of inference.matches||[])push(d,1,1)
+  } else if (q) {
     const identifiers = data.filter(d => nq && (normOe(d.model) === nq || codesOf(d).some(c => normOe(c) === nq)))
     if (identifiers.length) {
       for (const d of identifiers) {
@@ -265,6 +278,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   res.setHeader('Cache-Control', 'no-store')
   res.status(200).send(JSON.stringify({
+    ...(ai?{ai:inference?.state||"catalog"}:{}),
     q,
     lang,
     count: top.length,
