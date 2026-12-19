@@ -171,6 +171,10 @@
       "destination": "/api/sitemap?part=oe&n=:n"
     },
     {
+      "source": "/sitemap-en.xml",
+      "destination": "/api/sitemap?part=english"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap?part=index"
     },

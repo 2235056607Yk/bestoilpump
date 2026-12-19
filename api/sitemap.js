@@ -80,7 +80,10 @@ module.exports = async function handler(req, res) {
   const rows = []
 
   // 2) 核心页
-  if (part === 'pages') {
+  const english = part === 'english'
+  if (!english && !['pages','brands','oe'].includes(part)) return res.status(404).send('unknown sitemap part')
+  const add = (path, lm, freq, priority, lang) => rows.push(...localized(path, lm, freq, priority, english ? 'en' : lang))
+  if (english || part === 'pages') {
     let dataTs = null
     try {
       if (db.enabled && db.enabled()) {
@@ -92,14 +95,14 @@ module.exports = async function handler(req, res) {
     } catch (e) {}
     const lm = dataTs || null
     for(const path of ['/','/about','/service','/news','/parts/','/oe/','/batch.html','/privacy.html']){
-      rows.push(...localized(path,lm,path==='/'?'daily':'weekly',path==='/'?'1.0':'0.8'))
+      add(path,lm,path==='/'?'daily':'weekly',path==='/'?'1.0':'0.8')
     }
     // Match the OE list's page count, including when the catalog grows or shrinks.
     for (let page = 2; page <= Math.ceil(data.length / OE_PAGE_SIZE); page++) {
-      rows.push(...localized('/oe/page'+page+'/', lm, 'weekly', '0.7'))
+      add('/oe/page'+page+'/', lm, 'weekly', '0.7')
     }
     // The published launch article is served from a file, even without a database.
-    rows.push(...localized('/news/'+launch.id, null, 'monthly', '0.6'))
+    add('/news/'+launch.id, null, 'monthly', '0.6')
     try {
       if (db.enabled && db.enabled()) {
         const nr = await db.sql(
@@ -107,32 +110,32 @@ module.exports = async function handler(req, res) {
              FROM news WHERE published = true ORDER BY created_at DESC LIMIT 200`
         )
         for (const r of nr.rows || []) {
-          if (Number(r.id) !== launch.id) rows.push(...localized('/news/'+r.id,r.ts||null,'monthly','0.6'))
+          if (Number(r.id) !== launch.id) add('/news/'+r.id,r.ts||null,'monthly','0.6')
         }
       }
     } catch (e) {}
-  } else if (part === 'brands') {
+  }
+  if (english || part === 'brands') {
     const brands = new Set()
     for (const d of data) brands.add(brandOf(d))
     for (const b of brands) {
-      rows.push(...localized('/parts/'+slugOf(b)+'/',null,'weekly','0.7'))
+      add('/parts/'+slugOf(b)+'/',null,'weekly','0.7')
     }
-  } else if (part === 'oe') {
+  }
+  if (english || part === 'oe') {
     const all = []
     for (const d of data) {
-      for(const lang of langs)all.push({d,lang})
+      for(const lang of english ? ['en'] : langs)all.push({d,lang})
     }
-    const start = (n - 1) * CHUNK
-    if (start >= all.length) return res.status(404).send('no such sitemap')
-    const slice = all.slice(start, start + CHUNK)
+    const start = english ? 0 : (n - 1) * CHUNK
+    if (!english && start >= all.length) return res.status(404).send('no such sitemap')
+    const slice = english ? all : all.slice(start, start + CHUNK)
     const slugs = Array.from(new Set(slice.map((x) => x.d.s)))
     const lm = await lastmodMap(slugs)
     for (const item of slice) {
       const d = item.d
-      rows.push(...localized('/oe/'+d.s+'/',lm.get(d.s)||null,'monthly','0.8',item.lang))
+      add('/oe/'+d.s+'/',lm.get(d.s)||null,'monthly','0.8',item.lang)
     }
-  } else {
-    return res.status(404).send('unknown sitemap part')
   }
 
   const body = '<?xml version="1.0" encoding="UTF-8"?>\n' +

@@ -52,7 +52,7 @@
   text('read','公开网址 '+fmt(r.total)+' 个　'+(r.mapState?'Google 读取 '+r.mapState+' · '+r.read:'Google 读取状态未核实'))
   text('coverage','已收录 '+fmt(r.indexed)+'　未收录 '+fmt(r.excluded)+'　未核实 '+fmt(r.unknown))
   text('known',fmt(r.products)+' 个型号 · '+fmt(r.details)+' 个产品网址，按各网址最近一次检查统计。')
-  text('foot','每日任务只在站点地图缺失时补交。网址检查不会发起单页收录请求。'+(r.performance?'　搜索表现 · '+r.performance:''))
+  text('foot','英文页面优先。已登记的地图不重复提交。网址检查、单页请求和 Google 收录分别记录。'+(r.performance?'　搜索表现 · '+r.performance:''))
   el('filter').value='';el('group').value=''
   filter()
   el('results').hidden=false
