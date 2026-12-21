@@ -930,8 +930,8 @@ module.exports = async function handler(req, res) {
       if (focus) hasReviewedApplication = true
       return `<a class="sku" href="${prefix}/oe/${encodeURIComponent(item.slug)}/">
         ${item.img ? `<img loading="lazy" alt="" src="${esc(item.img)}">` : ''}
-        <strong>${esc(item.displayModel || item.oe)}</strong>${focus ? ' <span translate="no">' + esc(focus.phrase) + '</span>' : ''}
-        <span translate="no" title="${esc(item.oes.join(' · '))}">${item.oes.length?'OE ':''}${esc(item.oes.slice(0,3).join(' · '))}</span>
+        <strong translate="no">${buyerSearch.primary(d) ? esc(d.oe)+" · " : ""}${esc(item.displayModel || item.oe)}</strong>${focus ? ' <span translate="no">' + esc(focus.phrase) + '</span>' : ''}
+        <span translate="no" title="${esc(item.oes.join(' · '))}">${buyerSearch.primary(d)?'OE ':''}${esc(item.oes.slice(0,3).join(' · '))}</span>
         <small translate="no" title="${esc(item.models.join(' · '))}">${esc(item.models.slice(0,2).join(' · '))}</small>${item.note ? '<small translate="no">'+esc(item.note)+'</small>' : ''}</a>`
     }).join('')
     const title = en ? label + ' oil pumps' : label + '机油泵'

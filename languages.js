@@ -37,7 +37,9 @@
   // Unprefixed catalog pages marked by the server have a Chinese canonical.
   // Keep the English homepage default and honor explicit choices.
   const catalogLang=document.documentElement.dataset.catalogLang
-  const lang=key(selected||route||saved||catalogLang||'en')
+  // A canonical catalog or home URL must not switch language on hydration.
+  const fixed=/^\/(?:$|(?:oe|parts)(?:\/|$))/.test(location.pathname)
+  const lang=key(selected||route||(fixed?'zh':null)||saved||catalogLang||'en')
   function remember(k){try{localStorage.setItem('zjl_lang',markets[k].tag)}catch{}}
   if(selected||route||(!saved&&catalogLang))remember(lang)
   const relative=()=>location.pathname+location.search+location.hash
