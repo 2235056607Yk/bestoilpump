@@ -5,7 +5,7 @@
 //   /sitemap-brands.xml     -> 品牌分类页
 //   /sitemap-oe-1.xml ...   -> OE 详情分片（每片 2000 URL）
 const crypto = require('crypto')
-const { getData } = require('./_lib/oedata')
+const { getData, snapshot } = require('./_lib/oedata')
 const { brandOf } = require('./_lib/brand')
 const { OE_PAGE_SIZE } = require('./_lib/catalog')
 const launch = require('./_lib/launch-news')('zh')
@@ -24,7 +24,20 @@ function slugOf(key) {
   return 'b' + crypto.createHash('md5').update(key).digest('hex').slice(0, 10)
 }
 
-// 用数据库的真实更新时间做 lastmod；失败退回数据快照日期
+// The OE headings, reference links and catalog entries changed in the
+// 2026-12-21 releases through 3ece7120. Only date that published snapshot.
+// A new snapshot needs a reviewed date, never a build or request timestamp.
+const OE_RELEASE = '2026-12-21'
+const released = snapshot()
+const knownRelease = crypto.createHash('sha256').update(JSON.stringify(released)).digest('hex') ===
+  '8cd39ebfd67f53c465f10a274c9b2879367ff3b69d368df1f6775217b0fb1ce1'
+const releasedRows = new Set(knownRelease ? released : [])
+function productDate(d, updated) {
+  if (!releasedRows.has(d)) return updated || null
+  return updated && updated > OE_RELEASE ? updated : OE_RELEASE
+}
+
+// Records supplied by the database use their own modification time.
 async function lastmodMap(slugs) {
   const map = new Map()
   try {
@@ -78,31 +91,23 @@ module.exports = async function handler(req, res) {
 
   const data = await getData()
   const rows = []
+  const catalogDate = knownRelease && data.length === released.length &&
+    data.every((d, i) => d === released[i]) ? OE_RELEASE : null
 
   // 2) 核心页
   const english = part === 'english'
   if (!english && !['pages','brands','oe'].includes(part)) return res.status(404).send('unknown sitemap part')
   const add = (path, lm, freq, priority, lang) => rows.push(...localized(path, lm, freq, priority, english ? 'en' : lang))
   if (english || part === 'pages') {
-    let dataTs = null
-    try {
-      if (db.enabled && db.enabled()) {
-        const r = await db.sql(
-          `SELECT to_char(max(updated_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS ts FROM oe_records WHERE deleted = false`
-        )
-        dataTs = (r.rows && r.rows[0] && r.rows[0].ts) || null
-      }
-    } catch (e) {}
-    const lm = dataTs || null
     for(const path of ['/','/about','/service','/news','/parts/','/oe/','/batch.html','/privacy.html']){
-      add(path,lm,path==='/'?'daily':'weekly',path==='/'?'1.0':'0.8')
+      add(path,path==='/oe/' ? catalogDate : null,path==='/'?'daily':'weekly',path==='/'?'1.0':'0.8')
     }
     // Match the OE list's page count, including when the catalog grows or shrinks.
     for (let page = 2; page <= Math.ceil(data.length / OE_PAGE_SIZE); page++) {
-      add('/oe/page'+page+'/', lm, 'weekly', '0.7')
+      add('/oe/page'+page+'/', catalogDate, 'weekly', '0.7')
     }
     // The published launch article is served from a file, even without a database.
-    add('/news/'+launch.id, null, 'monthly', '0.6')
+    add('/news/'+launch.id, launch.created_at.slice(0,10), 'monthly', '0.6')
     try {
       if (db.enabled && db.enabled()) {
         const nr = await db.sql(
@@ -119,7 +124,7 @@ module.exports = async function handler(req, res) {
     const brands = new Set()
     for (const d of data) brands.add(brandOf(d))
     for (const b of brands) {
-      add('/parts/'+slugOf(b)+'/',null,'weekly','0.7')
+      add('/parts/'+slugOf(b)+'/',catalogDate,'weekly','0.7')
     }
   }
   if (english || part === 'oe') {
@@ -134,7 +139,7 @@ module.exports = async function handler(req, res) {
     const lm = await lastmodMap(slugs)
     for (const item of slice) {
       const d = item.d
-      add('/oe/'+d.s+'/',lm.get(d.s)||null,'monthly','0.8',item.lang)
+      add('/oe/'+d.s+'/',productDate(d,lm.get(d.s)),'monthly','0.8',item.lang)
     }
   }
 
