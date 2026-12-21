@@ -11,9 +11,7 @@ const LIMIT = 50
 const MODEL_INDEX_TTL = 120 * 1000
 const modelIndexCache = new Map() // lang -> { at, rows: [{d, hay}] }
 
-function normOe(s) {
-  return String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\-–—_/]+/g, '')
-}
+const {codeKey:normOe,referenceInput}=require('../languages')
 
 function normText(s) {
   return String(s || '')
@@ -157,15 +155,16 @@ module.exports = async function handler(req, res) {
   }
 
   const nq = normOe(q)
+  const identifiers = data.filter(d => nq && (normOe(d.model) === nq || codesOf(d).some(c => normOe(c) === nq)))
   const tq = normText(q)
   const exactSlugs = new Set()
   const crossHitTitle = new Map()
 
-  const inference = ai && await require('./_lib/ai-search').lookup(req,q,data)
+  const inference = ai && !identifiers.length && await require('./_lib/ai-search').lookup(req,q,data)
   if(inference){
     for(const d of inference.matches||[])push(d,1,1)
   } else if (q) {
-    const identifiers = data.filter(d => nq && (normOe(d.model) === nq || codesOf(d).some(c => normOe(c) === nq)))
+    
     if (identifiers.length) {
       for (const d of identifiers) {
         push(d, 0, 1)
@@ -202,7 +201,7 @@ module.exports = async function handler(req, res) {
 
       // 1.5) 交叉码命中：查的是替换码时，把对应的主 OE 也带出来
       if (nq.length >= 4) {
-        const matches = await cross.matchesOf(q)
+        const matches = await cross.matchesOf(referenceInput(q))
         if (matches.length) {
           const byNorm = new Map()
           for (const d of data) {
@@ -272,7 +271,7 @@ module.exports = async function handler(req, res) {
     return String(a.d.oe).length - String(b.d.oe).length
   })
 
-  const top = results.slice(0, req.query?.suggest === '1' ? 6 : LIMIT)
+  const top = req.query?.suggest === '1' ? results.slice(0,6) : identifiers.length ? results : results.slice(0,LIMIT)
   const crossMap = await cross.map()
 
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
@@ -290,6 +289,7 @@ module.exports = async function handler(req, res) {
       ...item,
       oe: item.oe || item.oes[0] || '',
       exact: exactSlugs.has(d.s),
+      matchedCode: nq ? item.oes.find(c=>normOe(c)===nq) || '' : '',
       matched: exactSlugs.has(d.s) ? '' : (crossHitTitle.get(d.s) || ''),
       cross: crossReferences(item.oes,crossMap),
       score: Math.round(score * 100) / 100,

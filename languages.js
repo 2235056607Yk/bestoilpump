@@ -27,7 +27,17 @@
     if(explicit&&lang==='zh')u.searchParams.set('lang','zh-CN')
     return u.pathname+u.search+u.hash
   }
-  const api={markets,key,pathOf,link}
+  // Formatting belongs to the lookup key only. Keep supplier codes as strings.
+  function referenceInput(value) {
+    return String(value ?? '').normalize('NFKC').trim()
+      .replace(/^(?:OEM?|O\.E\.)(?:\s*(?:no\.?|number|号))?[\s:#-]+/i,'')
+      .replace(/^(?:oil pump|bomba de (?:aceite|óleo)|机油泵)\s+/i,'')
+      .replace(/\s+(?:oil pump|bomba de (?:aceite|óleo)|机油泵)$/i,'')
+      .replace(/[‐‑‒–—−]/g,'-').trim()
+  }
+  const codeKey = value => referenceInput(value).toUpperCase().replace(/[\s._\/-]+/g,'')
+  const refId = value => 'ref-' + encodeURIComponent(String(value)).replaceAll('%','_')
+  const api={markets,key,pathOf,link,codeKey,referenceInput,refId}
   if(typeof module!=='undefined'){module.exports=api;return}
   const current=new URL(location.href)
   const selected=current.searchParams.get('locale')||current.searchParams.get('lang')

@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id)
   const lang=window.bywopLang,en=lang!=='zh',t=window.bywopLabel
   const say=msg=>$('status').textContent=msg
-  const key=x=>String(x||'').replace(/[\s\-–—_/]+/g,'').toUpperCase()
+  const {codeKey:key,referenceInput}=window.BYWOPLanguages
   let matched=[],version=0
   function clear(){version++;$('output').hidden=true;matched=[];say('')}
   $('numbers').oninput=clear
@@ -28,6 +28,7 @@
     if(/^(oe|oe number|part number|model|型号|编号|oe\s*号|oe 编号|número oe|modelo|refer[eê]ncia oe|referencia oe)$/i.test(rows[0]?.[0]))rows.shift()
     if(!rows.length||rows.length>200)throw Error()
     for(const row of rows){
+      row[0]=referenceInput(row[0])
       row[1]=row[1]||'1'
       if(!/^[a-z0-9][a-z0-9 ._\/-]{0,79}$/i.test(row[0])||!/^[1-9]\d{0,5}$/.test(row[1])||row.slice(2).some(Boolean))throw Error()
     }

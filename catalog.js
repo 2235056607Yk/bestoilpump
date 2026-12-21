@@ -48,7 +48,7 @@
   const form = document.querySelector('.catalog-filter')
   if (!form) return
   const status = $('catalogStatus'), results = $('catalogResults'), initial = $('catalogDefault')
-  const key = s => String(s || '').toLowerCase().normalize('NFKC').replace(/[\s\-–—_/]+/g,'')
+  const {codeKey:key,referenceInput,refId}=window.BYWOPLanguages
   const words = s => String(s || '').toLowerCase().trim().split(/\s+/).filter(Boolean)
   const params = new URLSearchParams({json:'1', lang})
   if (form.dataset.brand) params.set('brand',form.dataset.brand)
@@ -69,7 +69,10 @@
       img.src = item.img
       link.append(img)
     }
-    const codes=create('span',item.oes.length?'OE '+item.oes.slice(0,3).join(' · '):'')
+    const hit=ref && item.oes.find(c=>key(c)===key(ref))
+    if(hit)link.hash=refId(hit)
+    const visible=hit?[hit,...item.oes.filter(c=>c!==hit)]:item.oes
+    const codes=create('span',visible.slice(0,3).join(' · '))
     const fits=create('small',item.models.slice(0,2).join(' · '))
     codes.title=item.oes.join(' · ');fits.title=item.models.join(' · ')
     link.append(create('strong',item.displayModel || item.model || item.oe),codes,fits)
@@ -97,7 +100,7 @@
       if (seq !== request) return
       const {crossKey}=window.BYWOPQuote
       const direct=number?items.filter(x=>[x.model,...x.oes].some(c=>key(c)===number)):[]
-      const cross=number&&!direct.length?items.filter(x=>Array.isArray(x.cross)&&x.cross.some(c=>crossKey(c)===crossKey(part))):[]
+      const cross=number&&!direct.length?items.filter(x=>Array.isArray(x.cross)&&x.cross.some(c=>crossKey(c)===crossKey(referenceInput(part)))):[]
       const exact=direct.length?direct:cross
       const candidates=exact.length?exact:items.filter(x=>!number||[x.model,...x.oes].some(c=>key(c).startsWith(number)))
       const matches=candidates.filter(x=>!terms.length||x.models.some(m=>terms.every(t=>(x.brand+' '+m).toLowerCase().includes(t))))
@@ -105,7 +108,7 @@
         ? matches.length+' '+window.bywopLabel('款产品',matches.length===1?'Model':'Models').toLowerCase()
         : window.bywopLabel('没有匹配记录。请检查 OE 编号，或联系我们核对适配。','No matching records. Check the OE number or ask us to verify the fit.')
       const review=exact.length>1&&matches.length>0
-      const input=part.trim()
+      const input=referenceInput(part)
       results.replaceChildren(...matches.map(x=>card(x,exact.length&&(review||input!==x.model&&input!==x.oe)?input:'',review,cross.length>0)))
       if(review)status.append(window.BYWOPQuote.notice(input))
     } catch {

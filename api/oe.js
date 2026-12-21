@@ -5,6 +5,7 @@
 const { getData } = require('./_lib/oedata');
 const { codeCount, product, codesOf, crossReferences, OE_PAGE_SIZE: PER } = require('./_lib/catalog');
 const crossLib = require('./_lib/cross');
+const { codeKey, refId } = require('../languages');
 const buyerSearch = require('./_lib/buyer-search');
 const FOOTER = require('./_lib/footer');
 const NAV = require('./_lib/siteheader');
@@ -59,6 +60,11 @@ a.oelink{color:#ff7183;text-decoration:none;margin-right:6px}
 .cross-extra{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .cross-extra[hidden]{display:none !important}
 .cross-code{font-size:13px;padding:4px 9px;border-radius:7px;background:#101012;border:1px solid #2a2a30;color:#f2f2f3;text-decoration:none;white-space:nowrap}
+.ref-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;scroll-margin-top:110px}
+.ref-row:target .cross-code{background:#ffe7a2;color:#291e05;border-color:#e5bb42;outline:2px solid #f5c955}
+.ref-row small{color:#cecfd7;font-size:12px}
+.ref-links a{display:inline-block;white-space:nowrap;padding:3px 0;text-decoration:underline;text-underline-offset:3px}
+.ref-links a:hover,.ref-links a:focus{color:#fff}
 a.cross-code:hover{border-color:#e11d48;color:#fff;background:#1a1a1e}
 input[type=search]{padding:9px 12px;border:1px solid #d5d5dd;border-radius:8px;min-width:240px}
 button{padding:9px 16px;border:0;border-radius:8px;background:#e11d48;color:#fff;cursor:pointer}
@@ -256,7 +262,7 @@ function detailHtml(d, lang, crossCodesIn, market) {
   const quote = '/quote.html?' + new URLSearchParams({model:id, oe, lang});
   const favorite = '/account.html?' + new URLSearchParams({favorite:id, lang});
   const focus = buyerSearch.application(d, item, market);
-  const pair = focus && buyerSearch.sharedGear(d, byOeNorm.get(crossLib.norm(oe)) || [], market);
+  const pair = focus && buyerSearch.sharedGear(d, byOeNorm.get(codeKey(oe)) || [], market);
   const primary = buyerSearch.primary(d);
   const part = market === 'en' && name === 'Oil pump' ? 'Oil Pump' : name;
   const heading = [primary, part, pos].filter(Boolean).join(' ');
@@ -267,11 +273,11 @@ function detailHtml(d, lang, crossCodesIn, market) {
     es:['Modelo','Números OE','Aplicaciones'], pt:['Modelo','Números OE','Aplicações']
   }[market];
   const pending = {zh:'主 OE 号待核实，请提供原件照片。',en:'Primary OE number unverified. Please send a photo of the original part.',es:'Número OE principal sin verificar. Envíe una foto de la pieza original.',pt:'Código OE principal não confirmado. Envie uma foto da peça original.'}[market];
-  const shared = primary && (byOeNorm.get(crossLib.norm(primary)) || []).length > 1;
+  const shared = primary && (byOeNorm.get(codeKey(primary)) || []).length > 1;
   const caution = shared ? {zh:'多款产品共用此编号，请核对车型、发动机和原件。',en:'Several models share this reference. Check the vehicle, engine and original pump.',es:'Varios modelos comparten esta referencia. Compare el vehículo, el motor y la bomba original.',pt:'Vários modelos usam esta referência. Confira o veículo, o motor e a bomba original.'}[market] : '';
   const intro = [primary ? 'OE ' + primary : (oes.length ? pending : missingOE[market]), focus?.summary || [part, model, models.length ? labels[2] + ' · ' + models.slice(0,2).join(' / ') : missingFit[market]].join(' · '), caution].filter(Boolean).join(' — ');
   const desc = intro;
-  const refLabel = {zh:'目录参考号',en:'Catalog references',es:'Referencias de catálogo',pt:'Referências de catálogo'}[market];
+  const refLabel = {zh:'OE 与目录参考号',en:'OE & catalog references',es:'Números OE y referencias',pt:'Códigos OE e referências'}[market];
   const greeting = {zh:'您好，请为以下型号报价',en:'Please quote the following model',es:'Solicito una cotización para el modelo',pt:'Gostaria de uma cotação para o modelo'};
   const waText = (greeting[market]||greeting.en)+' '+model+(oes.length?' · OE '+oes.join(', '):'');
   const waHref = `https://wa.me/8613656694057?text=${encodeURIComponent(waText)}`;
@@ -301,7 +307,7 @@ function detailHtml(d, lang, crossCodesIn, market) {
   // 交叉码（可替换 OE）：本站有记录的可点击，没有的显示为纯文本
   const crossCodes = Array.isArray(crossCodesIn) ? crossCodesIn : [];
   const crossItems = crossCodes.map((c) => {
-    const hits = byOeNorm.get(crossLib.norm(c)) || [];
+    const hits = byOeNorm.get(codeKey(c)) || [];
     if (hits.length > 1) return `<a class="cross-code" href="/?q=${encodeURIComponent(c)}">${esc(c)}</a>`;
     const hitRec = hits[0];
     return hitRec
@@ -318,7 +324,17 @@ function detailHtml(d, lang, crossCodesIn, market) {
   </div>
   <div class="cross-list" id="crossList">${crossFirst}${crossRest ? `<div class="cross-extra" id="crossExtra" hidden>${crossRest}</div>` : ''}</div>`
     : '';
-  const oeChips = oes.map((c) => `<span class="cross-code">${esc(c)}</span>`).join('');
+  const compare = {zh:'同号型号，需核对适配',en:'Also listed for · check fitment',es:'Otros modelos · verifique la aplicación',pt:'Outros modelos · confira a aplicação'}[market];
+  const oeChips = oes.map(c => {
+    const others = (byOeNorm.get(codeKey(c)) || []).filter(x => x.s !== d.s);
+    const links = others.map(x => {
+      const original = codesOf(x).find(code => codeKey(code) === codeKey(c));
+      return `<a href="/oe/${esc(x.s)}/#${refId(original)}">${esc(displayModel(x,market) || x.s)}</a>`;
+    }).join(' · ');
+    const compact = codeKey(c);
+    const variant = /[. -]/.test(c) && /^[A-Z0-9]+$/.test(compact) ? '<small>(' + esc(compact) + ')</small>' : '';
+    return `<span class="ref-row" translate="no" id="${refId(c)}"><span class="cross-code">${esc(c)}</span>${variant}${links ? "<small>" + esc(compare) + " " + links + "</small>" : ""}</span>`;
+  }).join('');
   const fitList = models.length ? '<ul class="fit">'+models.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>' : esc(missingFit[market]);
   const rows = en
     ? `<tr><th>Model</th><td><strong translate="no">${esc(model)}</strong></td></tr>
@@ -465,9 +481,10 @@ function listHtml(lang, page, market) {
   const totalOe = codeCount(data);
   const rows = chunk.map((d) => {
     const oes = codesOf(d);
+    const refs = oes.map(c => `<a href="/oe/${esc(d.s)}/#${refId(c)}">${esc(c)}</a>`).join(" · ");
     const fits = applications(d, market);
     const warning = checkNote(d,market);
-    return `<tr><td translate="no"><a href="/${en ? 'en/' : ''}oe/${esc(d.s)}/">${esc([buyerSearch.primary(d),displayModel(d,market) || d.s].filter(Boolean).join(" · "))}</a></td><td translate="no">${esc(oes.join(" / ")||missingOE[market])}</td><td translate="no">${esc([fits.join(en?"; ":"；")||missingFit[market],warning].filter(Boolean).join(" · "))}</td></tr>`;
+    return `<tr><td translate="no"><a href="/${en ? 'en/' : ''}oe/${esc(d.s)}/">${esc([buyerSearch.primary(d),displayModel(d,market) || d.s].filter(Boolean).join(" · "))}</a></td><td class="ref-links" translate="no">${refs || esc(missingOE[market])}</td><td translate="no">${esc([fits.join(en?"; ":"；")||missingFit[market],warning].filter(Boolean).join(" · "))}</td></tr>`;
   }).join('');
   let pager = '';
   for (let i = 1; i <= pages; i++) {
@@ -538,7 +555,7 @@ async function ensure() {
     for (const d of data) {
       index.set(d.s, d);
       const codes = codesOf(d);
-      for (const key of new Set(codes.map(crossLib.norm).filter(Boolean))) {
+      for (const key of new Set(codes.map(codeKey).filter(Boolean))) {
         if (!byOeNorm.has(key)) byOeNorm.set(key, []);
         byOeNorm.get(key).push(d);
       }
@@ -574,9 +591,9 @@ module.exports = async function handler(req, res) {
   if (!d) {
     // Never resolve a shared number to whichever record was indexed last.
     try {
-      const direct = byOeNorm.get(crossLib.norm(slug));
+      const direct = byOeNorm.get(codeKey(slug));
       const hits = direct || [...new Set((await crossLib.matchesOf(slug))
-        .flatMap(m => byOeNorm.get(crossLib.norm(m.oe)) || []))];
+        .flatMap(m => byOeNorm.get(codeKey(m.oe)) || []))];
       if (hits.length && /^[a-z0-9][a-z0-9 ._-]{0,79}$/i.test(slug)) {
         const code = encodeURIComponent(slug);
         const dest = hits.length > 1 ? '/?q='+code : '/oe/'+hits[0].s+'/?ref='+code;
