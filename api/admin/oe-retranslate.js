@@ -11,7 +11,7 @@ const store = require('../_lib/store')
 const { translateRecord, saveCache, untranslated } = require('../_lib/translate')
 
 const KV_KEY = 'zjl:oe:overrides'
-const LANGS = ['en', 'es', 'fr', 'de', 'pt', 'ru', 'ja', 'ko', 'it', 'tr', 'vi', 'id', 'ar', 'hi', 'th']
+const LANGS = ['en','es','pt']
 
 function hasChinese(s) {
   return /[\u4e00-\u9fa5]/.test(String(s || ''))
@@ -74,9 +74,10 @@ module.exports = async function handler(req, res) {
   const limit = Math.min(Math.max(parseInt(body.limit || '3', 10) || 3, 1), 10)
   const onlySlug = body.slug ? String(body.slug) : ''
 
+  const db=require('../_lib/db')
   let ov
   try {
-    const raw = await kvGet(KV_KEY)
+    const raw = db.enabled()?await require('../_lib/repo').loadOverrides():await kvGet(KV_KEY)
     ov = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : { added: [], deleted: [] }
   } catch (e) {
     return json(res, 500, { error: '读取数据失败' })
@@ -89,7 +90,7 @@ module.exports = async function handler(req, res) {
   for (const rec of batch) {
     try {
       const before = JSON.stringify(rec.tr || {})
-      rec.tr = await translateRecord(rec, LANGS)
+      rec.tr = {...rec.tr,...await translateRecord(rec, LANGS)}
       updated++
       if (needsWork(rec)) {
         rec.trTry = (rec.trTry || 0) + 1
@@ -105,9 +106,11 @@ module.exports = async function handler(req, res) {
   }
   if (updated) {
     ov.added = added
-    await kvSet(KV_KEY, JSON.stringify(ov))
+    if(db.enabled()){
+      await db.sql("UPDATE oe_overrides o SET payload=o.payload || jsonb_build_object('tr',r->'tr','trTry',r->'trTry','trFinal',r->'trFinal'),updated_at=now() FROM jsonb_array_elements($1::jsonb) r WHERE kind='added' AND o.slug=r->>'s' AND o.payload->'m'=r->'m' AND o.payload->'n'=r->'n'",[JSON.stringify(batch)])
+    }else await kvSet(KV_KEY, JSON.stringify(ov))
     await saveCache()
-    invalidate()
+    await invalidate()
   }
 
   return json(res, 200, {

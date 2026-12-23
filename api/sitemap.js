@@ -9,7 +9,7 @@ const { getData, snapshot } = require('./_lib/oedata')
 const { brandOf } = require('./_lib/brand')
 const { OE_PAGE_SIZE } = require('./_lib/catalog')
 const launch = require('./_lib/launch-news')('zh')
-const db = require('./_lib/db')
+const published=require('./_lib/public-data')
 
 const BASE = 'https://www.bestoilpump.com'
 const CHUNK = 2000
@@ -38,21 +38,7 @@ function productDate(d, updated) {
 }
 
 // Records supplied by the database use their own modification time.
-async function lastmodMap(slugs) {
-  const map = new Map()
-  try {
-    if (!db.enabled || !db.enabled()) return map
-    const rows = await db.sql(
-      `SELECT slug, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS ts
-         FROM oe_records WHERE deleted = false AND slug = ANY($1)`,
-      [slugs]
-    )
-    for (const r of rows.rows || []) if (r.ts) map.set(r.slug, r.ts)
-  } catch (e) {
-    /* 忽略，退回默认值 */
-  }
-  return map
-}
+async function lastmodMap(){return new Map((await published.read()).dates)}
 
 function xmlEscape(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -70,7 +56,7 @@ module.exports = async function handler(req, res) {
   const n = Math.max(1, parseInt((req.query && req.query.n) || '1', 10) || 1)
 
   res.setHeader('Content-Type', 'application/xml; charset=utf-8')
-  res.setHeader('Cache-Control', 'public, max-age=600, s-maxage=1800')
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=45')
 
   // 1) 索引文件
   if (part === 'index') {
@@ -108,17 +94,9 @@ module.exports = async function handler(req, res) {
     }
     // The published launch article is served from a file, even without a database.
     add('/news/'+launch.id, launch.created_at.slice(0,10), 'monthly', '0.6')
-    try {
-      if (db.enabled && db.enabled()) {
-        const nr = await db.sql(
-          `SELECT id, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS ts
-             FROM news WHERE published = true ORDER BY created_at DESC LIMIT 200`
-        )
-        for (const r of nr.rows || []) {
-          if (Number(r.id) !== launch.id) add('/news/'+r.id,r.ts||null,'monthly','0.6')
-        }
-      }
-    } catch (e) {}
+    for (const r of (await published.read()).news.slice(0,200)) {
+      if(Number(r.id)!==launch.id)add('/news/'+r.id,new Date(r.updated_at).toISOString().replace(/\.\d+Z$/,'Z'),'monthly','0.6')
+    }
   }
   if (english || part === 'brands') {
     const brands = new Set()

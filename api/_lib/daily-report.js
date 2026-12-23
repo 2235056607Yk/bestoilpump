@@ -68,6 +68,7 @@ module.exports=async function dailyReport(req,res){
    await put(data)
    if(!isDeepStrictEqual(data,await get(data.day)))return fail(503,'storage')
   }
+  if(data.status==='done')await require('./public-data').resume().catch(()=>console.error('BYWOP public sync pending'))
   return json(res,200,{saved:data.day})
  }catch{return fail(503,'storage')}
 }

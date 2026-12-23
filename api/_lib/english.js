@@ -73,7 +73,7 @@ module.exports=async function english(req,res,head,base){
     }
   }
   res.setHeader('Content-Type','text/html; charset=utf-8')
-  res.setHeader('Cache-Control','public,max-age=120,s-maxage=300')
+  res.setHeader('Cache-Control','public, max-age=0, s-maxage=45')
   const intro=article?'':'<h1>'+esc(title)+'</h1><p class="lead">'+esc(description)+'</p>'
   const schema=article?news.articleSchema(article,base,req.publicLang):null
   return res.status(status).send(head(title+' | BYWOP',description,base+path,'',null,schema,'en')+

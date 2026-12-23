@@ -578,11 +578,11 @@ module.exports = async function handler(req, res) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     const html = listHtml(lang, page, req.publicLang);
     if (!html) {
-      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=45');
       res.status(404).send(notFoundHtml(`${lang === 'en' ? 'en/oe/page' : 'oe/page'}${page}`, lang));
       return;
     }
-    res.setHeader('Cache-Control', 'public, max-age=600, s-maxage=86400, stale-while-revalidate=604800');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=45');
     return res.status(200).send(html);
   }
 
@@ -599,18 +599,18 @@ module.exports = async function handler(req, res) {
         const dest = hits.length > 1 ? '/?q='+code : '/oe/'+hits[0].s+'/?ref='+code;
         res.statusCode = hits.length > 1 ? 302 : 301;
         res.setHeader('Location', require('../languages').link(dest,req.publicLang,true));
-        res.setHeader('Cache-Control', 'public, max-age=300');
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=45');
         return res.end();
       }
     } catch (e) { /* 查不到就当普通 404 */ }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=45');
     res.status(404).send(notFoundHtml(slug, lang));
     return;
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   // 详情页内容稳定：让 Vercel 边缘节点长期缓存，避免爬虫每次都打到冷启动函数（抓取超时是 Bing「已发现但未爬取」的主因）
-  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800');
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=45');
   let crossCodes = [];
   try { crossCodes = crossReferences(codesOf(d), await crossLib.map()); } catch (e) { crossCodes = []; }
   res.status(200).send(detailHtml(d, lang, crossCodes, req.publicLang));

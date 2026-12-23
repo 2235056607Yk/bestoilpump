@@ -3,26 +3,13 @@
 // OE 站内搜索（JSON）：/api/search?q=xxx&lang=zh
 // 支持：OE 码精确/前缀、配件名称、安装位置、车型模糊搜索（按当前语言）
 
-const { getData } = require('./_lib/oedata')
+const catalog = require('./_lib/public-data')
 const cross = require('./_lib/cross')
 const { norm: normLang, translatePart, translatePos } = require('./_lib/i18n')
 
 const LIMIT = 50
-const MODEL_INDEX_TTL = 120 * 1000
-const modelIndexCache = new Map() // lang -> { at, rows: [{d, hay}] }
-
+const {normText}=require('./_lib/public-index')
 const {codeKey:normOe,referenceInput}=require('../languages')
-
-function normText(s) {
-  return String(s || '')
-    .toLowerCase()
-    .replace(/[（(]/g, ' ')
-    .replace(/[）)]/g, ' ')
-    .replace(/[，,、;；:：.!?]/g, ' ')
-    .replace(/[\-_/]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
 
 function lev(a, b) {
   if (a === b) return 0
@@ -92,36 +79,6 @@ function similarity(q, target) {
 }
 
 const { codesOf, product, crossReferences } = require('./_lib/catalog')
-const { applications } = require('./_lib/fitment')
-
-function buildModelIndex(data, lang) {
-  const cached = modelIndexCache.get(lang)
-  if (cached && Date.now() - cached.at < MODEL_INDEX_TTL && cached.data === data) return cached.rows
-  const MX_LANGS = ['zh', 'en', 'es', 'pt']
-  const rows = data.map((d) => {
-    const models = applications(d,lang)
-    const set = new Set((d.m || []).map(normText).filter(Boolean))
-    for (const m of models) {
-      const t = normText(m)
-      if (t) set.add(t)
-    }
-    // 各语言的车型写法（品牌名按语言本地化），让任意语言的车型查询都能命中
-    for (const l of MX_LANGS) {
-      for (const m of applications(d,l)) {
-        const t = normText(m)
-        if (t) set.add(t)
-      }
-    }
-    if (d.model) {
-      const t = normText(d.model)
-      if (t) set.add(t)
-    }
-    return { d, models, norm: Array.from(set) }
-  })
-  modelIndexCache.set(lang, { at: Date.now(), rows, data })
-  return rows
-}
-
 function looksLikeOe(q) {
   return /^[a-z0-9][a-z0-9\-\/\.]{3,}$/i.test(q) && /\d/.test(q)
 }
@@ -140,7 +97,7 @@ module.exports = async function handler(req, res) {
   const rawQ = ai ? body.q : (req.query && req.query.q) ? String(req.query.q) : ''
   const lang = normLang(ai ? body.lang : req.query && req.query.lang)
   const q = rawQ.trim().slice(0, 120)
-  const data = await getData()
+  const {data,index} = await catalog.read()
 
   // 同一条记录只保留一次（取最优 rank / score），避免精确命中又出现在其他分类里
   let results = []
@@ -155,7 +112,7 @@ module.exports = async function handler(req, res) {
   }
 
   const nq = normOe(q)
-  const identifiers = data.filter(d => nq && (normOe(d.model) === nq || codesOf(d).some(c => normOe(c) === nq)))
+  const identifiers = nq && Object.hasOwn(index.codes,nq) ? index.codes[nq].map(i=>data[i]) : []
   const tq = normText(q)
   const exactSlugs = new Set()
   const crossHitTitle = new Map()
@@ -171,7 +128,7 @@ module.exports = async function handler(req, res) {
         exactSlugs.add(d.s)
       }
     } else {
-      const rows = buildModelIndex(data, lang)
+      const rows = data.map((d,i)=>({d,norm:index.vehicles[i]}))
       const rowBySlug = new Map(rows.map((r) => [r.d.s, r]))
       // 1) 精准匹配：任一 OE 码、型号完全一致，或某条适配车型完全一致
       for (const d of data) {

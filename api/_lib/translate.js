@@ -45,6 +45,7 @@ function llmEnabled() {
 }
 
 async function kvGet(key) {
+  if(require('./db').enabled())return require('./db').kvGet(key)
   const r = await fetch(process.env.KV_REST_API_URL, {
     method: 'POST',
     headers: {
@@ -59,6 +60,7 @@ async function kvGet(key) {
 }
 
 async function kvSet(key, value) {
+  if(require('./db').enabled())return require('./db').kvSet(key,value)
   const r = await fetch(process.env.KV_REST_API_URL, {
     method: 'POST',
     headers: {

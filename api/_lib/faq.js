@@ -3,7 +3,10 @@
 // 常见问题（FAQ）与用户提问：B 级及以上可回答
 const db = require('./db')
 
+let ready=false
 async function ensureTable() {
+  if(ready)return
+  if((await db.sql("SELECT to_regclass('public.faq') IS NOT NULL AND to_regclass('public.faq_questions') IS NOT NULL AS ready")).rows[0].ready===true){ready=true;return}
   await db.sql(`CREATE TABLE IF NOT EXISTS faq (
     id SERIAL PRIMARY KEY,
     question TEXT NOT NULL,
@@ -48,29 +51,10 @@ function seedRows() {
 }
 
 async function listFaq() {
-  try {
-    await ensureSeed()
-    const j = await db.sql('SELECT id, question, answer, sort_order FROM faq WHERE visible = true ORDER BY sort_order, id')
-    return require('./certificate').publicFaq(j.rows || [])
-  } catch (e) {
-    return require('./certificate').publicFaq(seedRows())
-  }
+  return require('./certificate').publicFaq((await require('./public-data').read()).faq)
 }
+async function listAnswered() { return (await require('./public-data').read()).answered }
 
-// 已回答且公开的用户提问
-async function listAnswered() {
-  try {
-    await ensureTable()
-    const j = await db.sql(`SELECT id, name, question, answer, answered_at FROM faq_questions
-      WHERE visible = true AND answer IS NOT NULL AND length(answer) > 0
-      ORDER BY answered_at DESC NULLS LAST LIMIT 100`)
-    return j.rows || []
-  } catch (e) {
-    return []
-  }
-}
-
-// B 级及以上可见的待回答列表
 async function listPending(limit) {
   try {
     await ensureTable()
@@ -104,6 +88,7 @@ async function answerQuestion(id, answer, by) {
       WHERE id = $1 RETURNING id`,
     [Number(id) || 0, a, String(by || '').slice(0, 60)]
   )
+  if(j.rows?.length)await require('./public-data').changed()
   return (j.rows && j.rows[0]) || null
 }
 
@@ -113,6 +98,7 @@ async function addFaq(question, answer, sortOrder) {
     'INSERT INTO faq (question, answer, sort_order) VALUES ($1,$2,$3) RETURNING id',
     [String(question).trim(), String(answer).trim(), Number(sortOrder) || 100]
   )
+  if(j.rows?.length)await require('./public-data').changed()
   return j.rows[0]
 }
 
@@ -120,6 +106,7 @@ async function addFaq(question, answer, sortOrder) {
 async function deleteQuestion(id) {
   await ensureTable()
   const j = await db.sql('DELETE FROM faq_questions WHERE id = $1 RETURNING id', [Number(id) || 0])
+  if(j.rows?.length)await require('./public-data').changed()
   return (j.rows && j.rows[0]) || null
 }
 

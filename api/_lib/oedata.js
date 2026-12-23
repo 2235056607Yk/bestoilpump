@@ -1,16 +1,12 @@
 'use strict'
 
-// 统一 OE 数据源：Neon(oe_records) 为主，打包快照（data/oe.json.gz / data/oe.json）为兜底
+// Public data is published on change. Staff access reads the primary.
 const fs = require('fs')
 const path = require('path')
 const zlib = require('zlib')
 const db = require('./db')
 const repo = require('./repo')
 const store = require('./store')
-
-const TTL = 60 * 1000
-let cache = null
-let cacheAt = 0
 
 function loadSnapshot() {
   const dir = path.join(__dirname, '../../data')
@@ -95,14 +91,8 @@ async function fromNeon() {
 }
 
 async function getData(force) {
-  const now = Date.now()
-  if (!force && cache && now - cacheAt < TTL) return cache
-
-  const neon = await fromNeon()
-  const list = merge(neon,await loadOverrides())
-  cache = list
-  cacheAt = now
-  return cache
+  if (!force) return (await require('./public-data').read()).data
+  return merge(await fromNeon(),await loadOverrides())
 }
 
 function merge(neon,ov){
@@ -121,9 +111,8 @@ function merge(neon,ov){
   return Array.from(merged.values())
 }
 
-function invalidate() {
-  cache = null
-  cacheAt = 0
+async function invalidate() {
+  await require('./public-data').changed()
 }
 
 module.exports = { merge, getData, invalidate, loadOverrides, snapshot }

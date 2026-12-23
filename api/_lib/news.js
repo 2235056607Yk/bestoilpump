@@ -4,7 +4,10 @@
 const db = require('./db')
 const { link } = require('../../languages')
 
+let ready=false
 async function ensureTable() {
+  if(ready)return
+  if((await db.sql("SELECT count(*)::int AS n FROM information_schema.columns WHERE table_schema='public' AND table_name='news' AND column_name IN ('blocks','cover','cover_type')")).rows[0].n===3){ready=true;return}
   await db.sql(`CREATE TABLE IF NOT EXISTS news (
     id SERIAL PRIMARY KEY,
     title TEXT NOT NULL,
@@ -133,34 +136,22 @@ async function addNews(row) {
      VALUES ($1,$2,$3,$4,$5::jsonb,$6) RETURNING id`,
     [title, text || title, cover.image, cover.imageType, JSON.stringify(blocks), String(row.author || '').slice(0, 60)]
   )
+  await require('./public-data').changed()
   return j.rows[0]
 }
 
 async function listNews(limit) {
-  await ensureTable()
-  const j = await db.sql(
-    `SELECT id, title, body, image_type, blocks, created_at, updated_at, author
-       FROM news WHERE published = true ORDER BY created_at DESC, id DESC LIMIT $1`,
-    [limit || 50]
-  )
-  return j.rows || []
+  return (await require('./public-data').read()).news.slice(0,limit||50)
 }
-
 async function getNews(id) {
-  await ensureTable()
-  const j = await db.sql('SELECT id, title, body, image, image_type, blocks, created_at, author FROM news WHERE id = $1 AND published = true', [Number(id) || 0])
-  return (j.rows && j.rows[0]) || null
+  return (await require('./public-data').read()).news.find(n=>Number(n.id)===Number(id))||null
 }
-
-async function latestNews() {
-  await ensureTable()
-  const j = await db.sql('SELECT id, title, body, image_type, created_at FROM news WHERE published = true ORDER BY created_at DESC, id DESC LIMIT 1')
-  return (j.rows && j.rows[0]) || null
-}
+async function latestNews() { return (await listNews(1))[0]||null }
 
 async function deleteNews(id) {
   await ensureTable()
   const j = await db.sql('DELETE FROM news WHERE id = $1 RETURNING id', [Number(id) || 0])
+  if(j.rows?.length)await require('./public-data').changed()
   return (j.rows && j.rows[0]) || null
 }
 

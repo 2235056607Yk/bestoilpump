@@ -317,7 +317,7 @@ async function newsPage(req, res, q) {
     if (!row || !row.image) { res.statusCode = 404; return res.end('no image') }
     const buf = Buffer.from(row.image, 'base64')
     res.setHeader('Content-Type', row.imageType || 'image/jpeg')
-    res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=2592000, immutable')
+    res.setHeader('Cache-Control', user ? 'private, no-store' : 'public, max-age=0, s-maxage=45')
     res.statusCode = 200
     return res.end(buf)
   }
@@ -439,7 +439,7 @@ async function newsPage(req, res, q) {
 </div>${FOOTER.footer()}
 </body></html>`
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600')
+    res.setHeader('Cache-Control', user ? 'private, no-store' : 'public, max-age=0, s-maxage=45')
     return res.status(200).send(html)
   }
 
@@ -460,7 +460,7 @@ ${staff ? '<p class="lead" style="margin-top:16px">你已登录（B 级以上）
 </div>${FOOTER.footer()}
 </body></html>`
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
-  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300')
+  res.setHeader('Cache-Control', user ? 'private, no-store' : 'public, max-age=0, s-maxage=45')
   return res.status(200).send(html)
 }
 
@@ -915,7 +915,7 @@ module.exports = async function handler(req, res) {
     // 超出范围的页码返回 404，避免被 Google 判定为“软 404”。
     if (page > pages) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
-      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400')
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=45')
       return catalogError(res,en,'No such catalog page.','该分页不存在。')
     }
     const slug = slugOf(key)

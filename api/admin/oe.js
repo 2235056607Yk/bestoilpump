@@ -6,7 +6,7 @@
 // DELETE /api/admin/oe?slug=xxx   删除一条
 
 const { getData: getAllOe } = require('../_lib/oedata')
-let data = []
+
 const { isAdminRole, isStaffRole, json, readJson } = require('../_lib/auth')
 const { currentUser } = require('../_lib/session')
 const store = require('../_lib/store')
@@ -90,7 +90,7 @@ module.exports = async function handler(req, res) {
       return report?json(res,200,report):json(res,400,{error:'月份格式错误'})
     }catch{return json(res,503,{error:'用量记录暂时无法读取'})}
   }
-  data = await getAllOe()
+
   // 索引提交队列（仅 A 级）
   if (req.query && String(req.query.queue) === '1') {
     if (!isAdminRole(sessionUser.role)) return json(res, 403, { error: '只有 A 级可以查看索引队列' })
@@ -137,9 +137,8 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  const overrides = await loadOverrides()
-  const deleted = new Set(overrides.deleted || [])
-  const all = data.filter((d) => !deleted.has(d.s)).concat(overrides.added || [])
+  if(req.method==='GET')await require('../_lib/public-data').resume().catch(()=>console.error('BYWOP public sync pending'))
+  const all = await getAllOe(true)
 
   if (req.method === 'GET') {
     const q = String((req.query && req.query.q) || '').trim().toLowerCase()
@@ -191,29 +190,27 @@ module.exports = async function handler(req, res) {
         p: String(body.position || '').trim(),
         m: fit ? [fit.replace(/^适配/, '')] : [],
       }
-      const ov = await loadOverrides()
-      ov.added = (ov.added || []).concat([item])
-      await saveOverrides(ov)
-      try { if (db.enabled()) await repo.addRecord(item) } catch (e) {}
-      invalidate()
+      if(db.enabled())await repo.addRecord(item)
+      else {
+        const ov=await loadOverrides()
+        ov.added.push(item)
+        await saveOverrides(ov)
+      }
+      await invalidate()
       return json(res, 200, { ok: true, item })
     }
 
     // DELETE
     const slug = String((req.query && req.query.slug) || '').trim()
     if (!slug) return json(res, 400, { error: '缺少 slug' })
-    const ov = await loadOverrides()
-    const added = (ov.added || [])
-    const idx = added.findIndex((x) => x.s === slug)
-    if (idx >= 0) {
-      added.splice(idx, 1)
-      ov.added = added
-    } else {
-      ov.deleted = Array.from(new Set((ov.deleted || []).concat([slug])))
+    if(db.enabled())await repo.removeRecord(slug)
+    else {
+      const ov=await loadOverrides()
+      ov.added=ov.added.filter(x=>x.s!==slug)
+      ov.deleted=Array.from(new Set([...ov.deleted,slug]))
+      await saveOverrides(ov)
     }
-    await saveOverrides(ov)
-    try { if (db.enabled()) await repo.removeRecord(slug) } catch (e) {}
-    invalidate()
+    await invalidate()
     return json(res, 200, { ok: true, slug })
   }
 

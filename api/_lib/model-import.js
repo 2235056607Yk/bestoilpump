@@ -138,7 +138,7 @@ async function upload(body){
     else if(p.old)updated++
     else added++
   }
-  catalog.invalidate()
+  if(done.size)await catalog.invalidate()
   return [200,{total:lines.length,added,updated,skipped:work.skipped,errors:work.errors}]
 }
 module.exports={upload,plan,parse}

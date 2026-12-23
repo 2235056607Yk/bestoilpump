@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@vercel/blob": "3.0.1",
     "nodemailer": "10.6.7",
     "parse5": "^7.3.0"
   },
