@@ -24,13 +24,33 @@
       "permanent": true
     },
     {
+      "source": "/en",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/app.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/app.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/search",
-      "destination": "/app.html",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/search/",
-      "destination": "/app.html",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -45,48 +65,113 @@
     },
     {
       "source": "/home.html",
-      "destination": "/app.html",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/index.html",
-      "destination": "/app.html",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/zh.html",
-      "destination": "/?lang=zh-CN",
+      "destination": "/zh-CN/",
       "permanent": false
     },
     {
       "source": "/home-en.html",
-      "destination": "/en/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:old(fr|de|ru|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)",
+      "destination": "/",
       "permanent": false
     },
     {
-      "source": "/:old(fr|de|ru|ja|ko|ar|hi|it|tr|vi|th|id)/:path*",
-      "destination": "/en/:path*",
+      "source": "/:old(fr|de|ru|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)/",
+      "destination": "/",
       "permanent": false
     },
     {
-      "source": "/:spanish(es|es-MX|es-ES)/:path*",
-      "destination": "/es-419/:path*",
+      "source": "/:old(fr|de|ru|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)/:path+/",
+      "destination": "/en/:path+/",
       "permanent": false
     },
     {
-      "source": "/:portuguese(pt|pt-PT)/:path*",
-      "destination": "/pt-BR/:path*",
+      "source": "/:old(fr|de|ru|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)/:path+",
+      "destination": "/en/:path+",
       "permanent": false
     },
     {
-      "source": "/:chinese(zh|zh-CN|zh-Hans)/:path*",
-      "destination": "/:path*?lang=zh-CN",
+      "source": "/:spanish(es|es-MX|es-ES)",
+      "destination": "/es-419/",
       "permanent": false
     },
     {
-      "source": "/:english(en-US|en-GB)/:path*",
-      "destination": "/en/:path*",
+      "source": "/:spanish(es|es-MX|es-ES)/",
+      "destination": "/es-419/",
       "permanent": false
+    },
+    {
+      "source": "/:spanish(es|es-MX|es-ES)/:path+/",
+      "destination": "/es-419/:path+/",
+      "permanent": false
+    },
+    {
+      "source": "/:spanish(es|es-MX|es-ES)/:path+",
+      "destination": "/es-419/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/:portuguese(pt|pt-PT)",
+      "destination": "/pt-BR/",
+      "permanent": false
+    },
+    {
+      "source": "/:portuguese(pt|pt-PT)/",
+      "destination": "/pt-BR/",
+      "permanent": false
+    },
+    {
+      "source": "/:portuguese(pt|pt-PT)/:path+/",
+      "destination": "/pt-BR/:path+/",
+      "permanent": false
+    },
+    {
+      "source": "/:portuguese(pt|pt-PT)/:path+",
+      "destination": "/pt-BR/:path+",
+      "permanent": false
+    },
+    {
+      "source": "/:market(zh-CN|es-419|pt-BR)/app.html",
+      "destination": "/:market/",
+      "permanent": true
+    },
+    {
+      "source": "/:chinese(zh|zh-Hans|zh-CN)/:path+/",
+      "destination": "/:path+/?lang=zh-CN",
+      "permanent": false
+    },
+    {
+      "source": "/:chinese(zh|zh-Hans|zh-CN)/:path+",
+      "destination": "/:path+?lang=zh-CN",
+      "permanent": false
+    },
+    {
+      "source": "/:chinese(zh|zh-Hans|zh-CN)",
+      "destination": "/zh-CN/",
+      "permanent": true
+    },
+    {
+      "source": "/:chinese(zh|zh-Hans)/",
+      "destination": "/zh-CN/",
+      "permanent": true
+    },
+    {
+      "source": "/:market(es-419|pt-BR)",
+      "destination": "/:market/",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -311,22 +396,10 @@
     },
     {
       "source": "/",
-      "destination": "/api/parts?view=app"
+      "destination": "/api/parts?view=app&market=en"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/",
-      "destination": "/api/parts?view=app&market=:market"
-    },
-    {
-      "source": "/:market(en|es-419|pt-BR)",
-      "destination": "/api/parts?view=app&market=:market"
-    },
-    {
-      "source": "/app.html",
-      "destination": "/api/parts?view=app"
-    },
-    {
-      "source": "/:market(en|es-419|pt-BR)/app.html",
+      "source": "/:market(zh-CN|es-419|pt-BR)/",
       "destination": "/api/parts?view=app&market=:market"
     },
     {

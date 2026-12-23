@@ -13,11 +13,15 @@ const published=require('./_lib/public-data')
 
 const BASE = 'https://www.bestoilpump.com'
 const CHUNK = 2000
-const {markets,link}=require('../languages')
+const {markets,link,alternateLinks}=require('../languages')
 const langs=Object.keys(markets)
 function localized(path,lm,freq,priority,only){
-  const alternatives=langs.map(k=>'<xhtml:link rel="alternate" hreflang="'+ (markets[k].hreflang||markets[k].tag) +'" href="'+xmlEscape(BASE+link(path,k))+'"/>').join('')
-  return (only?[only]:langs).map(k=>urlEntry(BASE+link(path,k),lm,freq,priority,alternatives))
+  const alternatives=alternateLinks(path).map(([tag,url])=>'<xhtml:link rel="alternate" hreflang="'+tag+'" href="'+xmlEscape(BASE+url)+'"/>').join('')
+  return (only?[only]:langs).map(k=>{
+    // Only the English and Chinese homepage addresses changed on this release.
+    const modified=path==='/'&&(k==='en'||k==='zh')?'2026-12-23':lm
+    return urlEntry(BASE+link(path,k),modified,freq,priority,alternatives)
+  })
 }
 
 function slugOf(key) {

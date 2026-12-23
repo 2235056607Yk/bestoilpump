@@ -2,7 +2,7 @@
 const fs=require('node:fs')
 const path=require('node:path')
 const {parse,serialize,parseFragment}=require('parse5')
-const {key,link,pathOf,markets}=require('../../languages')
+const {key,link,pathOf,markets,primary,alternateLinks}=require('../../languages')
 const translator=require('../../locale')
 const messages={zh:{},en:{},es:require('../../locales/es.json'),pt:require('../../locales/pt.json')}
 const BASE='https://www.bestoilpump.com'
@@ -56,6 +56,7 @@ function render(html,lang,view){
   }
   function jsonData(k,v){
     if(typeof v!=='string')return v
+    if(k==='url'&&this['@id']===BASE+'/#organization')return BASE+markets[primary].home
     if(k==='target'&&v.includes('{search_term_string}'))return BASE+local('/')+'?q={search_term_string}'
     if(['url','item','target','@id'].includes(k)&&v.startsWith(BASE+'/')&&!v.includes('#organization'))return absolute(v)
     if(k==='inLanguage')return id
@@ -144,10 +145,13 @@ function render(html,lang,view){
   }
   if(canonical||views[view]){
     const links='<link rel="canonical" href="'+BASE+local(page)+'">'+
-      Object.entries(markets).map(([code,m])=>'<link rel="alternate" hreflang="'+ (m.hreflang||m.tag) +'" href="'+BASE+link(page,code)+'">').join('')
+      alternateLinks(page).map(([tag,url])=>'<link rel="alternate" hreflang="'+tag+'" href="'+BASE+url+'">').join('')
     head.childNodes.push(...parseFragment(links).childNodes)
   }
-  const boot='<script src="/languages.js"></script><script type="application/json" id="by-messages">'+safeJson(messages[lang])+'</script><script src="/locale.js"></script>'
+  if(view==='app'&&!head.childNodes.some(n=>get(n,'property')==='og:url')){
+    head.childNodes.push(...parseFragment('<meta property="og:url" content="'+BASE+local('/')+'">').childNodes)
+  }
+  const boot='<script src="/languages.js?v=home-en-20261223"></script><script type="application/json" id="by-messages">'+safeJson(messages[lang])+'</script><script src="/locale.js"></script>'
   const charset=head.childNodes.findIndex(n=>get(n,'charset'))
   head.childNodes.splice(charset+1,0,...parseFragment(boot).childNodes)
   return serialize(tree)
@@ -155,9 +159,18 @@ function render(html,lang,view){
 function prepare(req,res){
   const q=req.query||{}
   if(q.json||q.img||q.who||q.page==='baidu')return false
-  const lang=key(q.locale||q.lang||q.market||'zh')
   const view=/\/register(?:\/|\?|$)/.test(req.url||'')?'register':
     typeof q.view==='string'&&q.view!=='register'&&Object.hasOwn(views,q.view)?q.view:undefined
+  const lang=key(q.locale||q.lang||q.market||(view==='app'?primary:'zh'))
+  if(view==='app'&&(q.locale||q.lang)){
+    // Legacy homepage links may include an OE query. Keep it, omit rewrite-only fields.
+    const params=new URL(req.url,BASE).searchParams
+    for(const name of ['lang','locale','market','view'])params.delete(name)
+    res.setHeader('Location',markets[lang].home+(params.size?'?'+params:''))
+    res.setHeader('Cache-Control','private, no-store')
+    res.status(307).end()
+    return true
+  }
   q.lang=lang==='zh'?'zh':'en'
   req.publicLang=lang
   const send=res.send.bind(res)
