@@ -31,6 +31,12 @@ function untranslated(lang, val, src) {
   return hasChinese(v)
 }
 
+// A model name or engine code already written in Latin characters is valid verbatim.
+function modelPending(lang, value, source) {
+  if (value && value === source && !hasChinese(value)) return false
+  return untranslated(lang, value, source)
+}
+
 function baseUrl() {
   return (process.env.TRANSLATE_BASE_URL || 'https://tourmaster.ch/v1').replace(/\/+$/, '')
 }
@@ -166,10 +172,13 @@ async function llmTranslateRecord(rec, langs) {
       if (!t) continue
       const n = String(t.n || '').trim()
       const p = String(t.p || '').trim()
-      const m = Array.isArray(t.m) ? t.m.map((x) => String(x || '').trim()) : []
+      const translated = Array.isArray(t.m) ? t.m.map(x => String(x || '').trim()) : []
+      const m = lang === 'ru' ? (rec.m || []).map((source, i) =>
+        require('./fitment').reviewedLabel(source, lang) || (hasChinese(source) ? translated[i] || '' : source)
+      ) : translated
       if (!n && !p && !m.length) continue
       if (untranslated(lang, n, rec.n) || (rec.p && untranslated(lang, p, rec.p))) continue
-      if (m.some((x, i) => untranslated(lang, x, (rec.m || [])[i]))) continue
+      if (m.some((x, i) => modelPending(lang, x, (rec.m || [])[i]))) continue
       out[lang] = { n, p, m: m.length ? m : (rec.m || []) }
     }
     return Object.keys(out).length ? out : null
@@ -234,7 +243,7 @@ async function trText(text, lang, kind) {
 
 // 对外：翻译一条记录；LLM 优先（一次补齐缺失语种），必要时才用慢速兜底
 async function translateRecord(rec, langs, opts) {
-  const targets = langs || Object.keys(LANG_MAP)
+  const targets = langs || Object.keys(require('../../languages').markets).filter(lang=>lang!=='zh')
   const slow = !!(opts && opts.slow)
   let out = {}
   const viaLlm = await llmTranslateRecord(rec, targets)
@@ -250,7 +259,7 @@ async function translateRecord(rec, langs, opts) {
     if (sameAsEn(l, c.n)) return true
     if (rec.p && untranslated(l, c.p, rec.p)) return true
     if (!c.m || c.m.length !== (rec.m || []).length) return true
-    if (c.m.some((x, i) => untranslated(l, x, (rec.m || [])[i]))) return true
+    if (c.m.some((x, i) => modelPending(l, x, (rec.m || [])[i]))) return true
     return false
   })
   if (missing.length) {
@@ -262,7 +271,7 @@ async function translateRecord(rec, langs, opts) {
     const cur = out[lang]
     const needName = !cur || untranslated(lang, cur.n, rec.n)
     const needPos = !cur || (rec.p && untranslated(lang, cur.p, rec.p))
-    const needModels = !cur || !cur.m || cur.m.length !== (rec.m || []).length || cur.m.some((x, i) => untranslated(lang, x, (rec.m || [])[i]))
+    const needModels = !cur || !cur.m || cur.m.length !== (rec.m || []).length || cur.m.some((x, i) => modelPending(lang, x, (rec.m || [])[i]))
     if (!needName && !needPos && !needModels) continue
     if (!slow) {
       // 快速模式：只用词典，不调用慢速机器翻译
@@ -295,6 +304,6 @@ async function translateRecord(rec, langs, opts) {
 }
 
 module.exports = {
-  translateRecord, trText, saveCache, machine, LANG_MAP, KV_CACHE_KEY, untranslated,
+  translateRecord, modelPending, trText, saveCache, machine, LANG_MAP, KV_CACHE_KEY, untranslated,
   llmEnabled, model, baseUrl,
 }

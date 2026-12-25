@@ -8,19 +8,16 @@ const { isAdminRole, isStaffRole, json, readJson } = require('../_lib/auth')
 const { currentUser } = require('../_lib/session')
 const { invalidate } = require('../_lib/oedata')
 const store = require('../_lib/store')
-const { translateRecord, saveCache, untranslated } = require('../_lib/translate')
+const { translateRecord, saveCache, untranslated, modelPending } = require('../_lib/translate')
 
 const KV_KEY = 'zjl:oe:overrides'
-const LANGS = ['en','es','pt']
+const LANGS = Object.keys(require('../../languages').markets).filter(lang=>lang!=='zh')
 
-function hasChinese(s) {
-  return /[\u4e00-\u9fa5]/.test(String(s || ''))
-}
-
-function needsWork(rec) {
-  if (rec && rec.trFinal) return false
-  if (!rec.tr) return true
-  for (const lang of LANGS) {
+function outstanding(rec) {
+  // An old retry limit must not block a newly supported market. Keep existing translations.
+  if (rec.trFinal) return LANGS.filter(lang => lang === 'ru' && !rec.tr?.[lang])
+  if (!rec.tr) return LANGS
+  return LANGS.filter(lang => {
     const t = rec.tr[lang]
     if (!t) return true
     if (untranslated(lang, t.n, rec.n)) return true
@@ -28,10 +25,10 @@ function needsWork(rec) {
     const src = rec.m || []
     if (!t.m || t.m.length !== src.length) return true
     for (let i = 0; i < t.m.length; i++) {
-      if (untranslated(lang, t.m[i], src[i])) return true
+      if (modelPending(lang, t.m[i], src[i])) return true
     }
-  }
-  return false
+    return false
+  })
 }
 
 async function kvGet(key) {
@@ -83,16 +80,16 @@ module.exports = async function handler(req, res) {
     return json(res, 500, { error: '读取数据失败' })
   }
   const added = ov.added || []
-  const todo = added.filter((r) => (!onlySlug || r.s === onlySlug) && needsWork(r))
+  const todo = added.filter((r) => (!onlySlug || r.s === onlySlug) && outstanding(r).length)
   const batch = todo.slice(0, limit)
 
   let updated = 0
   for (const rec of batch) {
     try {
-      const before = JSON.stringify(rec.tr || {})
-      rec.tr = {...rec.tr,...await translateRecord(rec, LANGS)}
+      rec.tr = {...rec.tr,...await translateRecord(rec, outstanding(rec))}
       updated++
-      if (needsWork(rec)) {
+      if (rec.trFinal) continue
+      if (outstanding(rec).length) {
         rec.trTry = (rec.trTry || 0) + 1
         if (rec.trTry >= 2) rec.trFinal = true
       } else {

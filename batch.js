@@ -25,7 +25,7 @@
   }
   function parse(){
     const rows=$('numbers').value.trim().split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(/[,，;\t]/).map(x=>x.trim().replace(/^"(.*)"$/,'$1')))
-    if(/^(oe|oe number|part number|model|型号|编号|oe\s*号|oe 编号|número oe|modelo|refer[eê]ncia oe|referencia oe)$/i.test(rows[0]?.[0]))rows.shift()
+    if(/^(oe|oe number|part number|model|型号|编号|oe\s*号|oe 编号|número oe|modelo|номер (?:oe|ое)|код (?:oe|ое)|артикул(?: bywop)?|модель|номер детали|refer[eê]ncia oe|referencia oe)$/i.test(rows[0]?.[0]))rows.shift()
     if(!rows.length||rows.length>200)throw Error()
     for(const row of rows){
       row[0]=referenceInput(row[0])

@@ -14,7 +14,7 @@ const PART_T = {
   fr: ['Pompe à huile', 'Pompe à huile complète', 'Corps de pompe', 'Couvercle de pompe', 'Jeu de pignons', 'Rotor', 'Crépine d’huile', 'Tube d’aspiration', 'Pignon d’entraînement', 'Pignon de chaîne', 'Joint spi', 'Joint d’étanchéité', 'Soupape de décharge', 'Goupille de centrage', 'ensemble'],
   de: ['Ölpumpe', 'Ölpumpe komplett', 'Pumpengehäuse', 'Pumpendeckel', 'Zahnradsatz', 'Rotor', 'Ölsieb', 'Saugrohr', 'Antriebszahnrad', 'Kettenrad', 'Wellendichtring', 'Dichtung', 'Überdruckventil', 'Passstift', 'Baugruppe'],
   pt: ['Bomba de óleo', 'Bomba de óleo completa', 'Corpo da bomba', 'Tampa da bomba', 'Conjunto de engrenagens', 'Rotor', 'Crivo de óleo', 'Tubo de sucção', 'Engrenagem motora', 'Roda dentada', 'Retentor de óleo', 'Junta de vedação', 'Válvula de alívio', 'Pino de guia', 'conjunto'],
-  ru: ['Масляный насос', 'Масляный насос в сборе', 'Корпус насоса', 'Крышка насоса', 'Комплект шестерён', 'Ротор', 'Маслоприёмник', 'Маслозаборная трубка', 'Ведущая шестерня', 'Звёздочка', 'Сальник', 'Прокладка', 'Предохранительный клапан', 'Установочный штифт', 'в сборе'],
+  ru: ['Масляный насос', 'Масляный насос в сборе', 'Корпус масляного насоса', 'Крышка масляного насоса', 'Комплект шестерён', 'Ротор', 'Маслоприёмник', 'Маслозаборная трубка', 'Ведущая шестерня', 'Звёздочка', 'Сальник', 'Прокладка', 'Предохранительный клапан', 'Установочный штифт', 'в сборе'],
   ja: ['オイルポンプ', 'オイルポンプASSY', 'ポンプボディ', 'ポンプカバー', 'ギヤセット', 'ロータ', 'オイルストレーナー', 'オイル吸込パイプ', 'ドライブギヤ', 'スプロケット', 'オイルシール', 'ガスケット', 'リリーフバルブ', 'ノックピン', 'ASSY'],
   ko: ['오일 펌프', '오일 펌프 어셈블리', '펌프 바디', '펌프 커버', '기어 세트', '로터', '오일 스트레이너', '오일 흡입 파이프', '구동 기어', '스프로킷', '오일 씰', '가스켓', '릴리프 밸브', '노크 핀', '어셈블리'],
   it: ['Pompa olio', 'Pompa olio completa', 'Corpo pompa', 'Coperchio pompa', 'Set di ingranaggi', 'Rotore', 'Filtro a retina', 'Tubo di aspirazione', 'Ingranaggio di comando', 'Pignone', 'Paraolio', 'Guarnizione', 'Valvola di scarico', 'Spina di centraggio', 'assieme'],
@@ -368,6 +368,11 @@ function translateModel(model, lang) {
     }
   }
   if (!out) return out
+  if (l === 'ru') {
+    const reviewed = require('./fitment').reviewedLabel(model, l)
+    if (reviewed) return reviewed
+    if (!/[一-龥]/.test(out)) return out
+  }
   out = latinBrandIn(out, l)
   if (l === 'zh') return out
   out = translateParens(out, l)

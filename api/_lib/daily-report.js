@@ -23,7 +23,7 @@ function clean(data){
  check(Array.isArray(data.rows)&&data.rows.length<=100)
  const seen=new Set()
  r.rows=data.rows.map(x=>{
-   check(/^https:\/\/www\.bestoilpump\.com\/(?:(?:en|pt-BR|es-419)\/)?oe\/[a-z0-9-]+\/$/.test(x.url)&&!seen.has(x.url))
+   check(/^https:\/\/www\.bestoilpump\.com\/(?:(?:en|ru|pt-BR|es-419)\/)?oe\/[a-z0-9-]+\/$/.test(x.url)&&!seen.has(x.url))
    seen.add(x.url)
    check(['已收录','未收录','未核实'].includes(x.state))
    return {url:str(x.url,220),model:str(x.model),oe:str(x.oe),state:x.state,reason:str(x.reason,180),time:x.time?timestamp(x.time):null,requested:x.requested===true}

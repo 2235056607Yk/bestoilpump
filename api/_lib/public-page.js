@@ -4,7 +4,7 @@ const path=require('node:path')
 const {parse,serialize,parseFragment}=require('parse5')
 const {key,link,pathOf,markets,primary,alternateLinks}=require('../../languages')
 const translator=require('../../locale')
-const messages={zh:{},en:{},es:require('../../locales/es.json'),pt:require('../../locales/pt.json')}
+const messages={zh:{},en:{},es:require('../../locales/es.json'),ru:require('../../locales/ru.json')}
 const BASE='https://www.bestoilpump.com'
 const views={
   app:['/'],login:['/login','账号登录','Account login'],register:['/register','注册账号','Create account'],
@@ -73,6 +73,12 @@ function render(html,lang,view){
       if(!protectedText)node.value=label(node.value)
       return
     }
+    if(lang==='ru'&&node.tagName==='noscript'&&node.childNodes[0]?.nodeName==='#text'){
+      const fallback=parseFragment(node.childNodes[0].value)
+      for(const child of fallback.childNodes)visit(child)
+      node.childNodes[0].value=serialize(fallback)
+      return
+    }
     if(node.tagName==='script'){
       if(get(node,'type')==='application/ld+json'&&node.childNodes.length){
         const payload=node.childNodes[0]
@@ -98,10 +104,17 @@ function render(html,lang,view){
       node.childNodes[0].value=require('./catalog').codeCount(require('./oedata').snapshot()).toLocaleString(id)
     }
     const classes=(get(node,'class')||'').split(/\s+/)
+    if(lang==='ru'&&classes.includes('cert-langs')){
+      // Localize the controls only. The image is an unmodified bilingual scan.
+      for(const button of node.childNodes.filter(n=>n.tagName==='button')){
+        const name={zh:'Китайский',en:'Английский',both:'Оба'}[get(button,'data-side')]
+        if(name){set(button,'lang',id);button.childNodes[0].value=name}
+      }
+    }
     if(classes.includes('zlf-links')){
       const support={
         zh:'网站搭建技术支持：',en:'Website development support: ',
-        es:'Soporte técnico del sitio web: ',pt:'Suporte técnico do site: '
+        es:'Soporte técnico del sitio web: ',ru:'Техническая поддержка сайта: '
       }[lang]
       const phone='13906544073'
       const credit=parseFragment('<div class="zlf-web-support" translate="no" data-nosnippet>'+
@@ -126,7 +139,7 @@ function render(html,lang,view){
       const key=get(node,'property')||get(node,'name')
       if(['og:title','og:description','description','twitter:title','twitter:description'].includes(key))set(node,'content',t(get(node,'content')))
       if(key==='og:url')set(node,'content',BASE+local(page))
-      if(key==='og:locale')set(node,'content',({zh:'zh_CN',en:'en_US',es:'es_419',pt:'pt_BR'})[lang])
+      if(key==='og:locale')set(node,'content',({zh:'zh_CN',en:'en_US',es:'es_419',ru:'ru_RU'})[lang])
     }
     for(const child of node.childNodes||[])visit(child,protect)
   }
@@ -151,7 +164,7 @@ function render(html,lang,view){
   if(view==='app'&&!head.childNodes.some(n=>get(n,'property')==='og:url')){
     head.childNodes.push(...parseFragment('<meta property="og:url" content="'+BASE+local('/')+'">').childNodes)
   }
-  const boot='<script src="/languages.js?v=home-en-20261223"></script><script type="application/json" id="by-messages">'+safeJson(messages[lang])+'</script><script src="/locale.js"></script>'
+  const boot='<script src="/languages.js?v=ru-20261225"></script><script type="application/json" id="by-messages">'+safeJson(messages[lang])+'</script><script src="/locale.js?v=ru-20261225"></script>'
   const charset=head.childNodes.findIndex(n=>get(n,'charset'))
   head.childNodes.splice(charset+1,0,...parseFragment(boot).childNodes)
   return serialize(tree)
@@ -170,6 +183,27 @@ function prepare(req,res){
     res.setHeader('Cache-Control','private, no-store')
     res.status(307).end()
     return true
+  }
+  // Resolve old locale parameters on public pages even without JavaScript.
+  if(/^(?:pt|ru)(?:[-_]|$)/i.test(q.locale||q.lang||'')){
+    const source=new URL(req.url,BASE)
+    // Vercel appends rewrite captures to req.url. Do not leak these into the destination.
+    const params=source.searchParams, route=pathOf(source.pathname)
+    for(const name of ['market','view'])params.delete(name)
+    if(/^\/(?:parts|oe)(?:\/|$)/.test(route)){
+      for(const name of ['slug','group','list'])params.delete(name)
+      if(/\/page\d+\/?$/.test(route))params.delete('page')
+    }
+    if(/^\/(?:service|about|news)(?:\/|$)/.test(route))params.delete('page')
+    if(/^\/news\/[0-9]+\/?$/.test(route))params.delete('id')
+    const current=source.pathname+source.search
+    const dest=link(current,lang)
+    if(dest!==current && !source.pathname.startsWith('/api/')){
+      res.setHeader('Location',dest)
+      res.setHeader('Cache-Control','private, no-store')
+      res.status(307).end()
+      return true
+    }
   }
   q.lang=lang==='zh'?'zh':'en'
   req.publicLang=lang

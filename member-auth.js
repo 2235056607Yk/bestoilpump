@@ -26,7 +26,7 @@
   target=local(nextPage.pathname+nextPage.search+nextPage.hash)
   const portal=login && ['/admin','/admin/','/admin.html'].includes(nextPage.pathname)
   if(portal){
-    document.querySelector('.auth-panel h1').textContent={zh:'管理员后台',en:'Admin Portal',es:'Administración',pt:'Painel administrativo'}[lang]
+    document.querySelector('.auth-panel h1').textContent={zh:'管理员后台',en:'Admin Portal',es:'Administración',ru:'Панель администратора'}[lang]
     $('switchAuth').hidden=true
   }
   const switchUrl=new URL(local(login?'/register':'/login'), location.origin)
@@ -67,7 +67,7 @@
       if (!response.ok || !result.user) {
         if (response.status === 429) msg.textContent = t('操作频繁，请稍后再试','Please wait a minute and try again.')
         else if (response.status === 409) msg.textContent = t('账号已存在，请登录或换一个账号','This account exists. Log in or choose another name.')
-        else if (portal && response.status===403) msg.textContent={zh:'请使用有后台权限的账号登录。',en:'Sign in with an administrator account.',es:'Inicia sesión con una cuenta de administrador.',pt:'Entre com uma conta de administrador.'}[lang]
+        else if (portal && response.status===403) msg.textContent={zh:'请使用有后台权限的账号登录。',en:'Sign in with an administrator account.',es:'Inicia sesión con una cuenta de administrador.',ru:'Войдите с учётной записью администратора.'}[lang]
         else if (login && response.status === 401) msg.textContent = tr('login.err.credentials')
         else msg.textContent = zh && result.message ? result.message : ui('loadFail')
         return

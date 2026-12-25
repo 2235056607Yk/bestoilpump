@@ -18,8 +18,10 @@ const langs=Object.keys(markets)
 function localized(path,lm,freq,priority,only){
   const alternatives=alternateLinks(path).map(([tag,url])=>'<xhtml:link rel="alternate" hreflang="'+tag+'" href="'+xmlEscape(BASE+url)+'"/>').join('')
   return (only?[only]:langs).map(k=>{
-    // Only the English and Chinese homepage addresses changed on this release.
-    const modified=path==='/'&&(k==='en'||k==='zh')?'2026-12-23':lm
+    // Date of the reviewed translations, independent of builds and later data changes.
+    const localizedOn=k==='ru'||path==='/news/'+launch.id?'2026-12-25':
+      path==='/'&&(k==='en'||k==='zh')?'2026-12-23':null
+    const modified=localizedOn&&(!lm||lm<localizedOn)?localizedOn:lm
     return urlEntry(BASE+link(path,k),modified,freq,priority,alternatives)
   })
 }

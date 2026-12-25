@@ -255,7 +255,7 @@ function detailHtml(d, lang, crossCodesIn, market) {
     ? { zh:'请提供 VIN 核对 SUPER 1.0 EFI 和 GL 1.4 EFI 的具体适配范围。',
         en:'Please provide the VIN to verify fitment for SUPER 1.0 EFI and GL 1.4 EFI.',
         es:'Indique el VIN para confirmar la compatibilidad con SUPER 1.0 EFI y GL 1.4 EFI.',
-        pt:'Informe o VIN para confirmar a aplicação em SUPER 1.0 EFI e GL 1.4 EFI.' }[market]
+        ru:'Пришлите VIN, чтобы уточнить применяемость для SUPER 1.0 EFI и GL 1.4 EFI.' }[market]
     : item.note;
   const images = [...new Set([item.img, ...(Array.isArray(d.imgs) ? d.imgs : [])].filter(src => typeof src === 'string' && src))];
   const img = images[0] || '';
@@ -270,15 +270,15 @@ function detailHtml(d, lang, crossCodesIn, market) {
   const title = heading + ' | ' + model + ' | BYWOP';
   const labels = {
     zh:['型号','OE 号','适配车型'], en:['Model','OE numbers','Vehicle applications'],
-    es:['Modelo','Números OE','Aplicaciones'], pt:['Modelo','Números OE','Aplicações']
+    es:['Modelo','Números OE','Aplicaciones'], ru:['Модель','Номера OE','Применяемость']
   }[market];
-  const pending = {zh:'主 OE 号待核实，请提供原件照片。',en:'Primary OE number unverified. Please send a photo of the original part.',es:'Número OE principal sin verificar. Envíe una foto de la pieza original.',pt:'Código OE principal não confirmado. Envie uma foto da peça original.'}[market];
+  const pending = {zh:'主 OE 号待核实，请提供原件照片。',en:'Primary OE number unverified. Please send a photo of the original part.',es:'Número OE principal sin verificar. Envíe una foto de la pieza original.',ru:'Основной номер OE требует уточнения. Пришлите фотографию оригинальной детали.'}[market];
   const shared = primary && (byOeNorm.get(codeKey(primary)) || []).length > 1;
-  const caution = shared ? {zh:'多款产品共用此编号，请核对车型、发动机和原件。',en:'Several models share this reference. Check the vehicle, engine and original pump.',es:'Varios modelos comparten esta referencia. Compare el vehículo, el motor y la bomba original.',pt:'Vários modelos usam esta referência. Confira o veículo, o motor e a bomba original.'}[market] : '';
+  const caution = shared ? {zh:'多款产品共用此编号，请核对车型、发动机和原件。',en:'Several models share this reference. Check the vehicle, engine and original pump.',es:'Varios modelos comparten esta referencia. Compare el vehículo, el motor y la bomba original.',ru:'Этому номеру соответствуют несколько моделей. Сверьте автомобиль, двигатель и оригинальный насос.'}[market] : '';
   const intro = [primary ? 'OE ' + primary : (oes.length ? pending : missingOE[market]), focus?.summary || [part, model, models.length ? labels[2] + ' · ' + models.slice(0,2).join(' / ') : missingFit[market]].join(' · '), caution].filter(Boolean).join(' — ');
   const desc = intro;
-  const refLabel = {zh:'OE 与目录参考号',en:'OE & catalog references',es:'Números OE y referencias',pt:'Códigos OE e referências'}[market];
-  const greeting = {zh:'您好，请为以下型号报价',en:'Please quote the following model',es:'Solicito una cotización para el modelo',pt:'Gostaria de uma cotação para o modelo'};
+  const refLabel = {zh:'OE 与目录参考号',en:'OE & catalog references',es:'Números OE y referencias',ru:'Номера OE и каталожные номера'}[market];
+  const greeting = {zh:'您好，请为以下型号报价',en:'Please quote the following model',es:'Solicito una cotización para el modelo',ru:'Прошу сообщить цену на модель'};
   const waText = (greeting[market]||greeting.en)+' '+model+(oes.length?' · OE '+oes.join(', '):'');
   const waHref = `https://wa.me/8613656694057?text=${encodeURIComponent(waText)}`;
   const url = `${BASE}/${en ? 'en/' : ''}oe/${d.s}/`;
@@ -324,7 +324,7 @@ function detailHtml(d, lang, crossCodesIn, market) {
   </div>
   <div class="cross-list" id="crossList">${crossFirst}${crossRest ? `<div class="cross-extra" id="crossExtra" hidden>${crossRest}</div>` : ''}</div>`
     : '';
-  const compare = {zh:'同号型号，需核对适配',en:'Also listed for · check fitment',es:'Otros modelos · verifique la aplicación',pt:'Outros modelos · confira a aplicação'}[market];
+  const compare = {zh:'同号型号，需核对适配',en:'Also listed for · check fitment',es:'Otros modelos · verifique la aplicación',ru:'Другие модели с тем же номером — проверьте применяемость'}[market];
   const oeChips = oes.map(c => {
     const others = (byOeNorm.get(codeKey(c)) || []).filter(x => x.s !== d.s);
     const links = others.map(x => {
@@ -353,7 +353,7 @@ ${pos ? `<tr><th>安装位置</th><td>${esc(pos)}</td></tr>` : ''}
     zh:'适配信息仅供参考。下单前请用实车 VIN 或原厂电子零件目录（EPC）复核。',
     en:'Before ordering, confirm fitment using the VIN or the manufacturer’s electronic parts catalog (EPC).',
     es:'Antes de hacer el pedido, confirme la compatibilidad con el VIN o el catálogo electrónico de piezas del fabricante (EPC).',
-    pt:'Antes de fazer o pedido, confirme a aplicação pelo VIN ou pelo catálogo eletrônico de peças da montadora (EPC).'
+    ru:'Перед заказом проверьте применяемость по VIN или электронному каталогу запчастей производителя автомобиля (EPC).'
   }[market];
   return `<!doctype html>
 <html lang="${en ? 'en' : 'zh-CN'}"${!en ? ' data-catalog-lang="zh"' : ''}><head>
@@ -381,7 +381,7 @@ ${pos ? `<tr><th>安装位置</th><td>${esc(pos)}</td></tr>` : ''}
 ${FOOTER.CSS}</style><link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/site-motion.css"><link rel="stylesheet" href="/catalog.css"><script defer src="/catalog.js"></script><script defer src="/site-motion.js"></script></head><body class="detail-layout">
 ${NAV.header(en, '<span class="navauth" id="navAuth"><a href="/login">' + (en ? 'Log in' : '登录') + '</a><a href="/register">' + (en ? 'Sign up' : '注册') + '</a></span>', '/' + (en ? '' : 'en/') + 'oe/' + esc(d.s) + '/')}
 <div class="crumb"><a href="/${en ? 'en/' : ''}oe/">${esc(en ? 'Models & OE numbers' : '型号与 OE 号总览')}</a> › ${esc(model)}</div>
-<h1 translate="no">${esc(h1)}</h1>
+<h1 translate="no">${market==='ru'?esc(heading)+' · <span class="ru-model">'+esc(model)+'</span>':esc(h1)}</h1>
 ${`<p class="application-summary" translate="no">${esc(intro)}${pair ? ' ' + esc(pair.text) + ' <a href="/oe/' + esc(pair.slug) + '/">' + esc(pair.linkLabel) + '</a>' + pair.end : ''}</p>`}
 <div class="detail-wrap"><div class="card oe-card">
 ${img ? `<div class="gallery"><button type="button" class="oe-media" id="zoomPump" aria-label="${en?'Enlarge image':'放大产品图片'}"><img class="oe-img" src="${esc(img)}" alt="${esc(h1)}" fetchpriority="high"><span>⤢</span></button>

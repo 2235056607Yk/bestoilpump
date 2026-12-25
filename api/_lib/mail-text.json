@@ -14,9 +14,9 @@
     "Restablezca su contraseña",
     "Este enlace solo se puede usar una vez y vence en 20 minutos. Para confirmar el correo, inicie sesión en la cuenta que hizo la solicitud. Si no solicitó este cambio, ignore el mensaje."
   ],
-  "pt": [
-    "Confirme seu e-mail de recuperação",
-    "Redefina sua senha",
-    "Este link de uso único expira em 20 minutos. Para confirmar o e-mail, entre na conta que fez a solicitação. Ignore a mensagem se não fez essa solicitação."
+  "ru": [
+    "Подтвердите адрес для восстановления доступа",
+    "Сброс пароля",
+    "Ссылка действительна 20 минут. Ею можно воспользоваться только один раз. Для подтверждения адреса сначала войдите в учётную запись, из которой был отправлен запрос. Если вы не отправляли запрос, проигнорируйте это письмо."
   ]
 }

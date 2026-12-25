@@ -9,7 +9,7 @@ const { norm: normLang, translatePart, translatePos } = require('./_lib/i18n')
 
 const LIMIT = 50
 const {normText}=require('./_lib/public-index')
-const {codeKey:normOe,referenceInput}=require('../languages')
+const {codeKey:normOe,referenceInput,vehicleInput}=require('../languages')
 
 function lev(a, b) {
   if (a === b) return 0
@@ -113,7 +113,7 @@ module.exports = async function handler(req, res) {
 
   const nq = normOe(q)
   const identifiers = nq && Object.hasOwn(index.codes,nq) ? index.codes[nq].map(i=>data[i]) : []
-  const tq = normText(q)
+  const tq = normText(vehicleInput(lang==='ru' ? referenceInput(q) : q,lang))
   const exactSlugs = new Set()
   const crossHitTitle = new Map()
 

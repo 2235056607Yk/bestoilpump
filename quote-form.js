@@ -14,7 +14,7 @@
   const quantityError=t('Quantity must be a whole number from 1 to 999,999.','数量须为 1 至 999999 的整数。')
   function totals(){
     const list=cart.list(),pieces=list.reduce((n,i)=>n+i.qty,0)
-    $('totals').textContent=list.length+' '+t(list.length===1?'item':'items','款')+
+    $('totals').textContent=(window.bywopRuCount?window.bywopRuCount(list.length,'item'):list.length+' '+t(list.length===1?'item':'items','款'))+
       ' · '+pieces+' '+t(pieces===1?'pc':'pcs','件')
     $('empty').hidden=!!list.length
     $('cartMessage').textContent=cart.persistent()?'':t('Storage is unavailable. This list lasts until you leave the page.','浏览器存储不可用，离开本页后清单将丢失。')

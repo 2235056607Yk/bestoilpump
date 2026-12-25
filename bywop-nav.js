@@ -20,7 +20,7 @@
   const factory=link(entry+'#factorySection','生产制造','Manufacturing')
   const about=link(prefix+'/about','公司介绍','Company profile')+link(prefix+'/about#qualifications','企业资质','Quality credentials')+link(prefix+'/news','企业新闻','News')+link(entry+'#contact','联系我们','Contact')
   const support=link(prefix+'/service','服务支持','Support')
-  const adminText={zh:'管理员后台',en:'Admin Portal',es:'Administración',pt:'Painel administrativo'}[lang]
+  const adminText={zh:'管理员后台',en:'Admin Portal',es:'Administración',ru:'Панель администратора'}[lang]
   const portal='<a class="bn-portal" href="/admin?lang='+markets[lang].tag+'">'+adminText+'</a>'
   const account='<div class="bn-identity">'+link('/login?lang='+lang,'登录','Log in')+link('/register?lang='+lang,'注册账号','Sign up')+portal+'</div>'
   const group=(label,items,cls='')=>'<details class="'+cls+'"><summary>'+label+' <span aria-hidden="true">⌄</span></summary><div class="bn-drop">'+items+'</div></details>'

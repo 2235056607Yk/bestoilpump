@@ -3,13 +3,13 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 const {chromium}=require('playwright-core')
 const {server}=require('./preview.cjs')
-const {markets}=require('../languages')
-const headings=['历年荣誉与协会记录','Past awards and association records','Reconocimientos anteriores y afiliaciones','Histórico de reconhecimentos e associações']
+const {markets,link}=require('../languages')
+const headings={en:'Past awards and association records',zh:'历年荣誉与协会记录',es:'Reconocimientos anteriores y afiliaciones',ru:'Архив наград и документов об участии в ассоциациях'}
 const out=path.resolve(__dirname,'../../four-language-build')
 async function check(base){
   const b=await chromium.launch({channel:'chrome'})
   try{
-    for(const [i,{tag,prefix}] of Object.values(markets).entries()){
+    for(const [code,{tag}] of Object.entries(markets)){
       const page=await b.newPage({locale:tag,reducedMotion:'reduce'})
       const errors=[]
       page.on('pageerror',e=>errors.push(e.message))
@@ -19,10 +19,10 @@ async function check(base){
       for(const width of [1366,375]){
         await page.setViewportSize({width,height:860})
         for(const route of ['/','/about']){
-          const r=await page.goto(base+prefix+route+(i?'':'?lang=zh-CN')+'#honors')
+          const r=await page.goto(base+link(route,code)+'#honors')
           assert.equal(r.status(),200)
           const group=find('#honors'), cards=find('.honor-item'), dialog=find('#honorView')
-          assert.equal(await find('#honorsTitle').textContent(),headings[i])
+          assert.equal(await find('#honorsTitle').textContent(),headings[code])
           assert.equal(await find('#qualifications').count(),1)
           assert.equal(await cards.count(),5)
           await group.scrollIntoViewIfNeeded()
@@ -56,6 +56,7 @@ async function check(base){
     }
   }finally{await b.close()}
 }
+require('node:fs').mkdirSync(out,{recursive:true})
 const app=server()
 app.listen(0,'127.0.0.1',()=>check('http://127.0.0.1:'+app.address().port)
   .catch(e=>{console.error(e);process.exitCode=1}).finally(()=>app.close()))

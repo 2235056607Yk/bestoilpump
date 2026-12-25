@@ -54,12 +54,12 @@
       "permanent": true
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/search",
+      "source": "/:market(en|es-419|ru)/search",
       "destination": "/:market/",
       "permanent": true
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/search/",
+      "source": "/:market(en|es-419|ru)/search/",
       "destination": "/:market/",
       "permanent": true
     },
@@ -84,22 +84,22 @@
       "permanent": true
     },
     {
-      "source": "/:old(fr|de|ru|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)",
+      "source": "/:old(fr|de|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)",
       "destination": "/",
       "permanent": false
     },
     {
-      "source": "/:old(fr|de|ru|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)/",
+      "source": "/:old(fr|de|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)/",
       "destination": "/",
       "permanent": false
     },
     {
-      "source": "/:old(fr|de|ru|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)/:path+/",
+      "source": "/:old(fr|de|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)/:path+/",
       "destination": "/en/:path+/",
       "permanent": false
     },
     {
-      "source": "/:old(fr|de|ru|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)/:path+",
+      "source": "/:old(fr|de|ja|ko|ar|hi|it|tr|vi|th|id|en-US|en-GB)/:path+",
       "destination": "/en/:path+",
       "permanent": false
     },
@@ -124,27 +124,52 @@
       "permanent": false
     },
     {
-      "source": "/:portuguese(pt|pt-PT)",
-      "destination": "/pt-BR/",
+      "source": "/:portuguese(pt|pt-BR|pt-br|pt-PT|pt-pt)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:portuguese(pt|pt-BR|pt-br|pt-PT|pt-pt)/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:portuguese(pt|pt-BR|pt-br|pt-PT|pt-pt)/app.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:portuguese(pt|pt-BR|pt-br|pt-PT|pt-pt)/:path+/",
+      "destination": "/en/:path+/",
+      "permanent": true
+    },
+    {
+      "source": "/:portuguese(pt|pt-BR|pt-br|pt-PT|pt-pt)/:path+",
+      "destination": "/en/:path+",
+      "permanent": true
+    },
+    {
+      "source": "/:russian(ru-RU)",
+      "destination": "/ru/",
       "permanent": false
     },
     {
-      "source": "/:portuguese(pt|pt-PT)/",
-      "destination": "/pt-BR/",
+      "source": "/:russian(ru-RU)/",
+      "destination": "/ru/",
       "permanent": false
     },
     {
-      "source": "/:portuguese(pt|pt-PT)/:path+/",
-      "destination": "/pt-BR/:path+/",
+      "source": "/:russian(ru-RU)/:path+/",
+      "destination": "/ru/:path+/",
       "permanent": false
     },
     {
-      "source": "/:portuguese(pt|pt-PT)/:path+",
-      "destination": "/pt-BR/:path+",
+      "source": "/:russian(ru-RU)/:path+",
+      "destination": "/ru/:path+",
       "permanent": false
     },
     {
-      "source": "/:market(zh-CN|es-419|pt-BR)/app.html",
+      "source": "/:market(zh-CN|es-419|ru)/app.html",
       "destination": "/:market/",
       "permanent": true
     },
@@ -169,7 +194,7 @@
       "permanent": true
     },
     {
-      "source": "/:market(es-419|pt-BR)",
+      "source": "/:market(es-419|ru)",
       "destination": "/:market/",
       "permanent": true
     }
@@ -184,7 +209,7 @@
       "destination": "/api/parts?page=about"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/about",
+      "source": "/:market(en|es-419|ru)/about",
       "destination": "/api/parts?page=about&market=:market"
     },
     {
@@ -192,7 +217,7 @@
       "destination": "/api/parts?page=about"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/about/",
+      "source": "/:market(en|es-419|ru)/about/",
       "destination": "/api/parts?page=about&market=:market"
     },
     {
@@ -200,7 +225,7 @@
       "destination": "/api/parts?page=news"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/news",
+      "source": "/:market(en|es-419|ru)/news",
       "destination": "/api/parts?page=news&market=:market"
     },
     {
@@ -208,7 +233,7 @@
       "destination": "/api/parts?page=news"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/news/",
+      "source": "/:market(en|es-419|ru)/news/",
       "destination": "/api/parts?page=news&market=:market"
     },
     {
@@ -224,7 +249,7 @@
       "destination": "/api/parts?page=news&id=:id"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/news/:id",
+      "source": "/:market(en|es-419|ru)/news/:id",
       "destination": "/api/parts?page=news&id=:id&market=:market"
     },
     {
@@ -232,7 +257,7 @@
       "destination": "/api/parts?page=news&id=:id"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/news/:id/",
+      "source": "/:market(en|es-419|ru)/news/:id/",
       "destination": "/api/parts?page=news&id=:id&market=:market"
     },
     {
@@ -240,7 +265,7 @@
       "destination": "/api/parts?page=service"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/service",
+      "source": "/:market(en|es-419|ru)/service",
       "destination": "/api/parts?page=service&market=:market"
     },
     {
@@ -248,7 +273,7 @@
       "destination": "/api/parts?page=service"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/service/",
+      "source": "/:market(en|es-419|ru)/service/",
       "destination": "/api/parts?page=service&market=:market"
     },
     {
@@ -272,7 +297,8 @@
       "destination": "/api/sitemap?part=brands"
     },
     {
-      "source": "/admin.html", "destination": "/api/parts?view=admin"
+      "source": "/admin.html",
+      "destination": "/api/parts?view=admin"
     },
     {
       "source": "/admin",
@@ -287,7 +313,7 @@
       "destination": "/api/parts?list=1"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/parts",
+      "source": "/:market(en|es-419|ru)/parts",
       "destination": "/api/parts?list=1&market=:market"
     },
     {
@@ -295,7 +321,7 @@
       "destination": "/api/parts?list=1"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/parts/",
+      "source": "/:market(en|es-419|ru)/parts/",
       "destination": "/api/parts?list=1&market=:market"
     },
     {
@@ -303,7 +329,7 @@
       "destination": "/api/oe?list=1"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/oe",
+      "source": "/:market(en|es-419|ru)/oe",
       "destination": "/api/oe?list=1&market=:market"
     },
     {
@@ -311,7 +337,7 @@
       "destination": "/api/oe?list=1"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/oe/",
+      "source": "/:market(en|es-419|ru)/oe/",
       "destination": "/api/oe?list=1&market=:market"
     },
     {
@@ -319,7 +345,7 @@
       "destination": "/api/oe?list=1&page=:page"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/oe/page:page",
+      "source": "/:market(en|es-419|ru)/oe/page:page",
       "destination": "/api/oe?list=1&page=:page&market=:market"
     },
     {
@@ -327,7 +353,7 @@
       "destination": "/api/oe?list=1&page=:page"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/oe/page:page/",
+      "source": "/:market(en|es-419|ru)/oe/page:page/",
       "destination": "/api/oe?list=1&page=:page&market=:market"
     },
     {
@@ -335,7 +361,7 @@
       "destination": "/api/parts?slug=:group&page=:page"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/parts/:group/page:page",
+      "source": "/:market(en|es-419|ru)/parts/:group/page:page",
       "destination": "/api/parts?slug=:group&page=:page&market=:market"
     },
     {
@@ -343,7 +369,7 @@
       "destination": "/api/parts?slug=:group&page=:page"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/parts/:group/page:page/",
+      "source": "/:market(en|es-419|ru)/parts/:group/page:page/",
       "destination": "/api/parts?slug=:group&page=:page&market=:market"
     },
     {
@@ -351,7 +377,7 @@
       "destination": "/api/parts?slug=:group&group=:group"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/parts/:group",
+      "source": "/:market(en|es-419|ru)/parts/:group",
       "destination": "/api/parts?slug=:group&group=:group&market=:market"
     },
     {
@@ -359,7 +385,7 @@
       "destination": "/api/parts?slug=:group&group=:group"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/parts/:group/",
+      "source": "/:market(en|es-419|ru)/parts/:group/",
       "destination": "/api/parts?slug=:group&group=:group&market=:market"
     },
     {
@@ -367,7 +393,7 @@
       "destination": "/api/oe?slug=:slug"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/oe/:slug",
+      "source": "/:market(en|es-419|ru)/oe/:slug",
       "destination": "/api/oe?slug=:slug&market=:market"
     },
     {
@@ -375,7 +401,7 @@
       "destination": "/api/oe?slug=:slug"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/oe/:slug/",
+      "source": "/:market(en|es-419|ru)/oe/:slug/",
       "destination": "/api/oe?slug=:slug&market=:market"
     },
     {
@@ -383,7 +409,7 @@
       "destination": "/api/register"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/register",
+      "source": "/:market(en|es-419|ru)/register",
       "destination": "/api/register?market=:market"
     },
     {
@@ -391,7 +417,7 @@
       "destination": "/api/register"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/register/",
+      "source": "/:market(en|es-419|ru)/register/",
       "destination": "/api/register?market=:market"
     },
     {
@@ -399,7 +425,7 @@
       "destination": "/api/parts?view=app&market=en"
     },
     {
-      "source": "/:market(zh-CN|es-419|pt-BR)/",
+      "source": "/:market(zh-CN|es-419|ru)/",
       "destination": "/api/parts?view=app&market=:market"
     },
     {
@@ -407,7 +433,7 @@
       "destination": "/api/parts?view=login"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/login",
+      "source": "/:market(en|es-419|ru)/login",
       "destination": "/api/parts?view=login&market=:market"
     },
     {
@@ -415,7 +441,7 @@
       "destination": "/api/parts?view=login"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/login/",
+      "source": "/:market(en|es-419|ru)/login/",
       "destination": "/api/parts?view=login&market=:market"
     },
     {
@@ -423,7 +449,7 @@
       "destination": "/api/parts?view=login"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/login.html",
+      "source": "/:market(en|es-419|ru)/login.html",
       "destination": "/api/parts?view=login&market=:market"
     },
     {
@@ -431,7 +457,7 @@
       "destination": "/api/parts?view=batch"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/batch.html",
+      "source": "/:market(en|es-419|ru)/batch.html",
       "destination": "/api/parts?view=batch&market=:market"
     },
     {
@@ -439,7 +465,7 @@
       "destination": "/api/parts?view=privacy"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/privacy.html",
+      "source": "/:market(en|es-419|ru)/privacy.html",
       "destination": "/api/parts?view=privacy&market=:market"
     },
     {
@@ -447,7 +473,7 @@
       "destination": "/api/parts?view=quote"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/quote.html",
+      "source": "/:market(en|es-419|ru)/quote.html",
       "destination": "/api/parts?view=quote&market=:market"
     },
     {
@@ -455,7 +481,7 @@
       "destination": "/api/parts?view=account"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/account.html",
+      "source": "/:market(en|es-419|ru)/account.html",
       "destination": "/api/parts?view=account&market=:market"
     },
     {
@@ -463,7 +489,7 @@
       "destination": "/api/parts?view=recovery"
     },
     {
-      "source": "/:market(en|es-419|pt-BR)/recovery.html",
+      "source": "/:market(en|es-419|ru)/recovery.html",
       "destination": "/api/parts?view=recovery&market=:market"
     }
   ],

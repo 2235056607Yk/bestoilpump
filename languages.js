@@ -6,13 +6,13 @@
     en:{tag:'en',name:'English',prefix:'/en',home:'/'},
     zh:{tag:'zh-CN',name:'简体中文',prefix:'',home:'/zh-CN/'},
     es:{tag:'es-419',hreflang:'es',name:'Español (Latinoamérica)',prefix:'/es-419',home:'/es-419/'},
-    pt:{tag:'pt-BR',name:'Português (Brasil)',prefix:'/pt-BR',home:'/pt-BR/'}
+    ru:{tag:'ru',name:'Русский',prefix:'/ru',home:'/ru/'}
   }
   const key=value=>{
     const k=String(value||'').trim().toLowerCase().split(/[-_]/)[0]
     return Object.hasOwn(markets,k)?k:primary
   }
-  const prefix=/^\/(en|zh-CN|es-419|pt-BR)(?=\/|$)/i
+  const prefix=/^\/(en|zh-CN|es-419|ru|ru-RU|pt-BR|pt-PT|pt)(?=\/|$)/i
   function pathOf(path){
     path=path.replace(prefix,'')||'/'
     if(/^\/(?:app|index|home|home-en|zh)\.html$/.test(path))return '/'
@@ -38,14 +38,30 @@
   // Formatting belongs to the lookup key only. Keep supplier codes as strings.
   function referenceInput(value) {
     return String(value ?? '').normalize('NFKC').trim()
+      .replace(/^(?:масляный насос|маслонасос)(?:\s+для)?\s+/i,'')
+      .replace(/^(?:номер\s+)?(?:ОЕ|OE)(?:\s*(?:номер|No\.?))?[\s:#-]+/i,'')
       .replace(/^(?:OEM?|O\.E\.)(?:\s*(?:no\.?|number|号))?[\s:#-]+/i,'')
       .replace(/^(?:oil pump|bomba de (?:aceite|óleo)|机油泵)\s+/i,'')
-      .replace(/\s+(?:oil pump|bomba de (?:aceite|óleo)|机油泵)$/i,'')
+      .replace(/\s+(?:oil pump|масляный насос|маслонасос|bomba de (?:aceite|óleo)|机油泵)$/i,'')
       .replace(/[‐‑‒–—−]/g,'-').trim()
   }
   const codeKey = value => referenceInput(value).toUpperCase().replace(/[\s._\/-]+/g,'')
   const refId = value => 'ref-' + encodeURIComponent(String(value)).replaceAll('%','_')
-  const api={markets,primary,key,pathOf,link,alternateLinks,codeKey,referenceInput,refId}
+  // Normalize only human-entered vehicle words, never the stored part/engine identifiers.
+  const ruVehicles={
+    тойота:'toyota',хендай:'hyundai',хёндэ:'hyundai',хенде:'hyundai',хундай:'hyundai',киа:'kia',кия:'kia',
+    мицубиси:'mitsubishi',митсубиси:'mitsubishi',фольксваген:'volkswagen',бьюик:'buick',ниссан:'nissan',
+    мазда:'mazda',рено:'renault',пежо:'peugeot',исузу:'isuzu',форд:'ford',сузуки:'suzuki',ауди:'audi',
+    дайхатсу:'daihatsu',роуве:'roewe',хонда:'honda',шевроле:'chevrolet',опель:'opel',дэу:'daewoo',
+    астра:'astra',гольф:'golf',поло:'polo',джетта:'jetta',пассат:'passat',королла:'corolla',
+    акцент:'accent',лачетти:'lacetti',камри:'camry',солярис:'solaris',фокус:'focus',лансер:'lancer'
+  }
+  function vehicleInput(value,lang){
+    if(lang!=='ru')return value
+    const words=String(value||'').replace(/[а-яё]+/giu,w=>ruVehicles[w.toLowerCase()]||w)
+    return words.replace(/(\d),(\d)/g,'$1.$2')
+  }
+  const api={vehicleInput,markets,primary,key,pathOf,link,alternateLinks,codeKey,referenceInput,refId}
   if(typeof module!=='undefined'){module.exports=api;return}
   const current=new URL(location.href)
   const selected=current.searchParams.get('locale')||current.searchParams.get('lang')
@@ -59,7 +75,7 @@
   const routeLang=route||(home?primary:'zh')
   const lang=key(selected||route||(home||fixed?routeLang:null)||saved||catalogLang||primary)
   function remember(k){try{localStorage.setItem('zjl_lang',markets[k].tag)}catch{}}
-  if(selected||route||(!saved&&catalogLang))remember(lang)
+  if(selected||route||(!saved&&catalogLang)||/^pt(?:[-_]|$)/i.test(saved))remember(lang)
   const relative=()=>location.pathname+location.search+location.hash
   if(lang!==key(document.documentElement.lang)||key(routeLang)!==lang||(selected&&!['zh-CN','zh'].includes(selected))){
     const dest=link(relative(),lang,true)

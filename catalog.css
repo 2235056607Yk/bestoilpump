@@ -55,3 +55,5 @@ body.detail-layout .oe-tools a.wa{background:#21392f;border:1px solid #3d765e;co
 .ref-summary{font-weight:600;margin-bottom:14px;overflow-wrap:anywhere}
 .ref-summary .fit-review,#catalogStatus .fit-review{margin-top:10px}
 @media(max-width:680px){body.detail-layout .oe-tools :is(a,button){min-height:44px}body.detail-layout .oe-tools .primary-quote{flex-basis:100%}}
+/* Keep the Russian heading legible without splitting the catalog number. */
+html:lang(ru) .detail-layout h1 .ru-model{display:inline-block;max-width:100%;overflow-wrap:anywhere}

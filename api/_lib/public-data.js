@@ -4,6 +4,7 @@
 const {gzipSync,gunzipSync}=require('node:zlib')
 const db=require('./db')
 const {compile}=require('./public-index')
+const active=Object.keys(require('../../languages').markets)
 const pending='bywop:pending:public-v1'
 const channel=process.env.BYWOP_SNAPSHOT_CHANNEL || (process.env.VERCEL_ENV==='production'?'live':'')
 const path='bywop/'+channel+'/catalog-v1.gz'
@@ -11,14 +12,16 @@ const connected=()=>!!(channel && process.env.BLOB_READ_WRITE_TOKEN)
 const fields=(obj,keys)=>Object.fromEntries(keys.split(' ').filter(k=>obj?.[k]!=null).map(k=>[k,obj[k]]))
 function sanitize(record){
   const item=fields(record,'s model oe oes n p m brand img imgs')
-  if(record.tr)item.tr=Object.fromEntries(['en','es','pt'].filter(l=>record.tr[l]).map(l=>[l,fields(record.tr[l],'n p m')]))
+  if(record.tr)item.tr=Object.fromEntries(active.filter(l=>l!=='zh'&&record.tr[l]).map(l=>[l,fields(record.tr[l],'n p m')]))
   return item
 }
 function hydrate(raw){
   if(raw?.format!==1 || !Array.isArray(raw.news) || !Array.isArray(raw.faq))throw Error('Public snapshot format')
   const data=require('./oedata').merge(null,raw.changes)
   if(data.length!==raw.index.vehicles.length)throw Error('Public snapshot mismatch')
-  return {...raw,data}
+  // Pre-Russian snapshots can be used immediately, without publishing a new blob.
+  const index=raw.index.languages?.join()===active.join()?raw.index:compile(data)
+  return {...raw,data,index}
 }
 async function collect(){
   // One consistent read of the public projections on write only. No private tables.

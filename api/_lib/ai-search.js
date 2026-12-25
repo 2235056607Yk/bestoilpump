@@ -9,7 +9,7 @@ const wordsOf=s=>clean(s).replace(/\bVW\b/g,'VOLKSWAGEN').replace(/\bCHEVY\b/g,'
 const codeKey = s=>clean(s).replace(/ /g,'')
 const cache = new Map()
 function sensitive(q) {
-  return /@|https?:|www\.|(?:\+?\d[\s().-]*){11,}|(?:^|[^a-z0-9])[a-hj-npr-z0-9]{17}(?![a-z0-9])|sk-[a-z0-9]{10}|密码|password|whatsapp|微信|电话|手机|(?:^|\s)vin\b/i.test(q)
+  return /@|https?:|www\.|(?:\+?\d[\s().-]*){11,}|(?:^|[^a-z0-9])[a-hj-npr-z0-9]{17}(?![a-z0-9])|sk-[a-z0-9]{10}|密码|password|парол|телефон|электронн(?:ая|ой) почт|вин-код|whatsapp|微信|电话|手机|(?:^|\s)vin\b/i.test(q)
 }
 async function extract(req,q) {
   const key = require('crypto').createHash('sha256').update(q).digest('hex')

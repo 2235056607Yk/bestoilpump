@@ -27,9 +27,9 @@ function application(d, item, lang) {
   const { vehicle } = entry
   const name = item.name
   const phrase = lang === 'zh' ? vehicle + ' ' + name
-    : name + (lang === 'en' ? ' for ' : ' para ') + vehicle
+    : name + (lang === 'en' ? ' for ' : lang === 'ru' ? ' для ' : ' para ') + vehicle
   const size = d.model === 'BY-1055'
-    ? { zh: ' · 齿轮 28 mm', en: ' · 28 mm gear', es: ' · Engranaje de 28 mm', pt: ' · Engrenagem de 28 mm' }[lang]
+    ? { zh: ' · 齿轮 28 mm', en: ' · 28 mm gear', es: ' · Engranaje de 28 mm', ru: ' · Шестерня 28 мм' }[lang]
     : ''
   const ref = 'OE ' + d.oe + size
   const title = ref + ' | ' + phrase + ' | ' + d.model
@@ -38,7 +38,7 @@ function application(d, item, lang) {
     zh: '缤元 ' + d.model + ' ' + name + '适用于 ' + vehicle + '，主 OE 号为 ' + d.oe + '。',
     en: 'The ' + d.model + ' oil pump for the ' + vehicle + ' is listed under OE number ' + d.oe + '.',
     es: 'La bomba de aceite ' + d.model + ' para ' + vehicle + ' figura en el catálogo con el número OE ' + d.oe + '.',
-    pt: 'A bomba de óleo ' + d.model + ' para ' + vehicle + ' consta no catálogo com o código OE ' + d.oe + '.'
+    ru: 'масляный насос ' + d.model + ' для ' + vehicle + '.'
   }[lang]
   // Present a second identifier for comparison only when it is actually
   // listed on this part. Do not promote a catalog reference to an interchange.
@@ -47,7 +47,7 @@ function application(d, item, lang) {
     zh: '目录中同一型号的另一参考号为 ' + second + '。',
     en: 'Another catalog reference for this pump is ' + second + '.',
     es: 'Otra referencia de esta bomba en el catálogo es ' + second + '.',
-    pt: 'Outra referência desta bomba no catálogo é ' + second + '.'
+    ru: 'Другой каталожный номер этого насоса — ' + second + '.'
   }[lang] : ''
   return { title, h1, phrase, summary: summary + (hint ? (lang === 'zh' ? '' : ' ') + hint : '') }
 }
@@ -60,13 +60,13 @@ function sharedGear(d, matches, lang) {
   if (!other) return null
   return {
     slug: other.s,
-    linkLabel: other.model + (lang === 'zh' ? '（31 mm）' : ' (31 mm)'),
+    linkLabel: other.model + (lang === 'zh' ? '（31 mm）' : lang === 'ru' ? ' (31 мм)' : ' (31 mm)'),
     end: lang === 'zh' ? '。' : '.',
     text: {
       zh: '同一 OE 号有两种齿轮尺寸，请区分 BY-1055（28 mm）与',
       en: 'Compare gear sizes for this OE number. BY-1055 (28 mm) differs from',
       es: 'Verifique la medida del engranaje para este número OE. Compare BY-1055 (28 mm) con',
-      pt: 'Confira a medida da engrenagem para este código OE. Compare BY-1055 (28 mm) com'
+      ru: 'Для этого номера OE есть два размера шестерни. Сравните BY-1055 (28 мм) и'
     }[lang]
   }
 }

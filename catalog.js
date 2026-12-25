@@ -88,7 +88,7 @@
     }
     history.replaceState(null,'',url)
     const [part, vehicle, spec] = inputs.map(el => el.value)
-    const number = key(part), terms = words(vehicle+' '+spec)
+    const number = key(part), terms = words(window.BYWOPLanguages.vehicleInput(vehicle+' '+spec,lang))
     results.replaceChildren()
     initial.hidden = Boolean(number || terms.length)
     status.textContent = window.bywopText('')
@@ -105,7 +105,7 @@
       const candidates=exact.length?exact:items.filter(x=>!number||[x.model,...x.oes].some(c=>key(c).startsWith(number)))
       const matches=candidates.filter(x=>!terms.length||x.models.some(m=>terms.every(t=>(x.brand+' '+m).toLowerCase().includes(t))))
       status.textContent = matches.length
-        ? matches.length+' '+window.bywopLabel('款产品',matches.length===1?'Model':'Models').toLowerCase()
+        ? lang==='ru'?window.bywopRuCount(matches.length,'model'):matches.length+' '+window.bywopLabel('款产品',matches.length===1?'Model':'Models').toLowerCase()
         : window.bywopLabel('没有匹配记录。请检查 OE 编号，或联系我们核对适配。','No matching records. Check the OE number or ask us to verify the fit.')
       const review=exact.length>1&&matches.length>0
       const input=referenceInput(part)

@@ -25,7 +25,7 @@
    a.href=row.url;a.target='_blank';a.rel='noopener noreferrer'
    if(row.oe)node('span','OE '+row.oe,model)
    const prefix=new URL(row.url).pathname.split('/')[1]
-   node('td',({en:'英语','es-419':'拉美西语','pt-BR':'巴西葡语',oe:'简体中文'})[prefix],line)
+   node('td',({en:'英语','es-419':'拉美西语',ru:'俄语','pt-BR':'巴西葡语（历史）',oe:'简体中文'})[prefix],line)
    node('td',row.state,line).className=row.state==='已收录'?'gd-green':'gd-yellow'
    node('td',(row.reason||'—')+(row.requested?' · 曾有收录请求':''),line)
    node('td',time(row.time),line)

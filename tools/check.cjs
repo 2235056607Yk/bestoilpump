@@ -2,14 +2,14 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {server}=require('./preview.cjs')
 const {chromium}=require('playwright-core')
-const {markets}=require('../languages')
+const {markets,link}=require('../languages')
 const codes=Object.keys(markets)
 const reportDir=path.resolve(__dirname,'../../four-language-build')
 const labels={
-  zh:['询价清单','请填写必填','询盘已提交','加入询价单','匹配成功','询盘编号'],
-  en:['Request a quote','Please complete','Request received','Add to quote','rows matched','Reference number'],
-  es:['Solicitar cotización','Complete los campos','Solicitud de cotización recibida','Agregar a la cotización','Coincidencias','Número de solicitud'],
-  pt:['Solicitar cotação','Preencha os campos','Pedido de cotação recebido','Adicionar à cotação','Correspondências','Número da solicitação']
+  zh:['询价清单','请填写必填','询盘已提交','加入询价单','唯一匹配','询盘编号'],
+  en:['Request a quote','Please complete','Request received','Add to quote','One match','Reference number'],
+  es:['Solicitar cotización','Complete los campos','Solicitud de cotización recibida','Agregar a la cotización','Una coincidencia','Número de solicitud'],
+  ru:['Запросить цену','Заполните обязательные поля','Запрос получен','Добавить в запрос','Одно совпадение','Номер запроса']
 }
 async function run(base){
   const b=await chromium.launch({channel:'chrome',headless:true})
@@ -42,10 +42,12 @@ async function run(base){
       async function language(){
         assert.equal(await loc('html').getAttribute('lang'),tag,page.url())
         assert.equal(await loc('.bn-lang select').inputValue(),tag)
-        assert.deepEqual(await loc('.bn-lang option').allTextContents(),['简体中文','English','Español (Latinoamérica)','Português (Brasil)'])
+        assert.deepEqual(await loc('.bn-lang option').allTextContents(),['English','简体中文','Español (Latinoamérica)','Русский'])
         assert.equal(await loc('link[hreflang="es-419"]').count(),0)
         assert((await loc('link[hreflang="es"]').getAttribute('href')).includes('/es-419/'))
-        assert.equal(await loc('link[hreflang]').count(),4)
+        assert.equal(await loc('link[hreflang]').count(),5)
+        assert.equal(await loc('link[hreflang="ru"]').count(),1)
+        assert.equal(await loc('link[hreflang="x-default"]').getAttribute('href'),await loc('link[hreflang="en"]').getAttribute('href'))
         const body=await loc('body').evaluate(node=>{
           const copy=node.cloneNode(true)
           copy.querySelectorAll('script,style,select,.cert-langs,[translate=no],.fit').forEach(x=>x.remove())
@@ -53,19 +55,21 @@ async function run(base){
         })
         assert(!/\{[nb]\}|undefined|NaN/.test(body))
         if(code!=='zh')assert(!/[\u4e00-\u9fff]/.test(body),body.match(/.{0,14}[\u4e00-\u9fff].{0,20}/)?.[0])
-        if(['es','pt'].includes(code))assert(!/Request a quote|Products &|Contact us|No match|Search results|Sign up|My account|Product catalog|Add to quote|Privacy and|Vehicle models|Country \/|OE references|Manufacturing|Your list|Quantity|Save product|Submit request|Reference number|Batch lookup|About us|No products found|Keep me signed|Password recovery|Create account|Your question/i.test(body),body.slice(0,240))
+        if(['es','ru'].includes(code))assert(!/Request a quote|Products &|Contact us|No match|Search results|Sign up|My account|Product catalog|Add to quote|Privacy and|Vehicle models|Country \/|OE references|Manufacturing|Your list|Quantity|Save product|Submit request|Reference number|Batch lookup|About us|No products found|Keep me signed|Password recovery|Create account|Your question/i.test(body),body.slice(0,240))
       }
       const shot=file=>page.screenshot({path:path.join(reportDir,tag+'-'+file+'.png')})
       try{
         console.log(tag,'search, product, RFQ')
         for(const query of ['646041','BY-1030']){
-          await go(prefix+'/?lang='+tag)
+          await go(markets[code].home)
           await language()
           await loc('#q').fill(query)
           await loc('#searchForm button.btn').click()
-          const detail=loc('#matches h3 a').filter({hasText:/^BY-1030$/}).first()
+          const detail=loc('#matches h3 a').filter({hasText:/\bBY-1030$/}).first()
           await detail.waitFor()
-          assert.equal(await detail.getAttribute('href'),prefix+'/oe/by-1030/')
+          const target=new URL(await detail.getAttribute('href'),base)
+          assert.equal(target.pathname,prefix+'/oe/by-1030/')
+          if(query==='646041')assert.equal(target.hash,'#ref-646041')
           await detail.click()
           await loc('a.primary-quote').waitFor()
           await language()
@@ -92,7 +96,7 @@ async function run(base){
             await btn.click()
             await page.waitForFunction(()=>document.getElementById('sendMessage').textContent.includes('。')||document.getElementById('sendMessage').textContent.includes('.'))
             assert.equal(await loc('#items b').innerText(),'BY-1030')
-            assert.match(await loc('#sendMessage').innerText(),/频繁|Too many|Demasiadas|Muitos|Muitas/)
+            assert.match(await loc('#sendMessage').innerText(),/频繁|Too many|Demasiadas|Слишком много/)
             assert.equal(posts.length,prev)
           }
           await btn.click()
@@ -116,6 +120,7 @@ async function run(base){
         await loc('#match').click()
         await loc('#output').waitFor()
         assert((await loc('#status').innerText()).includes(l[4]))
+        assert.deepEqual((await loc('#status').innerText()).match(/\d+/g),['4','2','1','1'])
         assert((await loc('#rows').textContent()).includes('0646132'))
         await loc('#add').click()
         await loc('#list').click()
@@ -140,7 +145,7 @@ async function run(base){
         await page.waitForURL(url=>url.pathname===prefix+'/oe/by-1030/')
         await loc('a.primary-quote').waitFor()
         for(const p of ['/','/about','/service','/news','/privacy.html','/parts/','/oe/','/batch.html','/quote.html','/login','/register','/recovery.html']){
-          await go(prefix+p)
+          await go(link(p,code))
           await language()
           const width=await page.evaluate(()=>document.documentElement.scrollWidth)
           assert(width<=391,tag+p+' page width '+width)
@@ -150,7 +155,7 @@ async function run(base){
         await field.fill('646041')
         await loc('#catalogResults a').first().waitFor()
         assert((await loc('#catalogResults a').first().getAttribute('href')).includes(prefix+'/oe/by-1030/'))
-        await go(prefix+'/?q=ZZZZXXLOCAL0000')
+        await go(markets[code].home+'?q=ZZZZXXLOCAL0000')
         await loc('#matches a').first().waitFor()
         assert((await loc('#matches a').first().getAttribute('href')).includes(prefix+'/quote.html?oe=ZZZZXXLOCAL0000'))
         await language()
@@ -167,15 +172,18 @@ async function run(base){
       }catch(e){console.log(tag,page.url(),e.message.slice(0,300),e.stack.split('\n').find(s=>s.includes('check.cjs')));await shot('failure');process.exitCode=1}
       finally{await ctx.close()}
     }
-    for(const [locale,tag] of [['zh-CN','zh-CN'],['en-US','en'],['es-MX','es-419'],['pt-BR','pt-BR'],['ja-JP','en']]){
+    for(const locale of ['zh-CN','en-US','es-MX','ru-RU','pt-BR','ja-JP']){
+      const tag='en'
       const auto=await b.newPage({locale})
+      await auto.route('**/*',r=>new URL(r.request().url()).origin===base&&r.request().method()==='GET'?r.continue():r.abort())
       await auto.goto(base+'/',{waitUntil:'commit'})
       await auto.locator('html[lang="'+tag+'"] .bn-lang select').waitFor({state:'attached',timeout:6000})
       await auto.close()
     }
     const p=await b.newPage({locale:'fr-FR'})
     p.setDefaultTimeout(6000)
-    for(const [old,next] of [['/','/en/'],['/de/oe/by-1030/','/en/oe/by-1030/'],['/pt/parts/','/pt-BR/parts/'],['/es/about#qualifications','/es-419/about'],['/en/oe/by-1030/?locale=es','/es-419/oe/by-1030/'],['/en/oe/by-1030/?locale=ja','/en/oe/by-1030/'],['/quote.html?lang=zh','/quote.html'],['/batch.html?lang=pt','/pt-BR/batch.html'],['/about','/pt-BR/about']]){
+    await p.route('**/*',r=>new URL(r.request().url()).origin===base&&r.request().method()==='GET'?r.continue():r.abort())
+    for(const [old,next] of [['/','/'],['/en/','/'],['/de/oe/by-1030/','/en/oe/by-1030/'],['/pt/parts/','/en/parts/'],['/pt-BR/oe/by-1030/','/en/oe/by-1030/'],['/ru-RU/oe/by-1030/','/ru/oe/by-1030/'],['/es/about#qualifications','/es-419/about'],['/en/oe/by-1030/?locale=es','/es-419/oe/by-1030/'],['/en/oe/by-1030/?locale=ja','/en/oe/by-1030/'],['/quote.html?lang=zh','/quote.html'],['/batch.html?lang=pt','/en/batch.html'],['/about?lang=ru','/ru/about'],['/about','/about']]){
       await p.goto(base+old,{waitUntil:'commit'})
       await p.waitForURL(u=>u.pathname===next&&(!u.searchParams.has('locale')),{waitUntil:'domcontentloaded'})
       await p.locator('.bn-lang select').waitFor({state:'attached'})
