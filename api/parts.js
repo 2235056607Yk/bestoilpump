@@ -8,7 +8,7 @@
 
 const crypto = require('crypto')
 const { getData } = require('./_lib/oedata')
-const { codeCount, product, catalogItems } = require('./_lib/catalog')
+const { codeCount, product, catalogItems, brandLabel } = require('./_lib/catalog')
 const buyerSearch = require('./_lib/buyer-search')
 const faq = require('./_lib/faq')
 const FOOTER = require('./_lib/footer')
@@ -868,7 +868,7 @@ module.exports = async function handler(req, res) {
       const items = grouped.get(String(q.brand)) || []
       return res.status(200).send(JSON.stringify({
         brand: q.brand,
-        label: translateModel(String(q.brand),lang==='zh'?'zh':'en'),
+        label: brandLabel(String(q.brand),lang),
         count: items.length,
         items: await catalogItems(items,lang),
       }))
@@ -880,7 +880,7 @@ module.exports = async function handler(req, res) {
       codes: codeCount(data),
       brandCount: grouped.size,
       brands: Array.from(grouped.entries()).map(([key, items]) => ({
-        brand: key, label: translateModel(key,lang==='zh'?'zh':'en'), slug: slugOf(key), count: items.length,
+        brand: key, label: brandLabel(key,req.publicLang || lang), slug: slugOf(key), count: items.length,
       })),
     }))
   }
@@ -919,7 +919,7 @@ module.exports = async function handler(req, res) {
       return catalogError(res,en,'No such catalog page.','该分页不存在。')
     }
     const slug = slugOf(key)
-    const label = translateModel(key,lang==='zh'?'zh':'en')
+    const label = brandLabel(key,req.publicLang || lang)
     const base = prefix + '/parts/' + slug + '/'
     const href = i => base + (i === 1 ? '' : 'page' + i + '/')
     const pager = Array.from({ length: pages }, (_, i) => i + 1 === page ? '<span class="cur">' + page + '</span>' : '<a href="' + href(i+1) + '">' + (i+1) + '</a>').join('')
@@ -934,7 +934,7 @@ module.exports = async function handler(req, res) {
         <span translate="no" title="${esc(item.oes.join(' · '))}">${buyerSearch.primary(d)?'OE ':''}${esc(item.oes.slice(0,3).join(' · '))}</span>
         <small translate="no" title="${esc(item.models.join(' · '))}">${esc(item.models.slice(0,2).join(' · '))}</small>${item.note ? '<small translate="no">'+esc(item.note)+'</small>' : ''}</a>`
     }).join('')
-    const title = en ? label + ' oil pumps' : label + '机油泵'
+    const title = req.publicLang==='ru' ? (key==='印尼市场' ? 'Масляные насосы для рынка Индонезии' : 'Масляные насосы · '+label) : en ? label + ' oil pumps' : label + '机油泵'
     const desc = en ? items.length + ' models · Check OE references and vehicle applications' : '共 ' + items.length + ' 个产品型号 · 可核对 OE 号和适配车型'
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.setHeader('Cache-Control', 'private, no-store')
@@ -947,7 +947,7 @@ module.exports = async function handler(req, res) {
   const desc = en ? `${data.length} product models · ${fmtNum(codeCount(data))} OE numbers · ${grouped.size} categories` :
     `${data.length} 个产品型号 · ${fmtNum(codeCount(data))} 个独立 OE 号 · ${grouped.size} 个分类`
   const groups = Array.from(grouped, ([key, items]) => ({
-    url: prefix + '/parts/' + slugOf(key) + '/', label: translateModel(key,lang==='zh'?'zh':'en'), count: items.length
+    url: prefix + '/parts/' + slugOf(key) + '/', label: brandLabel(key,req.publicLang || lang), count: items.length
   }))
   const cards = groups.map(g => `<a class="brand-card" href="${g.url}"><strong>${esc(g.label)}</strong><span>${g.count} ${en ? 'models' : '款'} ↗</span></a>`).join('')
   const listLd = JSON.stringify({

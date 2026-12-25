@@ -103,7 +103,12 @@
       const cross=number&&!direct.length?items.filter(x=>Array.isArray(x.cross)&&x.cross.some(c=>crossKey(c)===crossKey(referenceInput(part)))):[]
       const exact=direct.length?direct:cross
       const candidates=exact.length?exact:items.filter(x=>!number||[x.model,...x.oes].some(c=>key(c).startsWith(number)))
-      const matches=candidates.filter(x=>!terms.length||x.models.some(m=>terms.every(t=>(x.brand+' '+m).toLowerCase().includes(t))))
+      const rawTerms=lang==='ru'?words((vehicle+' '+spec).replace(/(\d),(\d)/g,'$1.$2')):[]
+      const matches=candidates.filter(x=>!terms.length||x.models.some((m,i)=>{
+        if(lang!=='ru')return terms.every(t=>(x.brand+' '+m).toLowerCase().includes(t))
+        const row=[x.brand,x.brandLabel,m,x.modelAliases?.[i]].join(' ').toLowerCase().replace(/(\d),(\d)/g,'$1.$2')
+        return terms.every((t,j)=>row.includes(t)||row.includes(rawTerms[j]))
+      }))
       status.textContent = matches.length
         ? lang==='ru'?window.bywopRuCount(matches.length,'model'):matches.length+' '+window.bywopLabel('款产品',matches.length===1?'Model':'Models').toLowerCase()
         : window.bywopLabel('没有匹配记录。请检查 OE 编号，或联系我们核对适配。','No matching records. Check the OE number or ask us to verify the fit.')

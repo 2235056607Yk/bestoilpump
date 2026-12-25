@@ -143,6 +143,7 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const q = String((req.query && req.query.q) || '').trim().toLowerCase()
     const page = Math.max(1, parseInt((req.query && req.query.page) || '1', 10) || 1)
+    const ru = req.query?.lang === 'ru' ? require('../_lib/admin-ru') : null
     let list = all
     if (q) {
       const nq = q.replace(/[\s\-/]+/g, '')
@@ -152,12 +153,13 @@ module.exports = async function handler(req, res) {
         return String(d.model||"").toLowerCase().includes(q) || (d.oes||[]).some(c=>c.toLowerCase().includes(q)) || n === nq || n.indexOf(nq) === 0 || oe.indexOf(q) >= 0 ||
           String(d.n || '').toLowerCase().indexOf(q) >= 0 ||
           String(d.p || '').toLowerCase().indexOf(q) >= 0 ||
-          (d.m || []).join(' ').toLowerCase().indexOf(q) >= 0
+          (d.m || []).join(' ').toLowerCase().indexOf(q) >= 0 ||
+          (ru && ru.matches(d,q))
       })
     }
     const total = list.length
     const start = (page - 1) * PER
-    const items = list.slice(start, start + PER).map((d) => ({
+    const items = list.slice(start, start + PER).map((d) => ru ? ru.item(d) : ({
       slug: d.s, model:d.model, oe: d.oe, name: d.n, position: d.p, models: d.m || [],
     }))
     return json(res, 200, {

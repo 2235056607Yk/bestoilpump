@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id)
   const url = new URL(location.href)
   const lang=window.bywopLang,zh=lang==='zh',t=window.bywopLabel
+  const displayModel = value => lang==='ru' && value==='五十铃货车' ? t(value,'Isuzu truck') : value
   const unavailable = t('暂时无法读取数据，请刷新重试。', 'Cannot load your data. Please refresh and try again.')
   const status = {
     new: t('待处理','New'), processing: t('已联系','Contacted'), quoted: t('已报价','Quoted'),
@@ -57,7 +58,7 @@
         notice(t('已移除收藏。','Product removed.'), true)
       })
       const detail = (zh ? '/oe/' : '/en/oe/') + encodeURIComponent(model.toLowerCase()) + '/'
-      row.append(link(model, detail), link(t('询价','Get quote'), '/quote.html?model=' + encodeURIComponent(model)), remove)
+      row.append(link(displayModel(model), detail), link(t('询价','Get quote'), '/quote.html?model=' + encodeURIComponent(model)), remove)
       area.append(row)
     })
   }
@@ -81,7 +82,7 @@
       data.quotes.forEach(quote => {
         const row = element('div', null, 'list-row')
         row.append(element('strong', quote.id), element('time', new Date(quote.createdAt).toLocaleDateString(document.documentElement.lang)),
-          element('small', status[quote.status] || quote.status), element('p', quote.items.map(item => [item.model,window.BYWOPQuote?.describe(item)||item.oe].filter(Boolean).join(' · ') + ' × ' + item.qty).join(' · ')))
+          element('small', status[quote.status] || quote.status), element('p', quote.items.map(item => [displayModel(item.model),window.BYWOPQuote?.describe(item)||item.oe].filter(Boolean).join(' · ') + ' × ' + item.qty).join(' · ')))
         area.append(row)
       })
     } catch (_) { area.textContent = unavailable }

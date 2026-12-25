@@ -27,7 +27,7 @@
   const options=Object.entries(markets).map(([k,v])=>'<option value="'+v.tag+'" '+(k===lang?'selected':'')+'>'+v.name+'</option>').join('')
   bar.innerHTML='<div class="bn-row"><a class="bn-logo" href="'+entry+'"><img alt="BYWOP" src="/brand-wordmark-light.png" width="154" height="31"></a><nav>'+
     group(tr('产品中心','Products'),choices)+factory+group(tr('关于缤元','About us'),about)+support+'</nav><div class="bn-end">'+
-    '<label class="bn-lang">'+(zh?'中文':lang.toUpperCase())+' ⌄<select aria-label="'+tr('语言','Language')+'">'+options+'</select></label>'+
+    '<label class="bn-lang">'+(zh?'中文':lang==='ru'?'РУС':lang.toUpperCase())+' ⌄<select aria-label="'+tr('语言','Language')+'">'+options+'</select></label>'+
     group('<span class="bn-user">'+tr('个人中心','Account')+'</span>',account,'bn-account')+
     '<a class="bn-quote" href="'+url('/quote.html')+'">'+(innerWidth<=540?tr('询价','Quote'):tr('立即询价','Request a quote'))+' <span class="bn-badge" data-quote-count hidden></span><span class="bn-arrow">↗</span></a>'+
     '<details class="bn-mobile"><summary aria-label="'+tr('菜单','Menu')+'">☰</summary><div class="bn-drop">'+choices+factory+about+support+account+'</div></details></div></div>'

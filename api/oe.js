@@ -255,7 +255,7 @@ function detailHtml(d, lang, crossCodesIn, market) {
     ? { zh:'请提供 VIN 核对 SUPER 1.0 EFI 和 GL 1.4 EFI 的具体适配范围。',
         en:'Please provide the VIN to verify fitment for SUPER 1.0 EFI and GL 1.4 EFI.',
         es:'Indique el VIN para confirmar la compatibilidad con SUPER 1.0 EFI y GL 1.4 EFI.',
-        ru:'Пришлите VIN, чтобы уточнить применяемость для SUPER 1.0 EFI и GL 1.4 EFI.' }[market]
+        ru:'Пришлите VIN, чтобы уточнить применяемость для версий Супер 1,0 EFI и GL 1,4 EFI.' }[market]
     : item.note;
   const images = [...new Set([item.img, ...(Array.isArray(d.imgs) ? d.imgs : [])].filter(src => typeof src === 'string' && src))];
   const img = images[0] || '';

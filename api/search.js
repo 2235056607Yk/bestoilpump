@@ -8,7 +8,7 @@ const cross = require('./_lib/cross')
 const { norm: normLang, translatePart, translatePos } = require('./_lib/i18n')
 
 const LIMIT = 50
-const {normText}=require('./_lib/public-index')
+const {normText,ruAliases}=require('./_lib/public-index')
 const {codeKey:normOe,referenceInput,vehicleInput}=require('../languages')
 
 function lev(a, b) {
@@ -113,7 +113,9 @@ module.exports = async function handler(req, res) {
 
   const nq = normOe(q)
   const identifiers = nq && Object.hasOwn(index.codes,nq) ? index.codes[nq].map(i=>data[i]) : []
-  const tq = normText(vehicleInput(lang==='ru' ? referenceInput(q) : q,lang))
+  const input = lang==='ru' ? referenceInput(q) : q
+  const tq = normText(vehicleInput(input,lang))
+  const russian = lang==='ru' && /[а-яё]/i.test(input) ? normText(input) : ''
   const exactSlugs = new Set()
   const crossHitTitle = new Map()
 
@@ -128,7 +130,8 @@ module.exports = async function handler(req, res) {
         exactSlugs.add(d.s)
       }
     } else {
-      const rows = data.map((d,i)=>({d,norm:index.vehicles[i]}))
+      const aliases = russian && ruAliases(data)
+      const rows = data.map((d,i)=>({d,norm:index.vehicles[i],native:aliases && aliases[i]}))
       const rowBySlug = new Map(rows.map((r) => [r.d.s, r]))
       // 1) 精准匹配：任一 OE 码、型号完全一致，或某条适配车型完全一致
       for (const d of data) {
@@ -142,7 +145,7 @@ module.exports = async function handler(req, res) {
         }
         if (!exact && tq) {
           const row = rowBySlug.get(d.s)
-          if (row && row.norm.includes(tq)) exact = true
+          if (row && (row.norm.includes(tq) || (russian && row.native.includes(russian)))) exact = true
         }
         if (exact) { push(d, 0, 1); exactSlugs.add(d.s); continue }
         // 型号 / OE 前缀
@@ -188,6 +191,9 @@ module.exports = async function handler(req, res) {
             const s = similarity(tq, nm)
             if (s > best) best = s
             if (best >= 0.999) break
+          }
+          if (russian && best < 1) for (const nm of row.native) {
+            if (nm) best = Math.max(best,similarity(russian,nm))
           }
           if (best >= 0.45) {
             // 车型命中排在 OE 命中之后

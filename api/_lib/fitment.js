@@ -101,13 +101,23 @@ for(const vehicle of ['LAND ROVER','RENAULT R19','EXPRESS','LAGUNA 2.2','MEGANE'
 }
 const reviewedLabel=(value,lang)=>names.get(value)?.[lang]
 const label=(value,lang)=>reviewedLabel(value,lang)||value
-const displayModel=(d,lang)=>d.model==='五十铃货车'?label(d.model,lang):d.model||''
-function applications(d,lang) {
+// The Russian display table is keyed by whole supplier labels. Never operate on the OE, model or VIN fields.
+const russian = require('./ru-vehicles.json')
+const localized=(value,table)=>Object.hasOwn(table,value)?table[value]:value
+const ruBrand=value=>localized(value,russian.brands)
+const ruVehicle=value=>localized(value,russian.focus)
+const displayModel=(d,lang)=>d.model==='五十铃货车'?(lang==='ru'?'Грузовик Исузу':label(d.model,lang)):d.model||''
+function sourceApplications(d,lang) {
   // A full set of manually entered local applications takes precedence.
   const raw=d.m||[]
   const tr=lang!=='zh'&&d.tr?.[lang]?.m
   return Array.isArray(tr) && tr.length===raw.length && tr.every(x=>typeof x==='string' && x.trim())
     ? tr : raw.map(x=>label(x,lang))
+}
+
+function applications(d,lang){
+  const values=sourceApplications(d,lang)
+  return lang==='ru'?values.map(value=>localized(value,russian.entries)):values
 }
 
 const stepped='15100-78051高边台阶'
@@ -166,5 +176,5 @@ function checkNote(d,lang){
   if(fit.some(s=>s.includes('老款')||s.includes('新君威')||s.includes('新桑塔纳')||s.includes('lNEW SAIL')))return ambiguousYear[lang]
   return ''
 }
-module.exports={reviewedLabel,applications,displayModel,references,missingFit,missingOE,checkNote}
+module.exports={reviewedLabel,sourceApplications,applications,ruBrand,ruVehicle,displayModel,references,missingFit,missingOE,checkNote}
 

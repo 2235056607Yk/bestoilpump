@@ -21,5 +21,8 @@ module.exports = async function adminPage(req, res) {
     return res.status(303).end()
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
-  res.status(200).end(req.method === 'HEAD' ? undefined : readFileSync(path.join(__dirname, 'views', 'admin.html')))
+  if (req.method === 'HEAD') return res.status(200).end()
+  const template = readFileSync(path.join(__dirname, 'views', 'admin.html'), 'utf8')
+  const russian = key(req.query.lang) === 'ru'
+  res.status(200).end(russian ? require('./admin-ru').render(template) : template)
 }

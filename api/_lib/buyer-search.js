@@ -24,7 +24,7 @@ function application(d, item, lang) {
       !d.m?.some(row => row === entry.source ||
         (d.model === 'BY-1159' && row.startsWith(entry.source + ' ')))) return null
 
-  const { vehicle } = entry
+  const vehicle = lang === 'ru' ? require('./fitment').ruVehicle(entry.vehicle) : entry.vehicle
   const name = item.name
   const phrase = lang === 'zh' ? vehicle + ' ' + name
     : name + (lang === 'en' ? ' for ' : lang === 'ru' ? ' для ' : ' para ') + vehicle

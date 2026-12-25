@@ -98,11 +98,30 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   .nb-ctl .del{background:#5a2230;border-color:#7a2b3d;color:#ffd5dd}
   .nb-tag{position:absolute;top:-9px;left:8px;background:#e11d48;color:#fff;font-size:11px;padding:1px 7px;border-radius:6px}
   @media(max-width:700px){.nb-ctl{gap:4px}}
+html:lang(ru) header{flex-wrap:wrap}
+html:lang(ru) .tab,html:lang(ru) .btn{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+html:lang(ru) .grid>*{min-width:0}
+html:lang(ru) #gd-date{min-width:145px}
+html:lang(ru) #gd-filter{min-width:min(225px,100%)}
+html:lang(ru) input,html:lang(ru) select{max-width:100%;min-width:0}
+html:lang(ru) .panel,html:lang(ru) .qbody{overflow-x:auto}
+html:lang(ru) .tabs,html:lang(ru) .qbar{flex-wrap:wrap}
 </style>
-<script src="/ui-i18n.js"></script>
+<script type="application/json" id="admin-labels">{}</script>
+<script>
+  // The server supplies display labels only on the Russian route.
+  const adminRu = document.documentElement.lang === 'ru';
+  const adminLabels = JSON.parse(document.getElementById('admin-labels').textContent);
+  function adminText(key, variant) {
+    if (!adminRu) return key;
+    return variant || (Object.hasOwn(adminLabels, key) ? adminLabels[key] : key);
+  }
+  const adminLogin = adminRu ? '/ru/login?next=%2Fadmin%3Flang%3Dru' : '/login';
+</script>
+<script src="/ui-i18n.js?v=ru2"></script>
 <link rel="stylesheet" href="/google-daily.css">
-<script defer src="/ai-usage.js"></script>
-<script defer src="/google-daily.js"></script>
+<script defer src="/ai-usage.js?v=ru2"></script>
+<script defer src="/google-daily.js?v=ru2"></script>
 </head>
 <body>
 <header>
@@ -189,7 +208,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
       <div class="pager"><button id="quotePrev">上一页</button><button id="quoteNext">下一页</button></div>
     </div>
   </section>
-  <script defer src="/quote-admin.js"></script>
+  <script defer src="/quote-admin.js?v=ru2"></script>
   <section id="tab-users" hidden>
 
     <div class="panel" id="createPanel" hidden>
@@ -230,7 +249,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           <tr><td>C1 贵宾</td><td>只能前台搜索，无后台</td></tr>
         </tbody>
       </table>
-      <p class="muted" style="margin-top:12px">说明：内置账号（2235056607 等）的等级写在部署文件里，需发布时更新；自助注册账号可在“用户与等级”里在线调整。</p>
+      <p class="muted" style="margin-top:12px">说明：内置账号的等级写在部署文件里，需发布时更新；自助注册账号可在“用户与等级”里在线调整。</p>
     </div>
   </section>
   <section id="tab-index" hidden>
@@ -310,7 +329,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
 
   $('logout').addEventListener('click', function () {
-    fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).then(function(){ location.href = '/login'; });
+    fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).then(function(){ location.href = adminLogin; });
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
@@ -329,20 +348,20 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   });
 
   function loadData() {
-    fetch('/api/admin/oe?q=' + encodeURIComponent(q) + '&page=' + page, { credentials: 'same-origin' })
+    fetch('/api/admin/oe?' + (adminRu ? 'lang=ru&' : '') + 'q=' + encodeURIComponent(q) + '&page=' + page, { credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
         if (!x.ok) {
-          if (/登录/.test(x.d.error || '')) { location.href = '/login'; return; }
-          err(x.d.error || '加载失败'); return;
+          if (/登录/.test(x.d.error || '')) { location.href = adminLogin; return; }
+          err(adminText(x.d.error) || adminText('加载失败')); return;
         }
         kvReady = x.d.kv; canEdit = x.d.canEdit;
-        $('stat').textContent = '共 ' + x.d.total + ' 条 · 第 ' + x.d.page + '/' + x.d.pages + ' 页' + (kvReady ? '' : ' · 写操作待开通 KV');
+        $('stat').textContent = adminText('共 ') + x.d.total + adminText(' 条 · 第 ') + x.d.page + '/' + x.d.pages + adminText(' 页') + (kvReady ? '' : adminText(' · 写操作待开通 KV'));
         $('rows').innerHTML = x.d.items.map(function (it) {
-          return '<tr><td>' + esc(it.model||'') + '<br>' + esc(it.oe) + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.position) + '</td>' +
-            '<td class="fit">' + (it.models || []).map(function (m) { return esc('适配' + m); }).join('<br>') + '</td>' +
-            '<td>' + (canEdit ? '<button class="btn danger" data-slug="' + esc(it.slug) + '">删除</button>' : '—') + '</td></tr>';
-        }).join('') || '<tr><td colspan="5" class="muted">没有记录</td></tr>';
+          return '<tr><td>' + esc(it.displayModel || it.model || '') + '<br>' + esc(it.oe) + '</td><td>' + esc(adminText(it.name)) + '</td><td>' + esc(adminText(it.position)) + '</td>' +
+            '<td class="fit">' + (it.models || []).map(function (m) { return esc(adminText('适配') + m); }).join('<br>') + '</td>' +
+            '<td>' + (canEdit ? '<button class="btn danger" data-slug="' + esc(it.slug) + '">'+adminText('删除')+'</button>' : '—') + '</td></tr>';
+        }).join('') || '<tr><td colspan="5" class="muted">'+adminText('没有记录')+'</td></tr>';
         Array.prototype.forEach.call(document.querySelectorAll('#rows button[data-slug]'), function (b) {
           b.addEventListener('click', function () { del(b.getAttribute('data-slug')); });
         });
@@ -356,14 +375,14 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           b.addEventListener('click', function () { page = parseInt(b.getAttribute('data-p'), 10); loadData(); });
         });
       })
-      .catch(function () { err('网络错误'); });
+      .catch(function () { err(adminText('网络错误')); });
   }
 
   function del(slug) {
-    if (!confirm('确认删除 ' + slug + ' ？')) return;
+    if (!confirm(adminText('确认删除 ') + slug + adminText(' ？'))) return;
     fetch('/api/admin/oe?slug=' + encodeURIComponent(slug), { method: 'DELETE', credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (x) { if (x.ok) { flash('已删除 ' + slug); loadData(); } else err(x.d.error || '删除失败'); });
+      .then(function (x) { if (x.ok) { flash(adminText('已删除 ') + slug); loadData(); } else err(adminText(x.d.error) || adminText('删除失败')); });
   }
 
   $('addForm').addEventListener('submit', function (e) {
@@ -372,8 +391,8 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     fetch('/api/admin/oe', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
-        if (x.ok) { flash('已新增 ' + body.oe_code); $('a-oe').value = $('a-name').value = $('a-pos').value = $('a-fit').value = ''; loadData(); }
-        else err(x.d.error || '新增失败');
+        if (x.ok) { flash(adminText('已新增 ') + body.oe_code); $('a-oe').value = $('a-name').value = $('a-pos').value = $('a-fit').value = ''; loadData(); }
+        else err(adminText(x.d.error) || adminText('新增失败'));
       });
   });
 
@@ -389,7 +408,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     var sel = document.getElementById('c-level');
     if (sel && !sel.options.length) {
       sel.innerHTML = (levels || []).map(function (l) {
-        return '<option value="' + l.code + '">' + l.label + '</option>';
+        return '<option value="' + l.code + '">' + adminText(l.label) + '</option>';
       }).join('');
     }
     var btn = document.getElementById('c-btn');
@@ -409,15 +428,15 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           .then(function (x) {
             btn.disabled = false;
             if (x.ok) {
-              note.textContent = '已创建：' + x.d.username + '（' + x.d.roleLabel + '）';
+              note.textContent = adminText('已创建：') + x.d.username + '（' + adminText(x.d.roleLabel) + '）';
               document.getElementById('c-acc').value = '';
               document.getElementById('c-pwd').value = '';
               loadUsers();
             } else {
-              note.textContent = x.d.error || '创建失败';
+              note.textContent = adminText(x.d.error) || adminText('创建失败');
             }
           })
-          .catch(function () { btn.disabled = false; note.textContent = '网络错误'; });
+          .catch(function () { btn.disabled = false; note.textContent = adminText('网络错误'); });
       });
     }
   }
@@ -428,15 +447,15 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     return '<details class="qgroup"' + (open ? ' open' : '') + '>' +
       '<summary><span class="qdate">' + esc(date) + '</span>' +
       '<span class="qsum">' + esc(summary) + '</span>' +
-      '<span class="qstate">展开 / 收起</span>' +
+      '<span class="qstate">'+adminText('展开 / 收起')+'</span>' +
       '<span class="qcaret">▾</span></summary>' +
       '<div class="qbody">' + innerHtml + '</div></details>';
   }
 
   function foldBar(count, unitLabel) {
-    return '<div class="qbar"><span class="muted">共 ' + count + ' ' + unitLabel + '（默认收起，点击日期展开）</span>' +
-      '<button class="btn small" type="button" data-fold="all">全部展开</button>' +
-      '<button class="btn small" type="button" data-fold="none">全部收起</button></div>';
+    return '<div class="qbar"><span class="muted">'+adminText('共 ') + count + ' ' + unitLabel + adminText('（默认收起，点击日期展开）')+'</span>' +
+      '<button class="btn small" type="button" data-fold="all">'+adminText('全部展开')+'</button>' +
+      '<button class="btn small" type="button" data-fold="none">'+adminText('全部收起')+'</button></div>';
   }
 
   function bindFoldBar(box) {
@@ -452,15 +471,15 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   function dateKey(v) {
     var s = String(v || '').replace('T', ' ');
     var m = s.match(/\d{4}-\d{2}-\d{2}/);
-    return m ? m[0] : '未标注日期';
+    return m ? m[0] : adminText('未标注日期');
   }
 
   function renderQueueTable(box, stat, x, engine) {
-    if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(x.d.error || '加载失败') + '</p>'; return; }
+    if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(adminText(x.d.error) || adminText('加载失败')) + '</p>'; return; }
     var st = x.d.stats || {};
-    if (stat) stat.textContent = '累计排队 ' + (st.total || 0) + ' 条，已通知/完成 ' + (st.done || 0) + ' 条';
+    if (stat) stat.textContent = adminText('累计排队 ') + (st.total || 0) + adminText(' 条，已通知/完成 ') + (st.done || 0) + adminText(' 条');
     var batches = x.d.batches || [];
-    if (!batches.length) { box.innerHTML = '<p class="muted">今天 12:00 后会自动生成提交批次。</p>'; return; }
+    if (!batches.length) { box.innerHTML = '<p class="muted">'+adminText('今天 12:00 后会自动生成提交批次。')+'</p>'; return; }
 
     // 同一天可能有多批，合并到同一个日期分组
     var byDate = new Map();
@@ -477,36 +496,36 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         total += b.total || 0; done += b.done || 0;
         var rows = (b.items || []).map(function (it) {
           return '<tr><td style="width:150px"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.oe) + '</a></td>' +
-            '<td>' + esc(it.name || '') + ' ' + esc(it.position || '') + '</td>' +
-            '<td style="width:150px" class="muted">' + (it.done ? (engine === 'bing' ? '已通知' : (it.auto ? '已通知(自动)' : '已通知')) : '待提交') + '</td></tr>';
+            '<td>' + esc(adminText(it.name) || '') + ' ' + esc(adminText(it.position) || '') + '</td>' +
+            '<td style="width:150px" class="muted">' + (it.done ? (engine === 'bing' ? adminText('已通知') : (it.auto ? adminText('已通知(自动)') : adminText('已通知'))) : adminText('待提交')) + '</td></tr>';
         }).join('');
-        return '<table><thead><tr><th>OE 码</th><th>名称 / 位置</th><th>状态</th></tr></thead><tbody>' + rows + '</tbody></table>';
+        return '<table><thead><tr><th>'+adminText('OE 码')+'</th><th>'+adminText('名称 / 位置')+'</th><th>'+adminText('状态')+'</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }).join('');
-      return groupWrap(date, '已完成 ' + done + '/' + total + ' 条', inner, idx === 0);
+      return groupWrap(date, adminText('已完成 ') + done + '/' + total + adminText(' 条'), inner, idx === 0);
     }).join('');
 
-    box.innerHTML = foldBar(byDate.size, '天') + groups;
+    box.innerHTML = foldBar(byDate.size, adminText('天')) + groups;
     bindFoldBar(box);
   }
 
   function loadBingQueue() {
     var box = document.getElementById('bingList'); var stat = document.getElementById('bingStat');
-    if (!box) return; box.innerHTML = '<p class="muted">加载中…</p>';
+    if (!box) return; box.innerHTML = '<p class="muted">'+adminText('加载中…')+'</p>';
     fetch('/api/admin/oe?queue=1&kind=bing', { credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) { renderQueueTable(box, stat, x, 'bing'); })
-      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+      .catch(function () { box.innerHTML = '<p class="muted">'+adminText('网络错误')+'</p>'; });
   }
 
   function renderSuccessList(boxId, kind, title) {
     var box = document.getElementById(boxId); if (!box) return;
-    box.innerHTML = '<p class="muted">加载中…</p>';
+    box.innerHTML = '<p class="muted">'+adminText('加载中…')+'</p>';
     fetch('/api/admin/oe?queue=1&kind=' + encodeURIComponent(kind), { credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
-        if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(x.d.error || '加载失败') + '</p>'; return; }
+        if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(adminText(x.d.error) || adminText('加载失败')) + '</p>'; return; }
         var rows = x.d.rows || [];
-        if (!rows.length) { box.innerHTML = '<p class="muted">暂时没有通过检测的记录。自动任务会持续检查已提交 URL。</p>'; return; }
+        if (!rows.length) { box.innerHTML = '<p class="muted">'+adminText('暂时没有通过检测的记录。自动任务会持续检查已提交 URL。')+'</p>'; return; }
         var byDate = new Map();
         rows.forEach(function (it) {
           var tm = it.crawl_time || it.last_crawled || it.notified_at || it.checked_at || '';
@@ -514,44 +533,44 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           if (!byDate.has(k)) byDate.set(k, []);
           byDate.get(k).push(it);
         });
-        box.innerHTML = '<p class="muted">共 ' + rows.length + ' 条</p>' +
-          foldBar(byDate.size, '天') +
+        box.innerHTML = '<p class="muted">'+adminText('共 ') + rows.length + adminText(' 条')+'</p>' +
+          foldBar(byDate.size, adminText('天')) +
           Array.from(byDate.entries()).map(function (entry, idx) {
             var date = entry[0], list = entry[1];
-            var inner = '<table><thead><tr><th>OE 码</th><th>名称 / 位置</th><th>时间</th></tr></thead><tbody>' + list.map(function (it) {
+            var inner = '<table><thead><tr><th>'+adminText('OE 码')+'</th><th>'+adminText('名称 / 位置')+'</th><th>'+adminText('时间')+'</th></tr></thead><tbody>' + list.map(function (it) {
               var tm = it.crawl_time || it.last_crawled || it.notified_at || it.checked_at || '';
-              return '<tr><td><a href="https://www.bestoilpump.com/oe/' + esc(it.slug) + '/" target="_blank">' + esc(it.oe) + '</a></td><td>' + esc(it.name || '') + ' ' + esc(it.position || '') + '</td><td class="muted">' + esc(String(tm).replace('T',' ').slice(0,19)) + '</td></tr>';
+              return '<tr><td><a href="https://www.bestoilpump.com' + (adminRu ? '/ru' : '') + '/oe/' + esc(it.slug) + '/" target="_blank">' + esc(it.oe) + '</a></td><td>' + esc(adminText(it.name) || '') + ' ' + esc(adminText(it.position) || '') + '</td><td class="muted">' + esc(String(tm).replace('T',' ').slice(0,19)) + '</td></tr>';
             }).join('') + '</tbody></table>';
-            return groupWrap(date, list.length + ' 条记录', inner, idx === 0);
+            return groupWrap(date, list.length + adminText(' 条记录'), inner, idx === 0);
           }).join('');
         bindFoldBar(box);
       })
-      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+      .catch(function () { box.innerHTML = '<p class="muted">'+adminText('网络错误')+'</p>'; });
   }
 
   function loadGoogleCrawled() { renderSuccessList('googleCrawledList', 'google-crawled', 'Google'); }
   function loadGoogleInspection() {
     var box = $('googleInspectionList'), stat = $('googleInspectionStat');
     if (!box) return;
-    box.innerHTML = '<p class="muted">加载中…</p>';
+    box.innerHTML = '<p class="muted">'+adminText('加载中…')+'</p>';
     fetch('/api/admin/oe?queue=1&kind=google-inspection', { credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
-        if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(x.d.error || '加载失败') + '</p>'; return; }
+        if (!x.ok) { box.innerHTML = '<p class="muted">' + esc(adminText(x.d.error) || adminText('加载失败')) + '</p>'; return; }
         var s = x.d.stats || {}, rows = x.d.rows || [];
-        stat.textContent = '已检测 ' + (s.checked || 0) + ' 条｜已抓取 ' + (s.crawled || 0) + ' 条｜已收录（PASS）' + (s.indexed || 0) + ' 条｜Google 未发现 ' + (s.unknown || 0) + ' 条｜检测错误 ' + (s.errors || 0) + ' 条' + (s.latest_check ? '｜最近检查 ' + String(s.latest_check).replace('T', ' ').slice(0,19) : '');
-        if (!rows.length) { box.innerHTML = '<p class="muted">此处暂无历史检测记录。每日任务结果请查看「Google 每日报表」。</p>'; return; }
+        stat.textContent = adminText('已检测 ') + (s.checked || 0) + adminText(' 条｜已抓取 ') + (s.crawled || 0) + adminText(' 条｜已收录（PASS）') + (s.indexed || 0) + adminText(' 条｜Google 未发现 ') + (s.unknown || 0) + adminText(' 条｜检测错误 ') + (s.errors || 0) + adminText(' 条') + (s.latest_check ? adminText('｜最近检查 ') + String(s.latest_check).replace('T', ' ').slice(0,19) : '');
+        if (!rows.length) { box.innerHTML = '<p class="muted">'+adminText('此处暂无历史检测记录。每日任务结果请查看「Google 每日报表」。')+'</p>'; return; }
         function badge(text, bad) { return '<span style="display:inline-block;padding:2px 7px;border-radius:5px;font-size:12px;color:' + (bad ? '#ffb4b4' : '#bde7c4') + ';background:' + (bad ? '#522332' : '#1d4935') + '">' + esc(text || '—') + '</span>'; }
-        box.innerHTML = '<table><thead><tr><th>OE 码</th><th>Google 状态</th><th>抓取 / 检测时间</th></tr></thead><tbody>' + rows.map(function (it) {
+        box.innerHTML = '<table><thead><tr><th>'+adminText('OE 码')+'</th><th>'+adminText('Google 状态')+'</th><th>'+adminText('抓取 / 检测时间')+'</th></tr></thead><tbody>' + rows.map(function (it) {
           var unknown = it.coverage_state === 'URL is unknown to Google';
           var bad = !!it.error || unknown || (it.verdict && it.verdict !== 'PASS');
-          var state = it.error ? ('检测错误：' + it.error) : (it.coverage_state || '状态未返回');
-          var detail = (it.verdict ? ' verdict=' + it.verdict : '') + (it.fetch_state ? '｜抓取=' + it.fetch_state : '') + (it.robots_state ? '｜robots=' + it.robots_state : '');
+          var state = it.error ? (adminText('检测错误：') + it.error) : (adminText(it.coverage_state) || adminText('状态未返回'));
+          var detail = (it.verdict ? adminText(' verdict=') + adminText(it.verdict) : '') + (it.fetch_state ? adminText('｜抓取=') + adminText(it.fetch_state) : '') + (it.robots_state ? adminText('｜robots=') + adminText(it.robots_state) : '');
           var tm = it.crawl_time || it.inspected_at || '';
-          return '<tr><td><a href="https://www.bestoilpump.com/oe/' + esc(it.slug) + '/" target="_blank">' + esc(it.oe) + '</a></td><td>' + badge(state, bad) + '<div class="muted" style="margin-top:4px">' + esc(detail) + '</div></td><td class="muted">' + esc(String(tm).replace('T',' ').slice(0,19)) + '</td></tr>';
+          return '<tr><td><a href="https://www.bestoilpump.com' + (adminRu ? '/ru' : '') + '/oe/' + esc(it.slug) + '/" target="_blank">' + esc(it.oe) + '</a></td><td>' + badge(state, bad) + '<div class="muted" style="margin-top:4px">' + esc(detail) + '</div></td><td class="muted">' + esc(String(tm).replace('T',' ').slice(0,19)) + '</td></tr>';
         }).join('') + '</tbody></table>';
       })
-      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+      .catch(function () { box.innerHTML = '<p class="muted">'+adminText('网络错误')+'</p>'; });
   }
   function loadBingIndexed() { renderSuccessList('bingIndexedList', 'bing-indexed', 'Bing'); }
 
@@ -559,25 +578,25 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     var box = document.getElementById('idxList');
     var stat = document.getElementById('idxStat');
     if (!box) return;
-    box.innerHTML = '<p class="muted">加载中…</p>';
+    box.innerHTML = '<p class="muted">'+adminText('加载中…')+'</p>';
     fetch('/api/admin/oe?queue=1', { credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
         if (!x.ok) {
           if (/A 级/.test(x.d.error || '')) {
-            box.innerHTML = '<p class="muted">仅 A 级权限可查看索引队列。</p>';
+            box.innerHTML = '<p class="muted">'+adminText('仅 A 级权限可查看索引队列。')+'</p>';
             var btn = document.getElementById('tabIndexBtn');
             if (btn) btn.hidden = true;
             return;
           }
-          box.innerHTML = '<p class="muted">' + esc(x.d.error || '加载失败') + '</p>';
+          box.innerHTML = '<p class="muted">' + esc(adminText(x.d.error) || adminText('加载失败')) + '</p>';
           return;
         }
         var st = x.d.stats || {};
-        stat.textContent = '累计排队 ' + (st.total || 0) + ' 条，已完成 ' + (st.done || 0) + ' 条';
+        stat.textContent = adminText('累计排队 ') + (st.total || 0) + adminText(' 条，已完成 ') + (st.done || 0) + adminText(' 条');
         var batches = x.d.batches || [];
         if (!batches.length) {
-          box.innerHTML = '<p class="muted">今天 12:00 后会自动生成第一批 10 条。</p>';
+          box.innerHTML = '<p class="muted">'+adminText('今天 12:00 后会自动生成第一批 10 条。')+'</p>';
           return;
         }
         var byDate = new Map();
@@ -586,7 +605,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           if (!byDate.has(k)) byDate.set(k, []);
           byDate.get(k).push(b);
         });
-        box.innerHTML = foldBar(byDate.size, '天') + Array.from(byDate.entries()).map(function (entry, idx) {
+        box.innerHTML = foldBar(byDate.size, adminText('天')) + Array.from(byDate.entries()).map(function (entry, idx) {
           var date = entry[0], list = entry[1];
           var total = 0, doneN = 0;
           var inner = list.map(function (b) {
@@ -595,26 +614,26 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
               return '<tr>' +
                 '<td style="width:46px"><input type="checkbox" data-slug="' + esc(it.slug) + '"' + (it.done ? ' checked' : '') + '></td>' +
                 '<td style="width:150px"><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.oe) + '</a></td>' +
-                '<td>' + esc(it.name || '') + ' ' + esc(it.position || '') + '</td>' +
-                '<td style="width:150px"><a href="' + esc(it.gsc) + '" target="_blank" rel="noopener">打开GSC</a>' +
-                ' <button class="btn small" data-copy="' + esc(it.url) + '">复制URL</button></td>' +
-                '<td style="width:90px" class="muted">' + (it.done ? (it.auto ? '已自动提交' : '已完成') : '待提交') + '</td>' +
+                '<td>' + esc(adminText(it.name) || '') + ' ' + esc(adminText(it.position) || '') + '</td>' +
+                '<td style="width:150px"><a href="' + esc(it.gsc) + '" target="_blank" rel="noopener">'+adminText('打开GSC')+'</a>' +
+                ' <button class="btn small" data-copy="' + esc(it.url) + '">'+adminText('复制URL')+'</button></td>' +
+                '<td style="width:90px" class="muted">' + (it.done ? (it.auto ? adminText('已自动提交') : adminText('已完成')) : adminText('待提交')) + '</td>' +
                 '</tr>';
             }).join('');
-            return '<table><thead><tr><th>完成</th><th>OE 码</th><th>名称 / 位置</th><th>GSC</th><th>状态</th></tr></thead><tbody>' + rows + '</tbody></table>';
+            return '<table><thead><tr><th>'+adminText('完成')+'</th><th>'+adminText('OE 码')+'</th><th>'+adminText('名称 / 位置')+'</th><th>GSC</th><th>'+adminText('状态')+'</th></tr></thead><tbody>' + rows + '</tbody></table>';
           }).join('');
-          return groupWrap(date, '已完成 ' + doneN + '/' + total + ' 条', inner, idx === 0);
+          return groupWrap(date, adminText('已完成 ') + doneN + '/' + total + adminText(' 条'), inner, idx === 0);
         }).join('');
         bindFoldBar(box);
 
         Array.prototype.forEach.call(box.querySelectorAll('button[data-copy]'), function (b) {
           b.addEventListener('click', function () {
             var url = b.getAttribute('data-copy');
-            var done = function () { b.textContent = '已复制'; setTimeout(function () { b.textContent = '复制URL'; }, 1500); };
+            var done = function () { b.textContent = adminText('已复制'); setTimeout(function () { b.textContent = adminText('复制URL'); }, 1500); };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt('复制这个网址', url); });
+              navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt(adminText('复制这个网址'), url); });
             } else {
-              window.prompt('复制这个网址', url);
+              window.prompt(adminText('复制这个网址'), url);
             }
           });
         });
@@ -629,15 +648,15 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
             }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
               .then(function (y) {
                 cb.disabled = false;
-                if (!y.ok) { cb.checked = !cb.checked; err(y.d.error || '保存失败'); return; }
-                flash((cb.checked ? '已标记完成：' : '已取消完成：') + slug);
+                if (!y.ok) { cb.checked = !cb.checked; err(adminText(y.d.error) || adminText('保存失败')); return; }
+                flash((cb.checked ? adminText('已标记完成：') : adminText('已取消完成：')) + slug);
                 loadIndexQueue();
               })
-              .catch(function () { cb.disabled = false; err('网络错误'); });
+              .catch(function () { cb.disabled = false; err(adminText('网络错误')); });
           });
         });
       })
-      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+      .catch(function () { box.innerHTML = '<p class="muted">'+adminText('网络错误')+'</p>'; });
   }
 
 
@@ -654,7 +673,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         URL.revokeObjectURL(url);
         resolve(cv.toDataURL('image/jpeg', quality || 0.82));
       };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error(adminText('图片读取失败'))); };
       img.src = url;
     });
   }
@@ -662,34 +681,34 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
   function loadNewsAdmin() {
     var box = document.getElementById('newsAdminList');
     if (!box) return;
-    box.innerHTML = '<p class="muted">加载中…</p>';
+    box.innerHTML = '<p class="muted">'+adminText('加载中…')+'</p>';
     fetch('/api/parts?page=news&json=1', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (!d || !d.ok) { box.innerHTML = '<p class="muted">加载失败</p>'; return; }
-        if (!d.staff) { box.innerHTML = '<p class="muted">仅 B 级及以上可发布新闻</p>'; return; }
+        if (!d || !d.ok) { box.innerHTML = '<p class="muted">'+adminText('加载失败')+'</p>'; return; }
+        if (!d.staff) { box.innerHTML = '<p class="muted">'+adminText('仅 B 级及以上可发布新闻')+'</p>'; return; }
         var items = d.items || [];
-        if (!items.length) { box.innerHTML = '<p class="muted">还没有发布任何新闻。</p>'; return; }
-        box.innerHTML = '<table><thead><tr><th>标题</th><th style="width:110px">日期</th><th style="width:150px">操作</th></tr></thead><tbody>' +
+        if (!items.length) { box.innerHTML = '<p class="muted">'+adminText('还没有发布任何新闻。')+'</p>'; return; }
+        box.innerHTML = '<table><thead><tr><th>'+adminText('标题')+'</th><th style="width:110px">'+adminText('日期')+'</th><th style="width:150px">'+adminText('操作')+'</th></tr></thead><tbody>' +
           items.map(function (x) {
             return '<tr><td>' + esc(x.title) + '</td><td class="muted">' + esc(String(x.created).slice(0, 10)) + '</td>' +
-              '<td><a class="btn small" href="' + esc(x.url) + '" target="_blank" rel="noopener">查看</a> ' +
-              '<button class="btn danger" data-del-news="' + x.id + '">删除</button></td></tr>';
+              '<td><a class="btn small" href="' + esc(x.url) + '" target="_blank" rel="noopener">'+adminText('查看')+'</a> ' +
+              '<button class="btn danger" data-del-news="' + x.id + '">'+adminText('删除')+'</button></td></tr>';
           }).join('') + '</tbody></table>';
         Array.prototype.forEach.call(box.querySelectorAll('[data-del-news]'), function (b) {
           b.addEventListener('click', function () {
-            if (!confirm('确定删除这条新闻？')) return;
+            if (!confirm(adminText('确定删除这条新闻？'))) return;
             fetch('/api/parts?page=news&delete=1', {
               method: 'POST', credentials: 'same-origin',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ id: Number(b.getAttribute('data-del-news')) })
             }).then(function (r) { return r.json(); })
-              .then(function (y) { if (y.ok) { flash('已删除'); loadNewsAdmin(); } else { err(y.error || '删除失败'); } })
-              .catch(function () { err('网络错误'); });
+              .then(function (y) { if (y.ok) { flash(adminText('已删除')); loadNewsAdmin(); } else { err(adminText(y.error) || adminText('删除失败')); } })
+              .catch(function () { err(adminText('网络错误')); });
           });
         });
       })
-      .catch(function () { box.innerHTML = '<p class="muted">网络错误</p>'; });
+      .catch(function () { box.innerHTML = '<p class="muted">'+adminText('网络错误')+'</p>'; });
   }
 
   (function newsBlockEditor() {
@@ -710,7 +729,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
       if (!blocks.length) return;
       blocks.forEach(function (b, i) {
         var wrap = el('div', 'nb-block');
-        wrap.appendChild(el('span', 'nb-tag', b.type === 'text' ? '文字' : '图片'));
+        wrap.appendChild(el('span', 'nb-tag', b.type === 'text' ? adminText('文字') : adminText('图片')));
 
         if (b.type === 'imagetext') {
           var side = b.side === 'right' ? 'right' : 'left';
@@ -723,7 +742,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           im.style.cssText = 'width:100%;display:block;border-radius:8px';
           fig.appendChild(im);
           var capI = el('input');
-          capI.placeholder = '图片说明（选填）';
+          capI.placeholder = adminText('图片说明（选填）');
           capI.value = b.caption || '';
           capI.style.cssText = 'width:100%;margin-top:6px;padding:5px 7px;border-radius:6px;border:1px solid #33333a;background:#101012;color:#f2f2f3;font-size:11.5px';
           capI.addEventListener('input', function () { b.caption = capI.value; });
@@ -732,7 +751,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
 
           var preview = el('div');
           preview.style.cssText = 'color:#d5d5dd;font-size:14px;line-height:1.8;min-height:40px;white-space:pre-wrap';
-          preview.textContent = b.text || '（在这里输入文字，会显示在图片旁边）';
+          preview.textContent = b.text || adminText('（在这里输入文字，会显示在图片旁边）');
           preview.style.opacity = b.text ? '1' : '0.5';
           wrap.appendChild(preview);
 
@@ -743,11 +762,11 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           var ta = el('textarea');
           ta.value = b.text || '';
           ta.maxLength = 5000;
-          ta.placeholder = '在这里输入要显示在图片旁边的文字';
+          ta.placeholder = adminText('在这里输入要显示在图片旁边的文字');
           ta.style.marginTop = '8px';
           ta.addEventListener('input', function () {
             b.text = ta.value;
-            preview.textContent = b.text || '（在这里输入文字，会显示在图片旁边）';
+            preview.textContent = b.text || adminText('（在这里输入文字，会显示在图片旁边）');
             preview.style.opacity = b.text ? '1' : '0.5';
           });
           wrap.appendChild(ta);
@@ -775,7 +794,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           wrap.appendChild(img);
 
           var cap = el('input');
-          cap.placeholder = '图片说明（选填）';
+          cap.placeholder = adminText('图片说明（选填）');
           cap.value = b.caption || '';
           cap.style.cssText = 'width:100%;margin-top:8px;padding:6px 8px;border-radius:6px;border:1px solid #33333a;background:#101012;color:#f2f2f3;font-size:12.5px;clear:both';
           cap.addEventListener('input', function () { b.caption = cap.value; });
@@ -785,13 +804,13 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         var ctl = el('div', 'nb-ctl');
         if (b.type !== 'imagetext') {
           var selA = el('select');
-          [['left', '左对齐'], ['center', '居中'], ['right', '右对齐']].forEach(function (o) {
+          [['left', adminText('左对齐')], ['center', adminText('居中')], ['right', adminText('右对齐')]].forEach(function (o) {
             var op = el('option'); op.value = o[0]; op.textContent = o[1];
             if ((b.align || 'left') === o[0]) op.selected = true;
             selA.appendChild(op);
           });
           selA.addEventListener('change', function () { b.align = selA.value; render(); });
-          ctl.appendChild(el('span', '', '对齐'));
+          ctl.appendChild(el('span', '', adminText('对齐')));
           ctl.appendChild(selA);
         }
 
@@ -804,12 +823,12 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           var num2 = el('span', '', (b.width || 35) + '%');
           num2.style.cssText = 'min-width:38px;display:inline-block;text-align:right';
           range2.addEventListener('input', function () { b.width = Number(range2.value); num2.textContent = b.width + '%'; render(); });
-          ctl.appendChild(el('span', '', '图片大小'));
+          ctl.appendChild(el('span', '', adminText('图片大小')));
           ctl.appendChild(range2);
           ctl.appendChild(num2);
 
           var selS = el('select');
-          [['left', '图在左，文字在右'], ['right', '图在右，文字在左']].forEach(function (o) {
+          [['left', adminText('图在左，文字在右')], ['right', adminText('图在右，文字在左')]].forEach(function (o) {
             var op = el('option'); op.value = o[0]; op.textContent = o[1];
             if ((b.side || 'left') === o[0]) op.selected = true;
             selS.appendChild(op);
@@ -831,19 +850,19 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
             var im = wrap.querySelector('img');
             if (im) { im.style.width = b.width + '%'; im.style.maxWidth = b.width + '%'; }
           });
-          ctl.appendChild(el('span', '', '大小'));
+          ctl.appendChild(el('span', '', adminText('大小')));
           ctl.appendChild(range);
           ctl.appendChild(num);
 
           // 浮动：与文字同行
           var selF = el('select');
-          [['none', '独占一行'], ['left', '左浮动（文字绕右）'], ['right', '右浮动（文字绕左）']].forEach(function (o) {
+          [['none', adminText('独占一行')], ['left', adminText('左浮动（文字绕右）')], ['right', adminText('右浮动（文字绕左）')]].forEach(function (o) {
             var op = el('option'); op.value = o[0]; op.textContent = o[1];
             if (((b.float || 'none') === o[0])) op.selected = true;
             selF.appendChild(op);
           });
           selF.addEventListener('change', function () { b.float = selF.value; render(); });
-          ctl.appendChild(el('span', '', '排版'));
+          ctl.appendChild(el('span', '', adminText('排版')));
           ctl.appendChild(selF);
         } else {
           var selW = el('select');
@@ -853,7 +872,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
             selW.appendChild(op);
           });
           selW.addEventListener('change', function () { b.width = Number(selW.value); render(); });
-          ctl.appendChild(el('span', '', '宽度'));
+          ctl.appendChild(el('span', '', adminText('宽度')));
           ctl.appendChild(selW);
         }
 
@@ -863,7 +882,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         var down = el('button', '', '↓');
         down.type = 'button';
         down.addEventListener('click', function () { if (i < blocks.length - 1) { var t = blocks[i + 1]; blocks[i + 1] = blocks[i]; blocks[i] = t; render(); } });
-        var del = el('button', 'del', '删除');
+        var del = el('button', 'del', adminText('删除'));
         del.type = 'button';
         del.addEventListener('click', function () { blocks.splice(i, 1); render(); });
         ctl.appendChild(up); ctl.appendChild(down); ctl.appendChild(del);
@@ -889,7 +908,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
               var m2 = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
               blocks.push({ type: 'imagetext', image: dataUrl, imageType: m2 ? m2[1] : 'image/jpeg', side: 'left', width: 35, caption: '', text: '' });
               render();
-            }).catch(function (e) { alert(e.message || '图片读取失败'); });
+            }).catch(function (e) { alert(e.message || adminText('图片读取失败')); });
           });
           input2.click();
         } else {
@@ -903,7 +922,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
               var m = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
               blocks.push({ type: 'image', image: dataUrl, imageType: m ? m[1] : 'image/jpeg', align: 'center', width: 100, float: 'none', caption: '' });
               render();
-            }).catch(function (e) { alert(e.message || '图片读取失败'); });
+            }).catch(function (e) { alert(e.message || adminText('图片读取失败')); });
           });
           input.click();
         }
@@ -916,10 +935,10 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
       var msg = document.getElementById('n-msg');
       var btn = document.getElementById('n-submit');
       var usable = blocks.filter(function (b) { if (b.type === 'image') return !!b.image; if (b.type === 'imagetext') return !!b.image && String(b.text || '').trim(); return (b.text || '').trim(); });
-      if (!title) { msg.textContent = '请填写标题'; return; }
-      if (!usable.length) { msg.textContent = '请至少添加一个文字或图片块'; return; }
+      if (!title) { msg.textContent = adminText('请填写标题'); return; }
+      if (!usable.length) { msg.textContent = adminText('请至少添加一个文字或图片块'); return; }
       btn.disabled = true;
-      msg.textContent = '发布中…';
+      msg.textContent = adminText('发布中…');
       fetch('/api/parts?page=news', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
@@ -928,14 +947,14 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         .then(function (y) {
           btn.disabled = false;
           if (y.ok) {
-            msg.textContent = '发布成功';
+            msg.textContent = adminText('发布成功');
             document.getElementById('n-title').value = '';
             blocks = [];
             render();
             loadNewsAdmin();
-          } else { msg.textContent = y.error || '发布失败'; }
+          } else { msg.textContent = adminText(y.error) || adminText('发布失败'); }
         })
-        .catch(function (e2) { btn.disabled = false; msg.textContent = e2.message || '网络错误'; });
+        .catch(function (e2) { btn.disabled = false; msg.textContent = e2.message || adminText('网络错误'); });
     });
 
     // 首次显示该页签时清空提示
@@ -946,10 +965,10 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     fetch('/api/admin/users', { credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
-        if (!x.ok) { if (/登录/.test(x.d.error || '')) { location.href = '/login'; return; } err(x.d.error || '加载失败'); return; }
+        if (!x.ok) { if (/登录/.test(x.d.error || '')) { location.href = adminLogin; return; } err(adminText(x.d.error) || adminText('加载失败')); return; }
         levels = x.d.levels || []; isConsole = x.d.canEdit; canRemark = !!x.d.canRemark; canSeeRemark = !!x.d.canSeeRemark;
         setupCreate(x.d.creatableLevels || [], !!x.d.canCreate);
-        $('who') .textContent = x.d.me.username + ' · ' + x.d.me.roleLabel;
+        $('who') .textContent = x.d.me.username + ' · ' + adminText(x.d.me.roleLabel);
         var btnNews = document.getElementById('tabNewsBtn');
         if (btnNews) {
           var r = String(x.d.me.role || '');
@@ -958,31 +977,31 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         }
         $('urows').innerHTML = (x.d.users || []).map(function (u) {
           var opts = levels.map(function (l) {
-            return '<option value="' + l.code + '"' + (l.role === u.role ? ' selected' : '') + '>' + l.label + '</option>';
+            return '<option value="' + l.code + '"' + (l.role === u.role ? ' selected' : '') + '>' + adminText(l.label) + '</option>';
           }).join('');
           var ctrl = isConsole
             ? '<select data-u="' + esc(u.username) + '">' + opts + '</select>'
-            : '<span class="muted">' + esc(u.roleLabel) + '</span>';
+            : '<span class="muted">' + esc(adminText(u.roleLabel)) + '</span>';
           var remarkCell;
           if (!canSeeRemark) {
             remarkCell = '<span class="muted">—</span>';
           } else if (canRemark) {
-            remarkCell = '<input class="remark-in" data-r="' + esc(u.username) + '" maxlength="100" value="' + esc(u.remark || '') + '" placeholder="点此填写备注">' +
-              '<button class="btn small remark-save" data-r="' + esc(u.username) + '">保存</button>';
+            remarkCell = '<input class="remark-in" data-r="' + esc(u.username) + '" maxlength="100" value="' + esc(u.remark || '') + '" placeholder="'+adminText('点此填写备注')+'">' +
+              '<button class="btn small remark-save" data-r="' + esc(u.username) + '">'+adminText('保存')+'</button>';
           } else {
             remarkCell = esc(u.remark || '') || '<span class="muted">—</span>';
           }
           var ops = '—';
           if (canRemark) {
               if (u.source !== 'builtin') {
-              ops = '<button class="btn small" data-act="toggle" data-u="' + esc(u.username) + '" data-active="' + (u.active ? '1' : '0') + '">' + (u.active ? '停用' : '启用') + '</button>' +
-                '<button class="btn danger" data-act="del" data-u="' + esc(u.username) + '">删除</button>';
+              ops = '<button class="btn small" data-act="toggle" data-u="' + esc(u.username) + '" data-active="' + (u.active ? '1' : '0') + '">' + (u.active ? adminText('停用') : adminText('启用')) + '</button>' +
+                '<button class="btn danger" data-act="del" data-u="' + esc(u.username) + '">'+adminText('删除')+'</button>';
             } else {
-              ops = '<span class="muted">内置不可停用</span>';
+              ops = '<span class="muted">'+adminText('内置不可停用')+'</span>';
             }
           }
-          return '<tr><td>' + esc(u.username) + '</td><td>' + remarkCell + '</td><td>' + esc(u.roleLabel) + '</td><td>' + ctrl + '</td>' +
-            '<td>' + (u.active ? '启用' : '停用') + '</td><td class="muted">' + (u.source === 'builtin' ? '内置' : u.source === 'admin' ? '后台创建' : '自助注册') + (u.createdAt ? ' · ' + esc(u.createdAt.slice(0, 10)) : '') + '</td>' +
+          return '<tr><td>' + esc(u.username) + '</td><td>' + remarkCell + '</td><td>' + esc(adminText(u.roleLabel)) + '</td><td>' + ctrl + '</td>' +
+            '<td>' + (u.active ? adminText('启用','Активна') : adminText('停用','Отключена')) + '</td><td class="muted">' + (u.source === 'builtin' ? adminText('内置') : u.source === 'admin' ? adminText('后台创建') : adminText('自助注册')) + (u.createdAt ? ' · ' + esc(u.createdAt.slice(0, 10)) : '') + '</td>' +
             '<td class="ops">' + ops + '</td></tr>';
         }).join('');
 
@@ -991,19 +1010,19 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
             var name = b.getAttribute('data-u');
             var act = b.getAttribute('data-act');
             if (act === 'del') {
-              if (!confirm('确认删除账号 ' + name + ' ？删除后不可恢复')) return;
+              if (!confirm(adminText('确认删除账号 ') + name + adminText(' ？删除后不可恢复'))) return;
               b.disabled = true;
               fetch('/api/admin/users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', username: name }) })
                 .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-                .then(function (y) { b.disabled = false; if (y.ok) { flash('已删除：' + name); loadUsers(); } else err(y.d.error || '删除失败'); })
-                .catch(function () { b.disabled = false; err('网络错误'); });
+                .then(function (y) { b.disabled = false; if (y.ok) { flash(adminText('已删除：') + name); loadUsers(); } else err(adminText(y.d.error) || adminText('删除失败')); })
+                .catch(function () { b.disabled = false; err(adminText('网络错误')); });
             } else {
               var nextActive = b.getAttribute('data-active') === '1' ? false : true;
               b.disabled = true;
               fetch('/api/admin/users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'setActive', username: name, active: nextActive }) })
                 .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-                .then(function (y) { b.disabled = false; if (y.ok) { flash((nextActive ? '已启用：' : '已停用：') + name); loadUsers(); } else err(y.d.error || '操作失败'); })
-                .catch(function () { b.disabled = false; err('网络错误'); });
+                .then(function (y) { b.disabled = false; if (y.ok) { flash((nextActive ? adminText('已启用：') : adminText('已停用：')) + name); loadUsers(); } else err(adminText(y.d.error) || adminText('操作失败')); })
+                .catch(function () { b.disabled = false; err(adminText('网络错误')); });
             }
           });
         });
@@ -1015,45 +1034,46 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
             b.disabled = true;
             fetch('/api/admin/users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'remark', username: name, remark: val }) })
               .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-              .then(function (y) { b.disabled = false; if (y.ok) flash('备注已保存：' + name); else err(y.d.error || '保存失败'); })
-              .catch(function () { b.disabled = false; err('网络错误'); });
+              .then(function (y) { b.disabled = false; if (y.ok) flash(adminText('备注已保存：') + name); else err(adminText(y.d.error) || adminText('保存失败')); })
+              .catch(function () { b.disabled = false; err(adminText('网络错误')); });
           });
         });
         Array.prototype.forEach.call(document.querySelectorAll('#urows select'), function (s) {
           s.addEventListener('change', function () {
             fetch('/api/admin/users', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: s.getAttribute('data-u'), level: s.value }) })
               .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-              .then(function (y) { if (y.ok) { flash('已修改 ' + y.d.username + ' 为 ' + y.d.roleLabel); loadUsers(); } else err(y.d.error || '修改失败'); });
+              .then(function (y) { if (y.ok) { flash(adminText('已修改 ') + y.d.username + adminText(' 为 ') + adminText(y.d.roleLabel)); loadUsers(); } else err(adminText(y.d.error) || adminText('修改失败')); });
           });
         });
-        $('lrows').innerHTML = levels.map(function (l) { return '<tr><td>' + esc(l.label) + '</td><td>' + esc(l.code) + '</td><td>' + esc(l.desc) + '</td></tr>'; }).join('');
-        $('unote').textContent = x.d.kv ? '' : '提示：尚未开通 Vercel KV，自助注册与在线改等级不可用。';
+        $('lrows').innerHTML = levels.map(function (l) { return '<tr><td>' + esc(adminText(l.label)) + '</td><td>' + esc(l.code) + '</td><td>' + esc(adminText(l.desc)) + '</td></tr>'; }).join('');
+        $('unote').textContent = x.d.kv ? '' : adminText('提示：尚未开通 Vercel KV，自助注册与在线改等级不可用。');
       })
-      .catch(function () { err('网络错误'); });
+      .catch(function () { err(adminText('网络错误')); });
   }
 
   // 首屏：确认登录与权限
   fetch('/api/me', { credentials: 'same-origin' })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (!d || !d.user) { location.href = '/login'; return; }
-      $('who').textContent = d.user.username + ' · ' + d.user.roleLabel;
+      if (!d || !d.user) { location.href = adminLogin; return; }
+      $('who').textContent = d.user.username + ' · ' + adminText(d.user.roleLabel);
       $('aiUsage').hidden=d.user.role!=='console';
       $('quoteTab').hidden = !d.user.admin;
-      if (!d.user.admin) { err('该账号没有后台权限（需要 A1/A2/B1）'); }
+      if (!d.user.admin) { err(adminText('该账号没有后台权限（需要 A1/A2/B1）')); }
       if(['console','owner'].includes(d.user.role)){
         $('googleDaily').hidden=false;
         $('googleDaily').click();
       }
       loadData();
     })
-    .catch(function () { location.href = '/login'; });
+    .catch(function () { location.href = adminLogin; });
 })();
 </script>
 
   <script>
   (function () {
     function t(key, vars) {
+      if (adminRu && key === 'uploadFail') return 'Не удалось выполнить операцию. ';
       if (window.ZJL_UI) return ZJL_UI.t(key, vars);
       return key;
     }
@@ -1080,14 +1100,14 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
     function send(file) {
       if (!file || uploading) return;
       if (!/\.xlsx$/i.test(file.name)) {
-        say(t('uploadFail') + ' .xlsx only', true);
+        say(t('uploadFail') + adminText(' .xlsx only'), true);
         return;
       }
-      if(file.size>3*1024*1024){say('单次文件上限为 3 MB，请拆分表格。',true);return;}
+      if(file.size>3*1024*1024){say(adminText('单次文件上限为 3 MB，请拆分表格。'),true);return;}
       uploading=true;
-      say('正在核对型号并写入…');
+      say(adminText('正在核对型号并写入…'));
       var reader = new FileReader();
-      reader.onerror=reader.onabort=function(){uploading=false;say('文件读取失败，请重新选择。',true);};
+      reader.onerror=reader.onabort=function(){uploading=false;say(adminText('文件读取失败，请重新选择。'),true);};
       reader.onload = function () {
         var b64 = String(reader.result || '').split(',')[1] || '';
         fetch('/api/admin/oe-upload', {
@@ -1097,12 +1117,12 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
           body: JSON.stringify({ filename: file.name, dataBase64: b64 })
         }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
           .then(function (x) {
-            if (!x.ok) { say(t('uploadFail') + (x.d && x.d.error ? x.d.error : ''), true); return; }
+            if (!x.ok) { say(t('uploadFail') + (x.d && x.d.error ? adminText(x.d.error) : ''), true); return; }
             var d=x.d;
-            say(['新增 '+d.added+' · 更新 '+d.updated+' · 跳过 '+d.skipped].concat(d.errors||[]).join('\n'),!!d.errors.length);
+            say([adminText('新增 ')+d.added+adminText(' · 更新 ')+d.updated+adminText(' · 跳过 ')+d.skipped].concat((d.errors||[]).map(s => adminText(s))).join('\n'),!!d.errors.length);
             document.dispatchEvent(new Event('bywop:import'));
           })
-          .catch(function () { say('未收到导入回执，请刷新核对。', true); })
+          .catch(function () { say(adminText('未收到导入回执，请刷新核对。'), true); })
           .finally(function(){uploading=false;});
       };
       reader.readAsDataURL(file);
@@ -1121,7 +1141,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
       box.addEventListener(ev, function (e) { e.preventDefault(); box.classList.remove('over'); });
     });
     box.addEventListener('drop', function (e) {
-      if(e.dataTransfer.files.length!==1){say('每次请拖入一份 XLSX 文件。',true);return;}
+      if(e.dataTransfer.files.length!==1){say(adminText('每次请拖入一份 XLSX 文件。'),true);return;}
       var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       send(f);
     });
@@ -1154,7 +1174,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
             body: JSON.stringify({ limit: 1 })
           });
           var d = await r.json();
-          if (!r.ok) { if (transText) transText.textContent = t('uploadFail') + (d.error || ''); break; }
+          if (!r.ok) { if (transText) transText.textContent = t('uploadFail') + (adminText(d.error) || ''); break; }
           if (total === 0) total = d.total || 0;
           done += d.updated || 0;
           setProgress(Math.min(done, total), total);
@@ -1185,7 +1205,7 @@ label{font-size:12px;color:var(--dim);display:block;margin-bottom:4px}
         var btn = document.getElementById('tabNewsBtn');
         if (btn) btn.hidden = staffRoles.indexOf(String(u.role)) < 0;
         var who = document.getElementById('who');
-        if (who && u.username) who.textContent = u.username + ' · ' + (u.roleLabel || u.role);
+        if (who && u.username) who.textContent = u.username + ' · ' + (adminText(u.roleLabel) || u.role);
       })
       .catch(function () {});
   }

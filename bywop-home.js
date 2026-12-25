@@ -125,8 +125,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     const toggle=$('brandToggle')
     let expanded=false
     function brands(){
+      const raw=normalize($('filter').value)
       const term=normalize(window.BYWOPLanguages.vehicleInput($('filter').value,lang))
-      const visible=cards.filter(card=>card.keywords.some(key=>key.includes(term)))
+      const visible=cards.filter(card=>card.keywords.some(key=>key.includes(term)||key.includes(raw)))
       grid.replaceChildren(...visible.map(card=>card.link))
       if(!visible.length)grid.textContent=t('未找到品牌','No matching brand')
       grid.classList.toggle('collapsed',!term&&!expanded)

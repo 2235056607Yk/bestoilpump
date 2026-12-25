@@ -114,6 +114,7 @@
   };
 
   function lang() {
+    if (global.document && global.document.documentElement.lang === 'ru') return 'ru';
     try {
       var l = (global.ZJL_I18N && global.ZJL_I18N.getLang)
         ? global.ZJL_I18N.getLang()

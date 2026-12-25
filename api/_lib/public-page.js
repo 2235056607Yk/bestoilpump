@@ -38,7 +38,7 @@ function render(html,lang,view){
   const absolute=raw=>raw.startsWith(BASE+'/')?BASE+local(raw.slice(BASE.length)):raw
   const auth=view==='login'||view==='register'
   function label(s){
-    if(!zh&&s==='玉环缤元机械有限公司 BYWOP')return 'Yuhuan Binyuan Machinery Co., Ltd. · BYWOP'
+    if(!zh&&s==='玉环缤元机械有限公司 BYWOP')return t('Yuhuan Binyuan Machinery Co., Ltd.')+' · BYWOP'
     if(zh&&s==='Parts list')return '询价清单'
     if(zh&&s==='Website')return '网站'
     if(zh&&s==='search')return '搜索'
@@ -55,6 +55,17 @@ function render(html,lang,view){
     set(main.childNodes.find(n=>n.tagName==='section'),'lang',id)
   }
   function jsonData(k,v){
+    if(lang==='ru'){
+      // Keep legal names, contact details, product identifiers and Schema.org types intact.
+      if(k==='knowsAbout'&&Array.isArray(v)&&v.includes('机油泵总成'))return ['Автомобильные масляные насосы','Масляные насосы в сборе','Подбор по номеру OE']
+      if(k==='jobTitle'&&v==='法定代表人')return 'Законный представитель'
+      if(k==='propertyID'&&v==='统一社会信用代码')return 'Единый код общественной кредитоспособности'
+      if(k==='addressRegion'&&v==='浙江省')return 'Чжэцзян'
+      if(k==='addressLocality'&&v==='玉环市')return 'Юйхуань'
+      if(k==='streetAddress'&&v==='玉环市坎门街道科技工业园区')return 'Каньмэнь, Научно-технологический промышленный парк'
+      if(k==='contactType'&&v==='sales')return 'Отдел продаж'
+      if(k==='areaServed'&&v==='Worldwide')return 'Весь мир'
+    }
     if(typeof v!=='string')return v
     if(k==='url'&&this['@id']===BASE+'/#organization')return BASE+markets[primary].home
     if(k==='target'&&v.includes('{search_term_string}'))return BASE+local('/')+'?q={search_term_string}'
@@ -71,6 +82,11 @@ function render(html,lang,view){
   function visit(node,protectedText=false){
     if(node.nodeName==='#text'){
       if(!protectedText)node.value=label(node.value)
+      else if(lang==='ru'&&view==='app'&&['p','span'].includes(node.parentNode?.tagName)){
+        // The fixed homepage cards have translate=no to keep adjacent engine codes verbatim.
+        const token=node.value.trim()
+        if(Object.hasOwn(messages.ru,token))node.value=node.value.replace(token,()=>messages.ru[token])
+      }
       return
     }
     if(lang==='ru'&&node.tagName==='noscript'&&node.childNodes[0]?.nodeName==='#text'){
@@ -80,6 +96,9 @@ function render(html,lang,view){
       return
     }
     if(node.tagName==='script'){
+      if(lang==='ru'&&/^\/(?:bywop-(?:nav|home|ai)|catalog|member)\.js(?:\?.*)?$/.test(get(node,'src')||'')){
+        set(node,'src',get(node,'src').split('?')[0]+'?v=ru-text-20261225')
+      }
       if(get(node,'type')==='application/ld+json'&&node.childNodes.length){
         const payload=node.childNodes[0]
         try{payload.value=safeJson(JSON.parse(payload.value,jsonData))}catch{}
@@ -89,8 +108,9 @@ function render(html,lang,view){
     if(['style','code'].includes(node.tagName))return
     // Only format the marked statistics, never OE, year or engine identifiers.
     if(view==='app' && get(node,'data-area')){
-      node.childNodes[0].value=Number(get(node,'data-area')).toLocaleString(id)+' m²'
+      node.childNodes[0].value=Number(get(node,'data-area')).toLocaleString(id)+(lang==='ru'?' м²':' m²')
     }
+    if(lang==='ru'&&view==='app'&&get(node,'data-query')==='CHEVROLET ASTRA - 1.4')set(node,'data-query',t('Chevrolet Astra 1.4'))
     if(view==='app' && get(node,'id')==='feature'){
       // The first slide (BY-1030) is in the HTML. Keep the rest independent of the catalog cards.
       const slugs=['by-1011','by-1172','by-1309','by-1532','by-1601','by1602','by-1607',
@@ -164,7 +184,7 @@ function render(html,lang,view){
   if(view==='app'&&!head.childNodes.some(n=>get(n,'property')==='og:url')){
     head.childNodes.push(...parseFragment('<meta property="og:url" content="'+BASE+local('/')+'">').childNodes)
   }
-  const boot='<script src="/languages.js?v=ru-20261225"></script><script type="application/json" id="by-messages">'+safeJson(messages[lang])+'</script><script src="/locale.js?v=ru-20261225"></script>'
+  const boot='<script src="/languages.js?v=ru-text-20261225"></script><script type="application/json" id="by-messages">'+safeJson(messages[lang])+'</script><script src="/locale.js?v=ru-20261225"></script>'
   const charset=head.childNodes.findIndex(n=>get(n,'charset'))
   head.childNodes.splice(charset+1,0,...parseFragment(boot).childNodes)
   return serialize(tree)

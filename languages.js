@@ -50,7 +50,7 @@
   // Normalize only human-entered vehicle words, never the stored part/engine identifiers.
   const ruVehicles={
     тойота:'toyota',хендай:'hyundai',хёндэ:'hyundai',хенде:'hyundai',хундай:'hyundai',киа:'kia',кия:'kia',
-    мицубиси:'mitsubishi',митсубиси:'mitsubishi',фольксваген:'volkswagen',бьюик:'buick',ниссан:'nissan',
+    мицубиси:'mitsubishi',митсубиси:'mitsubishi',фольксваген:'volkswagen',бьюик:'buick',дженерал:'general',моторс:'motors',ниссан:'nissan',
     мазда:'mazda',рено:'renault',пежо:'peugeot',исузу:'isuzu',форд:'ford',сузуки:'suzuki',ауди:'audi',
     дайхатсу:'daihatsu',роуве:'roewe',хонда:'honda',шевроле:'chevrolet',опель:'opel',дэу:'daewoo',
     астра:'astra',гольф:'golf',поло:'polo',джетта:'jetta',пассат:'passat',королла:'corolla',

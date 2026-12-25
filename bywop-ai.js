@@ -2,7 +2,7 @@
 window.bywopAI=function(form,q,lang,hide){
   const messages={
     title:['AI 选型','AI search','Búsqueda con IA','Подбор с ИИ'],
-    hint:['例：雪佛兰 Astra 1.4 用哪款机油泵？','Which oil pump fits a Chevy Astra 1.4?','¿Qué bomba de aceite le sirve a un Chevrolet Astra 1.4?','Какой масляный насос подходит для Chevrolet Astra 1.4?'],
+    hint:['例：雪佛兰 Astra 1.4 用哪款机油泵？','Which oil pump fits a Chevy Astra 1.4?','¿Qué bomba de aceite le sirve a un Chevrolet Astra 1.4?','Какой масляный насос подходит для Шевроле Астра 1,4?'],
     info:['开启后，提交的车型描述将交给 DeepSeek 解析。请勿输入个人信息或 VIN。','DeepSeek processes the description you submit. Omit personal data and VINs.','DeepSeek procesa la descripción que envías. No incluyas datos personales ni el VIN.','Ваше описание обработает DeepSeek. Не указывайте персональные данные и VIN.'],
     found:['以下是目录中的候选型号，请核对 OE 和适配信息。','Catalog suggestions. Check the OE number and fitment.','Opciones del catálogo. Confirma el número OE y la compatibilidad.','Варианты из каталога. Сверьте номер OE и применяемость.'],
     none:['没有符合全部条件的记录，请核对车型或改用 OE 号。','No match for all details. Check the vehicle or try the OE number.','No hay coincidencias con todos los datos. Revisa el vehículo o usa el número OE.','Точных совпадений нет. Уточните данные автомобиля или укажите номер OE.'],
